@@ -18,7 +18,8 @@ async function start() {
   if (!response.ok) throw new Error('The campus data could not load.');
   const map = makeCampus(await response.json());
   const scene = new THREE.Scene();
-  const player = createPlayer();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const player = createPlayer(reducedMotion);
   const playerPosition = player.group.position;
   player.group.visible = false;
   scene.background = new THREE.Color(0xe8e7dc);
@@ -43,7 +44,7 @@ async function start() {
   orbit.maxPolarAngle = Math.PI * 0.47;
   orbit.minDistance = 45;
   orbit.maxDistance = 2100;
-  orbit.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  orbit.enableDamping = !reducedMotion;
   orbit.dampingFactor = 0.13;
   orbit.listenToKeyEvents(canvas);
 
@@ -54,6 +55,7 @@ async function start() {
   const zoomIn = get('zoom-in');
   const zoomOut = get('zoom-out');
   const north = get('north-needle');
+  const characterButtons = [...document.querySelectorAll('[data-mascot]')];
   const pins = [];
   const landmarkButtons = [];
   const projected = new THREE.Vector3();
@@ -202,6 +204,13 @@ async function start() {
   };
   mapMode.addEventListener('click', () => setMode('map'));
   walkMode.addEventListener('click', () => setMode('walk'));
+  for (const button of characterButtons) {
+    button.addEventListener('click', () => {
+      player.select(button.dataset.mascot);
+      for (const choice of characterButtons) choice.setAttribute('aria-pressed', String(choice === button));
+      setMode('walk');
+    });
+  }
   zoomIn.addEventListener('click', () => zoom(0.79));
   zoomOut.addEventListener('click', () => zoom(1.26));
   get('reset').addEventListener('click', () => {
@@ -316,7 +325,7 @@ async function start() {
   });
   renderer.render(scene, camera);
   status.hidden = true;
-  for (const button of [mapMode, walkMode, zoomIn, zoomOut, get('reset')]) button.disabled = false;
+  for (const button of [mapMode, walkMode, zoomIn, zoomOut, get('reset'), ...characterButtons]) button.disabled = false;
   frame = requestAnimationFrame(draw);
 }
 

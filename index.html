@@ -32,7 +32,16 @@
           <button type="button" data-key="KeyD" aria-label="Walk right">▶</button>
         </div>
       </section>
-      <aside class="sidebar" aria-label="Campus landmarks">
+      <aside class="sidebar" aria-label="Campus controls">
+        <h2 id="character-heading">Character</h2>
+        <div class="characters" role="group" aria-labelledby="character-heading">
+          <button type="button" data-mascot="oski" aria-pressed="true" disabled>
+            Oski <small>Berkeley</small>
+          </button>
+          <button type="button" data-mascot="king-warrior" aria-pressed="false" disabled>
+            King Warrior <small>Waterloo</small>
+          </button>
+        </div>
         <h2>Landmarks</h2>
         <div id="landmarks" class="landmarks"></div>
         <p id="instructions" class="instructions">Drag to rotate · Scroll to zoom<br>Right-drag to pan</p>
