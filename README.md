@@ -22,15 +22,17 @@ loads the selected model with Three.js. Each grip uses the same centered
 origin, so the meshes mount directly to either mascot's animated hand.
 The export checks watertight parts, grip alignment, and attachment to the grip.
 
-Choose **Oski** (Berkeley) or **King Warrior** (Waterloo), then select **Play campaign**. The tutorial starts with the Campanile bells, crosses through Sather Gate into a shadow campus, and ends at a Campanile checkpoint. The checkpoint and equipment save in the current browser. The original bell sound is synthesized with Web Audio and can be adjusted in Settings.
+Choose **Oski** or **King Warrior** and select **Play campaign** for the cinematic opening at the Campanile. Cross Sather Gate, open the weapon chest, defeat the tutorial enemies and reach the checkpoint. **Enter the campus loop** carries the same mascot and inventory through to the three timed caches. **Start campus loop** on the menu starts that chapter directly with a weapon. **Campus Simulator** opens free exploration.
 
-Use WASD, arrow keys, or the on-screen directions to move. Hold Shift to sprint
-while the stamina meter has charge, and press Q to dodge in your movement
-direction. Press Space to jump, E to interact, and I to open the inventory.
-Right-drag to look. Touchscreens have Sprint and Dodge buttons and drag-to-look.
-Use F or left-click for the four-hit attack chain.
+The campaign begins in third person. WASD or the arrow keys move, X sprints, Shift sneaks, and Space jumps. Right-drag to look. Hold F or left-click to chain attacks, Q to dodge, V for the campus stun, E to interact, and I for inventory. C switches between first and third person. The chest weapons can break a rival or paper monitor’s guard. Escape opens the menu and pauses play.
 
-**Campus 3D Explorer** opens at `/campus-run/` with free-roam access to Sritej’s expanded terrain, landmarks, and building interiors. **Play campaign** starts After the Bell. Complete the tutorial and choose **Continue campaign** at the Campanile checkpoint to start the timed roguelike. Both modes use third-person movement. [Campus data, interiors, and roguelike controls](docs/CAMPUS-RUN.md)
+The **Campus loadout challenge** opens the standalone three-slot combat mode with its original health and nonlethal stun system.
+
+## Rival and bell cycles
+
+Each bell gives you three minutes of active simulation. A tag-out teaches the rival which routes you took and where you walked, sprinted, or crouched. An amber trap can appear on a repeated route or where the rival lost sight of you. Jump over it or go around. Ground contact slows you for 2.8 seconds.
+
+The development and preview servers include `POST /api/rival-plan`. Set `OPENAI_API_KEY` on the server or in the ignored project `.env`. If several projects share an environment file, point `RIVAL_ENV_DIR` in the ignored `.env.local` to its directory. After a tag-out, the server sends up to six numeric movement summaries to OpenAI. Coordinates stay in the game. The model selects a candidate, while local movement memory supplies an immediate fallback. Static-only hosting uses the local strategy unless the same-origin endpoint is deployed. [OpenAI Responses API](https://developers.openai.com/api/docs/guides/text)
 
 ## Model placement
 

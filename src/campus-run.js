@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { makeCampus } from './campus-run-map.js';
+import { makeCampus } from './campus.js';
 import { assetUrl, loadCampusArt } from './campus-materials.js';
 import { addArchitecturalFacades, addLandmarks, addPlazaLandmarks, loadDaySky, loadLandmarkModel, makeLighting } from './campus-scene.js';
 import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
-import { createRyanGame } from './ryan-game.js';
+import { createRyanGame } from './loadout-game.js';
 import { createPlayer } from './player.js';
 import { WEAPONS } from './combat.js';
 import { createMouseLook } from './mouse-look.js';
