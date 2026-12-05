@@ -155,6 +155,12 @@ async function start() {
     beacon.scale.setScalar(1.4);
     propGroup.add(beacon);
   }
+  const campanileTower = formaParts(['campanile_shaft', 'campanile_cap', 'campanile_spire']);
+  if (campanileTower.children.length) {
+    campanileTower.position.set(campanile.x, map.heightAt(campanile.x, campanile.z), campanile.z);
+    campanileTower.scale.setScalar(1.05);
+    propGroup.add(campanileTower);
+  }
   const monsterCore = new THREE.Mesh(new THREE.IcosahedronGeometry(5, 2), new THREE.MeshBasicMaterial({ color: 0x45166e, wireframe: true }));
   const monsterLight = new THREE.PointLight(0xb248ff, 9, 80);
   monster.add(monsterCore, monsterLight);

@@ -225,6 +225,63 @@ export function makeCampus(data) {
   }
   group.add(roofLines);
 
+  const tiledRoofs = new THREE.Group();
+  const roofColors = [0x884a3c, 0x9c6049, 0x704039];
+  for (const building of buildings) {
+    const digit = Number(building.id.match(/\d/g)?.at(-1) ?? 0);
+    if (digit % 4 !== 0 || building.height < 12) continue;
+    const geometry = new THREE.ShapeGeometry(shapeFor(building.rings));
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate(0, building.roof + 0.82, 0);
+    const roof = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+      color: roofColors[digit % roofColors.length],
+      roughness: 0.9,
+      metalness: 0,
+      side: THREE.DoubleSide,
+    }));
+    tiledRoofs.add(roof);
+  }
+  group.add(tiledRoofs);
+
+  const trees = new THREE.Group();
+  const trunkGeometry = new THREE.CylinderGeometry(0.42, 0.68, 6.5, 8);
+  const canopyGeometry = new THREE.SphereGeometry(3.2, 8, 6);
+  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x4a3324, roughness: 1 });
+  const canopyMaterial = new THREE.MeshStandardMaterial({ color: 0x355c3a, roughness: 0.95 });
+  const treePoints = [];
+  for (const [kind, rings] of data.greens) {
+    if (kind !== 'woods' && kind !== 'field') continue;
+    const ring = rings[0];
+    const xs = ring.map(([x]) => x);
+    const zs = ring.map(([, z]) => z);
+    const left = Math.min(...xs);
+    const right = Math.max(...xs);
+    const top = Math.min(...zs);
+    const bottom = Math.max(...zs);
+    for (let x = left + 8; x < right; x += 26) {
+      for (let z = top + 8; z < bottom; z += 26) {
+        const jitter = Math.sin(x * 0.13 + z * 0.07) * 8;
+        const px = x + jitter;
+        const pz = z - jitter * 0.5;
+        if (!contains(ring, px, pz)) continue;
+        treePoints.push([px, pz, kind === 'woods' ? 1.25 : 0.9]);
+      }
+    }
+  }
+  for (const [x, z, scale] of treePoints.slice(0, 180)) {
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+    trunk.position.y = 3.25 * scale;
+    const canopy = new THREE.Mesh(canopyGeometry, canopyMaterial);
+    canopy.position.y = 7.1 * scale;
+    tree.add(trunk, canopy);
+    tree.scale.setScalar(scale);
+    tree.position.set(x, heightAt(x, z), z);
+    tree.castShadow = true;
+    trees.add(tree);
+  }
+  group.add(trees);
+
   const landmarks = landmarkNames.map(([name, match, lat, lon, fallback = 13]) => {
     const building = buildings.find((candidate) => match.test(candidate.name ?? ''));
     const place = data.places.find(([label]) => match.test(label));
