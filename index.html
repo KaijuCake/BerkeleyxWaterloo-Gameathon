@@ -19,16 +19,19 @@
         <div id="game-hud" class="game-hud" aria-live="polite">
           <div class="hud-title">FLIP SIDE // BERKELEY</div>
           <div class="hud-row"><span>Location</span><strong id="hud-location">SPROUL</strong></div>
-          <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">20:00</strong></div>
+          <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">03:00</strong></div>
           <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the key in a chest</strong></div>
+          <div class="hud-row"><span>Inventory</span><strong id="wallet">0 tokens · 3 ♥</strong></div>
           <div id="hud-message" class="hud-message">The bell is your only safe anchor.</div>
         </div>
         <div id="game-start" class="game-start">
           <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
           <h2>The bell rings. Berkeley turns inside out.</h2>
-          <p>Find the key, return to the Campanile, and ring the bell before the thing below learns your route.</p>
-          <button id="start-game" type="button">Enter the flip side</button>
+          <p id="intro-copy">Three chests hold the way home. Unlock the Campanile, ride the elevator, and ring the bell once. Escape with your tokens.</p>
+          <label id="choose">Mascot <select id="avatar"><option>Golden Bear</option><option>Blue Hoodie Bear</option></select></label>
+          <button id="start-game" type="button">Start at Sproul Hall</button>
         </div>
+        <div id="activity" class="game-start" role="dialog" aria-label="Campus activity" hidden></div>
         <div id="interior-location" class="interior-location" hidden></div>
         <button id="interaction" class="interaction" type="button" hidden></button>
         <div id="pins" class="pins"></div>
@@ -45,6 +48,8 @@
           <button type="button" data-key="KeyA" aria-label="Walk left">◀</button>
           <button type="button" data-key="KeyS" aria-label="Walk back">▼</button>
           <button type="button" data-key="KeyD" aria-label="Walk right">▶</button>
+          <button id="swipe" type="button">Swipe (Q)</button>
+          <button id="restart-loop" type="button">Reset loop (R)</button>
           <button id="jump" type="button" aria-label="Jump">Jump</button>
         </div>
       </section>

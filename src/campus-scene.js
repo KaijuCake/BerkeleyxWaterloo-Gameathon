@@ -158,5 +158,11 @@ export function makeLighting(scene, sky, renderer) {
     renderer.shadowMap.needsUpdate = true;
   }
 
-  return { update, enterNight };
+  function enterDay() {
+    scene.background=sky ?? day; scene.backgroundIntensity=0.89; scene.environmentIntensity=0.36;
+    scene.fog=new THREE.FogExp2(day,0.00075); ambient.color.set(0xe3efff); ambient.groundColor.set(0x8d806b);
+    ambient.intensity=1.22; sun.color.set(0xffebd1); sun.intensity=2.25; beam.intensity=0;
+    renderer.shadowMap.needsUpdate=true;
+  }
+  return { update, enterNight, enterDay };
 }

@@ -263,6 +263,15 @@ function roomGroup(plan, level, templates, art) {
     }
   }
 
+  const classrooms = [];
+  if (plan.name === 'Wheeler Hall' && !spec.classroom) {
+    for (const [i, number] of [10, 20, 30].entries()) {
+      const x = -10 + 10 * i, z = 9.4;
+      block(group, trim, 1.6, 2.5, 0.09, x, slope(z) + 1.25, z);
+      fixture(group, 'Room ' + number, x, slope(z) + 2.7, z + 0.1);
+      classrooms.push({number, x, z:z + 1.1});
+    }
+  }
   const at = (x, z) => {
     for (const stair of stairs) {
       if (Math.abs(x - stair.x) > stair.width / 2 || z > stair.start || z < stair.end - 1.2) continue;
@@ -273,7 +282,7 @@ function roomGroup(plan, level, templates, art) {
   const open = (x, z) => Math.abs(x) < width / 2 - 0.25 && Math.abs(z) < depth / 2 - 0.24 &&
     directions.every(([dx, dz]) => !colliders.some(([px, pz, rx, rz]) =>
       Math.abs(x + dx - px) < rx + 0.04 && Math.abs(z + dz - pz) < rz + 0.04));
-  return { group, spec, links, at, open, hasExit };
+  return { group, spec, links, at, open, hasExit, classrooms };
 }
 
 export function configureInteriors(map, scene, model, art) {
@@ -334,10 +343,28 @@ export function configureInteriors(map, scene, model, art) {
     map.group.visible = false;
     return current;
   }
+  function classroom(entry, door) {
+    const key = entry.plan.id + ':classroom:' + door.number;
+    if (current) current.group.visible = false;
+    let result = cache.get(key);
+    if (!result) {
+      const label = 'Room ' + door.number;
+      const spec = {label, classroom:true, width:12, depth:10, ceiling:3.5, finish:'campus',
+        panels:[], signs:[[label,0,-4]], props:[['table',-3,-2],['table',3,-2],['chair',-3,0],['chair',3,0]]};
+      result = roomGroup({name:'Classroom',levels:[spec],entries:[{level:0}]},0,templates,art);
+      result.origin = {x:entry.x,z:entry.z,y:map.heightAt(entry.outside.x,entry.outside.z)};
+      result.group.position.set(result.origin.x,result.origin.y,result.origin.z);
+      scene.add(result.group);
+      cache.set(key,result);
+    }
+    current = {...result,entry,level:0,classDoor:door};
+    current.group.visible=true; map.group.visible=false;
+    return current;
+  }
   function nearest(x, z, name) {
     return entries.find((entry) => (!name || entry.plan.name === name) &&
       Math.hypot(x - entry.outside.x, z - entry.outside.z) <= 3.25);
   }
   const forBuilding = (name) => entries.find((entry) => entry.plan.name === name);
-  return { entries, enter, leave, nearest, forBuilding };
+  return { entries, enter, classroom, leave, nearest, forBuilding };
 }
