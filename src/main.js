@@ -110,6 +110,8 @@ async function start() {
   const roomTitle = get('interior-location');
   let frame = 0;
   let previousTime = 0;
+  let renderSeconds = 0;
+  let renderedFrames = 0;
   const shadowFocus = new THREE.Vector3();
   const gameStart = get('game-start');
   const jumpButton = get('jump');
@@ -474,6 +476,18 @@ async function start() {
   function draw(time) {
     const elapsed = (time - (previousTime || time)) / 1000;
     const dt = Math.min(0.05, elapsed);
+    if (elapsed > 0 && !document.hidden) {
+      renderSeconds += elapsed;
+      renderedFrames++;
+      if (renderSeconds >= 2.5) {
+        const fps = renderedFrames / renderSeconds;
+        const ratio = renderer.getPixelRatio();
+        const next = fps < 25 ? Math.max(0.65, ratio - 0.2) :
+          fps > 55 ? Math.min(devicePixelRatio, 1.6, ratio + 0.1) : ratio;
+        if (next !== ratio) renderer.setPixelRatio(next);
+        renderSeconds = renderedFrames = 0;
+      }
+    }
     const sneaking = keys.has('ShiftLeft') || keys.has('ShiftRight');
     const wantsSprint = keys.has('KeyX') && !sneaking;
     let running = false;
@@ -515,7 +529,7 @@ async function start() {
       for (let tick = 0; tick < ticks; tick++) {
         if (motion) {
           const rise = groundAt(position.x + dx * 0.53, position.z + dz * 0.53) - groundAt(position.x, position.z);
-          const pace = speed * stepTime * (1 - THREE.MathUtils.smoothstep(rise, 0.06, 0.42) * 0.48);
+          const pace = speed * ryan.paceMultiplier * stepTime * (1 - THREE.MathUtils.smoothstep(rise, 0.06, 0.42) * 0.48);
           if (canTraverse(position.x + dx * pace, position.z)) position.x += dx * pace;
           if (canTraverse(position.x, position.z + dz * pace)) position.z += dz * pace;
         }
@@ -555,7 +569,7 @@ async function start() {
     } else if (mode === 'map') {
       orbit.update(dt);
     }
-    ryan.tick(elapsed, dt, { running, sneaking, walking: mode === 'walk' });
+    ryan.tick(Math.min(elapsed, 0.27), dt, { running, sneaking, walking: mode === 'walk', clearance: grounded ? 0 : feetY - groundAt(camera.position.x, camera.position.z) });
     sound.update(time, mode === 'walk', ryan.active, ryan.pursuing, room, camera.position, map.landmarks);
     const action = nearbyAction();
     prompt.hidden = !action;
@@ -566,6 +580,7 @@ async function start() {
     shadowFocus.copy(mode === 'walk' ? camera.position : orbit.target);
     lighting.update(camera, shadowFocus, mode === 'walk', ryan.active);
     renderer.render(scene, camera);
+    viewport.classList.toggle('rival-tag', ryan.drawTagScare(renderer, time, camera.aspect));
 
     camera.getWorldDirection(heading);
     north.style.transform = `rotate(${Math.atan2(heading.x, -heading.z)}rad)`;

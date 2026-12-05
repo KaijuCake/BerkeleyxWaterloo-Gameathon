@@ -1,3 +1,7 @@
+import { RouteMemory, requestAmbush } from './route-memory.js';
+import { indoorDirections } from './indoor-directions.js';
+import { makeTagScare } from './tag-scare.js';
+import { makeRivalTrap } from './rival-trap.js';
 import { makeWalkingDirections } from './walking-directions.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -142,6 +146,12 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   for (const station of stations) station.group.name = station.id;
   const stationAnchors = new WeakMap();
   let outdoorDirections;
+  const roomDirections = new WeakMap();
+  const memory = new RouteMemory();
+  const trap = makeRivalTrap(scene, map);
+  let plannerRequest = null;
+  let learnedAmbush = null;
+  let trapCooldown = 18;
   const routes = [];
   const routeMarkers = [
     { name: 'Sather Gate', x: gate.x, z: gate.z },
@@ -154,6 +164,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   const fur = new THREE.MeshStandardMaterial({ color: 0xc69555 });
   const paw = makePaw(scene, camera, fur);
   const avatar = makeRivalAvatar(scene, fur);
+  const tagScare = makeTagScare(avatar.head, matchMedia('(prefers-reduced-motion: reduce)'));
   const rival = new Rival();
   let rivalRoom = null;
   let passage = null;
@@ -232,6 +243,10 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         run.hp -= run.gear.has('jacket') ? 0.5 : 1;
         sound?.hurt();
         hitDelay = 2.5;
+        tagScare.trigger(performance.now());
+        stun = 2.0;
+        rival.spotted = false;
+        rival.exposure = 0;
         if (run.hp <= 0) { reset('The rival tagged you out. A new loop begins.', 'monster-caught'); return; }
         say('The rival tagged you. Break sight or use Q to stun.');
       }
@@ -322,12 +337,22 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
 
   function reset(message = 'Notebook closed. A new loop begins.', reason = 'respawn-anchor') {
     if (!active || paused) return;
+    const died = reason === 'monster-caught';
+    const candidates = memory.finish(died);
+    plannerRequest?.abort();
+    trap.clear();
+    trapCooldown = 18;
     if (controls.getRoom()) controls.leaveRoom();
     run.reset();
     sound?.cue(reason);
     roadblock = routes.find((mark) => !mark.name.startsWith('Doe')) ?? routes[0] ?? null;
     routes.length = 0;
+    if (died && candidates.length) learnedAmbush = candidates[0].point;
     seedRival(roadblock ?? sproul);
+    if (learnedAmbush) {
+      trap.arm(learnedAmbush);
+      rival.remember(learnedAmbush, 'route');
+    }
     clearTemporaryState();
     controls.placeWalker(startDoor.x, startDoor.z);
     seedPatrols();
@@ -336,7 +361,20 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       const next = guard?.area ? interiors.forBuilding(guard.area)?.outside : guard;
       if (next) dispatch(next);
     }
-    say(message + (roadblock ? ' The rival remembers ' + roadblock.name + '.' :
+    if (died && candidates.length) {
+      const request = plannerRequest = new AbortController();
+      const loop = run.loop;
+      requestAmbush(candidates, request.signal).then(choice => {
+        if (!choice || !active || run.loop !== loop || request.signal.aborted) return;
+        const previous = learnedAmbush;
+        learnedAmbush = choice.point;
+        if (trap.armed && distance(camera.position, previous) > 24 && distance(camera.position, choice.point) > 24) {
+          trap.arm(choice.point);
+          if (!rival.spotted && !rivalRoom) rival.remember(choice.point, 'route');
+        }
+      }).catch(() => {}); // Local movement memory stays active if the planner is offline.
+    }
+    say(message + (learnedAmbush ? ' The rival learned your route. Jump or skirt amber traps.' : roadblock ? ' The rival remembers ' + roadblock.name + '.' :
       run.prediction ? ' The rival remembers ' + run.prediction + '.' : ''));
   }
 
@@ -381,6 +419,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
 
   function win() {
     if (!run.ring()) return;
+    plannerRequest?.abort();
+    trap.clear();
     active = false;
     clearTemporaryState();
     if (controls.getRoom()) controls.leaveRoom();
@@ -638,10 +678,11 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   function updateObjective(room) {
     const position = camera.position;
     hud.timer.textContent = clock(run.timer);
+    hud.timer.classList.toggle('time-low', run.timer <= 30);
     hud.location.textContent = room?.entry.plan.name ?? 'Campus · loop ' + run.loop;
     const tracking = avatar.identifiable && (stun ? ' · RIVAL STUNNED' : rival.spotted ? ' · RIVAL SEES YOU' :
       rival.state === 'search' ? ' · RIVAL SEARCHING' : rival.clue?.source === 'sound' ? ' · RIVAL HEARD YOU' : '');
-    if (hud.wallet) hud.wallet.textContent = run.wallet + ' tokens · ' + run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '');
+    if (hud.wallet) hud.wallet.textContent = run.wallet + ' tokens · ' + run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '') + (trap.slow > 0 ? ' · SLOWED ' + Math.ceil(trap.slow) + 's' : '');
     let objective;
     let destination;
     let localDirection = false;
@@ -681,8 +722,12 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     if (destination && (!room || localDirection)) {
       let steer = destination;
       if (!room) {
-        outdoorDirections ??= makeWalkingDirections(data.paths ?? [], stationMap.blocked);
+        outdoorDirections ??= makeWalkingDirections(data.paths ?? [], stationMap.blocked,
+          (x, z) => Math.hypot(x - gate.x, z - gate.z) < 5.4);
         steer = outdoorDirections(position, destination);
+      } else if (localDirection) {
+        if (!roomDirections.has(room.group)) roomDirections.set(room.group, indoorDirections(room));
+        steer = roomDirections.get(room.group)(position, destination);
       }
       const bearing = Math.atan2(position.x - steer.x, position.z - steer.z) - controls.getYaw();
       const turn = ['ahead', 'ahead-left', 'left', 'back-left', 'behind', 'back-right', 'right', 'ahead-right'][
@@ -694,7 +739,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     hud.objective.textContent = objective ?? 'Find the three keys';
   }
 
-  function tick(elapsed, dt, { running = false, sneaking = false, walking = true } = {}) {
+  function tick(elapsed, dt, { running = false, sneaking = false, walking = true, clearance = 0 } = {}) {
     if (!active) return;
     let room = controls.getRoom();
     if (!paused && !document.hidden) {
@@ -721,7 +766,21 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         if (spill > 1.6) { run.cups.pop(); spill = 0; say('A cup spilled! Slow down before turning.'); }
       }
       previousYaw = yaw;
-      if (!tasks.open) updateRival(elapsed, room, sneaking, walking);
+      if (!tasks.open) {
+        if (!room && walking) memory.sample(camera.position, sneaking ? 'sneak' : running ? 'sprint' : 'walk', startDoor);
+        const sawPlayer = rival.spotted;
+        updateRival(elapsed, room, sneaking, walking);
+        trapCooldown = Math.max(0, trapCooldown - elapsed);
+        if (sawPlayer && !rival.spotted && !stun && !trap.armed && !rivalRoom && !room &&
+          trapCooldown <= 0 && distance(rival, camera.position) > 3 && distance(rival, startDoor) > 12) {
+          trap.arm(rival);
+          trapCooldown = 25;
+        }
+        if (trap.tick(elapsed, room, camera.position, clearance)) {
+          say('Caught in a slowing trap! Jump over the amber rings next time.');
+          sound?.cue('seal-chime');
+        }
+      }
 
       if (room && run.cursed && nextPing <= 0) {
         dispatch(room.entry.outside);
@@ -801,6 +860,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     blocked(x, z, radius) {
       return active && sameFloor(controls.getRoom(), rivalRoom) && Math.hypot(x - rival.x, z - rival.z) < radius + 0.24;
     },
+    get paceMultiplier() { return trap.slow > 0 ? 0.48 : 1; },
+    drawTagScare(renderer, time, aspect) { return tagScare.render(renderer, time, aspect); },
     get active() { return active; },
     get pursuing() { return active && !stun && rival.spotted && sameFloor(controls.getRoom(), rivalRoom); },
     get introOpen() { return introOpen; },

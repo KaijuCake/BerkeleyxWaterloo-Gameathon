@@ -120,3 +120,15 @@ body.flip-side .orientation { display: none; }
 @media (pointer: coarse) {
   .walk-pad .movement-touch { display: block; grid-column: 1 / -1; width: auto; min-height: 27px; font-size: .8rem; }
 }
+
+#hud-timer.time-low { color: #ffd289; font-weight: 800; }
+.viewport.rival-tag::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 31%, rgba(31, 7, 22, 0.62) 100%);
+  animation: rival-vignette 760ms ease-out forwards;
+}
+@keyframes rival-vignette { 0%, 35% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .viewport.rival-tag::after { animation: none; opacity: 0.55; } }

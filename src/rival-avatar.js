@@ -157,6 +157,7 @@ export function makeRivalAvatar(scene, fur) {
   let phase = 0, sinceCone = 1;
   return {
     group, cone,
+    head,
     get identifiable() { return group.visible && plate.sprite.visible; },
     update(rival, world, moved, elapsed, { present, viewer, stunned = false, sneaking = false }) {
       group.visible = present;
