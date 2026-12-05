@@ -6,9 +6,9 @@ export const equipment = {
 };
 
 const swipes = {
-  basic: { label: 'Paw swipe', rivalReach: 2.4, monitorReach: 7, rivalStun: 2.6, monitorStun: 3, cooldown: 0.55 },
-  paw: { label: 'Foam rally paw', rivalReach: 4.5, monitorReach: 11, rivalStun: 4, monitorStun: 4, cooldown: 0.55 },
-  pennant: { label: 'Echo pennant', rivalReach: 6, monitorReach: 12, rivalStun: 5, monitorStun: 5, cooldown: 0.86, sweep: true },
+  basic: { label: 'Paw swipe', pose: 1, rivalReach: 2.4, monitorReach: 7, rivalStun: 2.6, monitorStun: 3, cooldown: 0.55 },
+  paw: { label: 'Foam rally paw', pose: 2, rivalReach: 4.5, monitorReach: 11, rivalStun: 4, monitorStun: 4, cooldown: 0.55 },
+  pennant: { label: 'Echo pennant', pose: 4, rivalReach: 6, monitorReach: 12, rivalStun: 5, monitorStun: 5, cooldown: 0.86, sweep: true },
 };
 
 // A run spans multiple three-minute loops. Only temporary hazards and movement reset.

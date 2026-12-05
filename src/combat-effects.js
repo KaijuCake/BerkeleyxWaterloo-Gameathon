@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import './combat-feedback.css';
 
 const MAX_ACTIVE = 32;
 
@@ -12,6 +13,7 @@ export function createCombatEffects({ viewport, camera, reducedMotion }) {
   const active = [];
   const up = new THREE.Vector3(0, 1, 0);
   let driftDirection = 1;
+  let lastTip = null;
 
   function remove(item) {
     item.element.remove();
@@ -23,28 +25,51 @@ export function createCombatEffects({ viewport, camera, reducedMotion }) {
     if (active.length >= MAX_ACTIVE) remove(active[0]);
     const element = document.createElement('span');
     element.className = className;
+    element.hidden = true;
     if (details.text !== undefined) element.textContent = details.text;
     layer.append(element);
     active.push({ element, position: position.clone(), age: 0, lifetime, ...details });
   }
 
-  function showHit(position, amount, finisher) {
+  function showContact(position, text, finisher, stunned, height) {
     if (layer.hidden) return;
     driftDirection *= -1;
     const origin = position.clone();
-    add(`combat-impact${finisher ? ' is-finisher' : ''}`, origin.clone().addScaledVector(up, 1.8), finisher ? 0.26 : 0.2, {
+    const variant = stunned ? ' is-stun' : finisher ? ' is-finisher' : '';
+    add(`combat-impact${variant}`, origin.clone().addScaledVector(up, height), finisher ? 0.3 : 0.23, {
       finisher,
       direction: driftDirection,
       kind: 'impact',
     });
-    add(`combat-number${finisher ? ' is-finisher' : ''}`, origin.addScaledVector(up, 2.12), finisher ? 0.94 : 0.82, {
+    add(`combat-number${variant}`, origin.addScaledVector(up, height + 0.38), finisher ? 0.94 : 0.82, {
       finisher,
       direction: driftDirection,
-      drift: 28 + Math.random() * 12,
+      drift: stunned ? 15 : 28 + Math.random() * 12,
       lift: finisher ? 58 : 46,
       kind: 'number',
-      text: String(amount),
+      text,
     });
+  }
+
+  function showHit(position, amount, finisher) {
+    showContact(position, String(amount), finisher, false, 1.55);
+  }
+
+  function showStun(position, height) {
+    showContact(position, 'STUNNED', false, true, height);
+  }
+
+  function traceSwing(tip, finisher = false) {
+    if (!tip || layer.hidden || reducedMotion) {
+      lastTip = null;
+      return;
+    }
+    if (lastTip && lastTip.distanceToSquared(tip) > 0.0025 && lastTip.distanceToSquared(tip) < 16) {
+      add(finisher ? 'combat-trail is-finisher' : 'combat-trail', tip, finisher ? 0.19 : 0.12, {
+        kind: 'trail', tail: lastTip,
+      });
+    }
+    lastTip = tip.clone();
   }
 
   function showDodge(position, direction) {
@@ -111,7 +136,7 @@ export function createCombatEffects({ viewport, camera, reducedMotion }) {
         item.element.style.left = `${point.x}px`;
         item.element.style.top = `${point.y}px`;
         item.element.style.opacity = String(1 - progress);
-        item.element.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${item.direction * progress * 38}deg)`;
+        item.element.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${reducedMotion ? 0 : item.direction * progress * 38}deg)`;
       } else {
         const tail = project(item.tail);
         item.element.hidden = !tail;
@@ -121,7 +146,7 @@ export function createCombatEffects({ viewport, camera, reducedMotion }) {
         const length = Math.hypot(dx, dy);
         item.element.style.left = `${(point.x + tail.x) / 2}px`;
         item.element.style.top = `${(point.y + tail.y) / 2}px`;
-        item.element.style.width = `${Math.max(18, length)}px`;
+        item.element.style.width = `${Math.max(item.kind === 'trail' ? 2 : 18, length)}px`;
         item.element.style.opacity = String(0.82 * (1 - progress));
         item.element.style.transform = `translate(-50%, -50%) rotate(${Math.atan2(dy, dx)}rad) scaleX(${1 - progress * 0.35})`;
       }
@@ -131,6 +156,7 @@ export function createCombatEffects({ viewport, camera, reducedMotion }) {
   function clear() {
     for (const item of active) item.element.remove();
     active.length = 0;
+    lastTip = null;
   }
 
   function setVisible(visible) {
@@ -138,5 +164,5 @@ export function createCombatEffects({ viewport, camera, reducedMotion }) {
     if (!visible) clear();
   }
 
-  return { clear, setVisible, showDodge, showHit, update };
+  return { clear, setVisible, showDodge, showHit, showStun, traceSwing, update };
 }

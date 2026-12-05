@@ -30,42 +30,38 @@ function makeTroops(scene) {
   });
 }
 
-function makePaw(scene, camera, fur) {
+function makeSwipeGear() {
   const group = new THREE.Group();
-  for (const [x, y, size] of [[0, 0, 0.16], [-0.10, 0.12, 0.065], [0, 0.16, 0.073], [0.10, 0.12, 0.065]]) {
-    const part = new THREE.Mesh(new THREE.SphereGeometry(size, 12, 8), fur);
+  group.name = 'Campaign weapon grip';
+  const rally = new THREE.Group();
+  rally.name = 'Foam rally paw';
+  const foam = new THREE.MeshStandardMaterial({ color: 0xffc949, roughness: 0.84 });
+  const grip = new THREE.MeshStandardMaterial({ color: 0x124980, roughness: 0.78 });
+  for (const [x, y, radius] of [[0, 0.41, 0.23], [-0.17, 0.62, 0.095], [0, 0.68, 0.12], [0.17, 0.62, 0.095]]) {
+    const part = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), foam);
     part.position.set(x, y, 0);
-    group.add(part);
+    part.scale.z = 0.32;
+    rally.add(part);
   }
-  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.14, 0.18, 14), new THREE.MeshStandardMaterial({ color: 0x124980 }));
-  cuff.position.y = -0.15;
-  group.add(cuff);
-  const gold = new THREE.MeshStandardMaterial({ color: 0xffc949, roughness: 0.74 });
-  const glove = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 8, 22), gold);
-  glove.position.set(0, -0.095, 0.019);
-  glove.rotation.x = Math.PI / 2;
-  group.add(glove);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.43, 10), grip);
+  handle.position.y = 0.14;
+  rally.add(handle);
+
   const pennant = new THREE.Group();
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.48, 7), gold);
+  pennant.name = 'Echo pennant';
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.04, 8), foam);
+  rod.position.y = 0.44;
   const triangle = new THREE.Shape();
-  triangle.moveTo(0, 0);
-  triangle.lineTo(-0.34, 0.065);
-  triangle.lineTo(0, 0.16);
+  triangle.moveTo(0, 0.93);
+  triangle.lineTo(0.55, 0.74);
+  triangle.lineTo(0, 0.55);
   triangle.closePath();
   const flag = new THREE.Mesh(new THREE.ShapeGeometry(triangle),
-    new THREE.MeshStandardMaterial({ color: 0x8a70e8, side: THREE.DoubleSide }));
-  flag.position.y = 0.08;
+    new THREE.MeshStandardMaterial({ color: 0x997dff, emissive: 0x322362, side: THREE.DoubleSide }));
   pennant.add(rod, flag);
-  pennant.position.set(-0.1, 0.17, -0.08);
-  pennant.rotation.z = 0.18;
-  group.add(pennant);
-  glove.visible = pennant.visible = false;
-  group.scale.setScalar(0.57);
-  group.position.set(0.29, -0.23, -0.60);
+  group.add(rally, pennant);
   group.visible = false;
-  camera.add(group);
-  if (!camera.parent) scene.add(camera);
-  return { group, cuff, glove, pennant };
+  return { group, rally, pennant };
 }
 
 async function makeScenarioProps(scene, map, gate, towerDoor, assetUrl) {
@@ -121,7 +117,7 @@ function walkableStation(room, x, z, chest = false) {
   return { x, z };
 }
 
-export async function createRyanGame({ scene, map, data, camera, interiors, assetUrl, hud, controls, sound }) {
+export async function createRyanGame({ scene, map, data, camera, interiors, assetUrl, hud, controls, sound, player, combatEffects, reducedMotion }) {
   const run = new CampusRun();
   const startEntry = interiors.forBuilding('Sproul Hall');
   const towerEntry = interiors.forBuilding('Campanile');
@@ -152,13 +148,16 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     }),
   ];
   const fur = new THREE.MeshStandardMaterial({ color: 0xc69555 });
-  const paw = makePaw(scene, camera, fur);
+  const gearView = makeSwipeGear();
+  const swipeTip = new THREE.Vector3();
+  const rivalImpact = new THREE.Vector3();
   const avatar = makeRivalAvatar(scene, fur);
   const rival = new Rival();
   let rivalRoom = null;
   let passage = null;
   const returnRoute = [];
   let stun = 0;
+  let recoil = 0;
   const sameFloor = (a, b) => (a?.group ?? null) === (b?.group ?? null);
   function rivalWorld(room) {
     const height = room ? (x, z) => room.origin.y + room.at(x - room.origin.x, z - room.origin.z) : map.heightAt;
@@ -186,6 +185,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     rivalRoom = passage = null;
     returnRoute.length = 0;
     stun = 0;
+    recoil = 0;
     world = rivalWorld(null);
     const start = [anchor, sproul, gate].find(p => world.open(p.x, p.z)) ?? sproul;
     const patrol = [gate, sproul, start].filter(p => world.open(p.x, p.z) && distance(start, p) > 1);
@@ -206,6 +206,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     const dt = Math.min(elapsed, 0.27);
     let moved = 0;
     stun = Math.max(0, stun - dt);
+    recoil = Math.max(0, recoil - dt);
     if (!stun) {
       const ticks = Math.max(1, Math.ceil(dt / 0.065));
       for (let i = 0; i < ticks; i++) moved += rival.tick(dt / ticks, player, sneaking, world);
@@ -237,7 +238,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       }
     }
     avatar.update(rival, world, moved, dt, {
-      present: sameFloor(room, rivalRoom), viewer: walking ? camera.position : null, stunned: stun > 0, sneaking,
+      present: sameFloor(room, rivalRoom), viewer: walking ? camera.position : null, stunned: stun > 0, recoil, reducedMotion, sneaking,
     });
   }
   const troops = makeTroops(scene);
@@ -260,6 +261,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   let spill = 0;
   let nextPing = 0;
   let attackDelay = 0;
+  let pendingSwipe = null;
   let hitDelay = 0;
   let hearingTime = 0;
 
@@ -308,6 +310,9 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     examPending = false;
     nextPing = 0;
     attackDelay = 0;
+    pendingSwipe = null;
+    player.clearCombatPose();
+    combatEffects.clear();
     hitDelay = 0;
     spill = 0;
     hearingTime = 0;
@@ -359,13 +364,12 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       controls.placeWalker(spawn.x, spawn.z);
       controls.setLook(Math.atan2(spawn.x - startDoor.x, spawn.z - startDoor.z), 0);
       introRing.visible = true;
-      paw.group.visible = true;
-      paw.cuff.visible = hud.avatar?.value === 'Blue Hoodie Bear';
       controls.captureMouse();
       return;
     }
     introRing.visible = false;
     active = true;
+    combatEffects.setVisible(true);
     sound?.rift();
     controls.enterNight();
     document.body.classList.add('flip-side');
@@ -386,7 +390,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     if (controls.getRoom()) controls.leaveRoom();
     avatar.group.visible = avatar.cone.visible = false;
     scenery.group.visible = false;
-    paw.group.visible = false;
+    gearView.group.visible = false;
+    combatEffects.setVisible(false);
     for (const station of stations) station.group.visible = false;
     document.body.classList.remove('flip-side');
     controls.enterDay();
@@ -604,12 +609,22 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   function swipe() {
     if (!active || attackDelay > 0 || paused || tasks.open) return;
     const weapon = run.swipe;
+    const impact = weapon.sweep ? 0.30 : 0.17;
     attackDelay = weapon.cooldown;
-    sound?.hit();
-    const room = controls.getRoom();
+    pendingSwipe = { weapon, room: controls.getRoom(), time: impact };
+    player.group.rotation.y = controls.getYaw();
+    player.playAttack(weapon.pose, weapon.cooldown, impact);
+    sound?.swing(weapon.sweep);
+  }
+
+  function resolveSwipe(weapon, room) {
     let hits = 0;
     if (sameFloor(room, rivalRoom) && distance(rival, camera.position) < weapon.rivalReach && world.clearSight(rival, camera.position)) {
       stun = weapon.rivalStun;
+      recoil = 0.32;
+      rivalImpact.set(rival.x, world.height(rival.x, rival.z), rival.z);
+      combatEffects.showStun(rivalImpact, 1.38);
+      sound?.hit(weapon.sweep);
       rival.spotted = false;
       rival.exposure = 0;
       if (!weapon.sweep) return say('Rival stunned. Move!');
@@ -621,6 +636,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         if (!troop.visible || distance(troop.position, camera.position) >= weapon.monitorReach ||
             !outside.clearSight(troop.position, camera.position)) continue;
         troop.userData.stun = weapon.monitorStun;
+        combatEffects.showStun(troop.position, 0.28);
+        if (hits === 0) sound?.hit(weapon.sweep);
         if (!weapon.sweep) return say('Paper monitor stunned. Move!');
         hits++;
       }
@@ -703,7 +720,17 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         reset('The bells reset campus. Keys, tokens and gear carried over.', 'bell-cycle-expired');
         room = controls.getRoom();
       }
-      attackDelay = Math.max(0, attackDelay - dt);
+      if (!tasks.open && walking) {
+        attackDelay = Math.max(0, attackDelay - dt);
+        if (pendingSwipe) {
+          pendingSwipe.time -= dt;
+          if (pendingSwipe.time <= 0) {
+            const swing = pendingSwipe;
+            pendingSwipe = null;
+            if (sameFloor(swing.room, room)) resolveSwipe(swing.weapon, room);
+          }
+        }
+      }
       hitDelay = Math.max(0, hitDelay - dt);
       nextPing -= elapsed;
       hearingTime = Math.max(0, hearingTime - elapsed);
@@ -711,10 +738,16 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         target = null;
         say('The monitors lost your trail.');
       }
-      paw.group.position.z = -0.60 - attackDelay * 0.25;
-      paw.glove.visible = run.gear.has('paw');
-      paw.pennant.visible = run.gear.has('pennant');
-      paw.pennant.rotation.z = 0.18 + attackDelay * 1.45;
+      const heavy = run.gear.has('pennant');
+      gearView.pennant.visible = heavy;
+      gearView.rally.visible = !heavy && run.gear.has('paw');
+      gearView.group.visible = gearView.pennant.visible || gearView.rally.visible;
+      const hand = player.weaponHand();
+      if (gearView.group.parent !== hand) hand.add(gearView.group);
+      combatEffects.traceSwing(player.swinging && walking && !tasks.open
+        ? hand.localToWorld(swipeTip.set(0, heavy ? 0.95 : gearView.rally.visible ? 0.78 : 0.10, 0))
+        : null, heavy);
+      combatEffects.update(dt);
       const yaw = controls.getYaw();
       if (!room && run.cups?.length && running) {
         spill += Math.abs(Math.atan2(Math.sin(yaw - previousYaw), Math.cos(yaw - previousYaw)));
@@ -742,7 +775,10 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         for (const [index, troop] of troops.entries()) {
           if (!troop.userData.deployed) continue;
           troop.userData.stun = Math.max(0, (troop.userData.stun ?? 0) - dt);
-          if (troop.userData.stun) continue;
+          const stunned = troop.userData.stun > 0;
+          troop.children[0].material.color.setHex(stunned ? 0x8fffee : 0x6a289d);
+          troop.children[1].intensity = stunned ? 4 : 9;
+          if (stunned) continue;
           const point = troop.position;
           const range = distance(point, position);
           const canTrack = range < (sneaking ? 5 : 15) && outside.clearSight(point, position);

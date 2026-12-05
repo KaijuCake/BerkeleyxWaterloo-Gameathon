@@ -100,8 +100,6 @@ export function createTutorialWorld(scene, map, player, points) {
   root.add(beacon);
 
   const weapon = new THREE.Group();
-  weapon.position.set(0.54, 0.81, -0.08);
-  weapon.rotation.z = -0.26;
   block(weapon, material(0x8c7451), 0.105, 0.3, 0.12, 0, 0.06, 0);
   block(weapon, material(0xadced1), 0.105, 0.95, 0.14, 0, 0.66, 0);
   block(weapon, glow(0x95f3dc), 0.09, 0.53, 0.025, 0, 0.74, -0.078);
@@ -128,21 +126,23 @@ export function createTutorialWorld(scene, map, player, points) {
 
   const enemies = points.enemies.map((point) => {
     const group = place(point);
+    const model = new THREE.Group();
+    group.add(model);
     const body = material(0x2c243e);
     const eyes = glow(0xf4aaff);
-    const torso = block(group, body, 0.83, 0.94, 0.5, 0, 1.17, 0);
-    block(group, body, 0.58, 0.61, 0.54, 0, 1.95, 0.055);
-    block(group, eyes, 0.39, 0.13, 0.029, 0, 2.022, 0.331);
-    const left = block(group, body, 0.24, 0.78, 0.28, -0.54, 1.22, 0);
-    const right = block(group, body, 0.24, 0.78, 0.28, 0.54, 1.22, 0);
-    for (const x of [-0.23, 0.23]) block(group, body, 0.25, 0.64, 0.34, x, 0.47, 0);
+    const torso = block(model, body, 0.83, 0.94, 0.5, 0, 1.17, 0);
+    block(model, body, 0.58, 0.61, 0.54, 0, 1.95, 0.055);
+    block(model, eyes, 0.39, 0.13, 0.029, 0, 2.022, 0.331);
+    const left = block(model, body, 0.24, 0.78, 0.28, -0.54, 1.22, 0);
+    const right = block(model, body, 0.24, 0.78, 0.28, 0.54, 1.22, 0);
+    for (const x of [-0.23, 0.23]) block(model, body, 0.25, 0.64, 0.34, x, 0.47, 0);
     const signal = new THREE.Mesh(new THREE.TorusGeometry(0.83, 0.05, 5, 22), glow(0xff8d91));
     signal.rotation.x = -Math.PI / 2;
     signal.position.y = 0.48;
     group.add(signal);
     group.visible = false;
     signal.visible = false;
-    return { group, body, eyes, torso, left, right, signal, origin: point, hp: 24, cooldown: 0, hit: 0, hitColor: 0xb0699e };
+    return { group, model, body, eyes, torso, left, right, signal, origin: point, hp: 24, cooldown: 0, hit: 0, defeat: 0, heavy: false };
   });
 
   return { root, portal, outer, swirl, chest, lid, chestLight, safe, beacon, crystal, weapon, dust, enemies };

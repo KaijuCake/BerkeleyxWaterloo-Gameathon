@@ -7,6 +7,7 @@ import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './ryan-game.js';
 import { createPlayer } from './player.js';
+import { createCombatEffects } from './combat-effects.js';
 import { SprintMeter } from './sprint.js';
 import { createCampusAudio } from './campus-audio.js';
 import './campus-run.css';
@@ -221,7 +222,8 @@ async function start() {
   };
   if (campaignMode) {
     ryan = await createRyanGame({
-      scene, map, data, camera: playerAnchor, interiors, assetUrl, sound,
+      scene, map, data, camera: playerAnchor, interiors, assetUrl, sound, player, reducedMotion,
+      combatEffects: createCombatEffects({ viewport, camera, reducedMotion }),
       hud: {
         timer: get('hud-timer'), location: get('hud-location'), objective: get('hud-objective'),
         message: get('hud-message'), wallet: get('wallet'), activity: get('activity'),
@@ -241,7 +243,6 @@ async function start() {
     gameHud.hidden = true;
   }
   function swipe() {
-    if (campaignMode && ryan.active && !ryan.paused && !ryan.activityOpen) player.playAttack(1, 0.55);
     ryan.swipe();
   }
   get('swipe').addEventListener('click', swipe);
@@ -669,14 +670,13 @@ async function start() {
       position.y = feetY;
       const deltaX = position.x - oldX;
       const deltaZ = position.z - oldZ;
-      player.update(deltaX, deltaZ, frameTime);
+      player.update(deltaX, deltaZ, dt);
       syncPlayerAnchor();
     } else if (mode === 'map') {
       orbit.update(dt);
       player.update(0, 0, dt);
       syncPlayerAnchor();
     } else {
-      player.update(0, 0, dt);
       syncPlayerAnchor();
     }
     ryan.tick(elapsed, dt, { running, sneaking, walking: mode === 'walk' });
