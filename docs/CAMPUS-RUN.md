@@ -1,6 +1,6 @@
-# Campus Simulator and roguelike
+# Campus 3D Explorer and roguelike
 
-The detailed UC Berkeley campus and building interiors are used by the Campus Simulator and the timed roguelike.
+Campus 3D Explorer and the timed roguelike share Sritej’s detailed UC Berkeley terrain, landmarks, and building interiors. Explorer starts in third-person Walk mode. Choose a landmark to visit it or switch to Map for an overhead view.
 
 ```sh
 npm ci

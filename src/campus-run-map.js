@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { footprintBlocks } from './collision.js';
 import { buildMlkApproach } from './mlk-approach.js';
 import { makeTrees } from './campus-trees.js';
 import { addTelegraphSidewalks, makeTelegraphSidewalks } from './street-collision.js';
@@ -220,16 +221,23 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
       }
     }
   }
-  const solidBuilding = (x, z) => {
-    const key = Math.floor(x / collisionSize) + ',' + Math.floor(z / collisionSize);
-    return (collisionBins.get(key) ?? []).some(({ bounds: [left, top, right, bottom], rings }) =>
-      x > left && x < right && z > top && z < bottom &&
-      contains(rings[0], x, z) && !rings.slice(1).some((hole) => contains(hole, x, z)));
-  };
-  const blocked = (x, z) => solidBuilding(x, z) || Boolean(sproul &&
-    (Math.hypot(x - sproul.fountain[0], z - sproul.fountain[1]) < 3.52 ||
-      sproul.planes.some(([px, pz]) => Math.hypot(x - px, z - pz) < 0.36) ||
-      sproul.benches.some(([px, pz]) => Math.hypot(x - px, z - pz) < 0.48)));
+  function solidBuilding(x, z, radius) {
+    const minX = Math.floor((x - radius) / collisionSize);
+    const maxX = Math.floor((x + radius) / collisionSize);
+    const minZ = Math.floor((z - radius) / collisionSize);
+    const maxZ = Math.floor((z + radius) / collisionSize);
+    for (let cx = minX; cx <= maxX; cx++) {
+      for (let cz = minZ; cz <= maxZ; cz++) {
+        const nearby = collisionBins.get(cx + ',' + cz);
+        if (nearby?.some(building => footprintBlocks(building, x, z, radius))) return true;
+      }
+    }
+    return false;
+  }
+  const blocked = (x, z, radius = 0) => solidBuilding(x, z, radius) || Boolean(sproul &&
+    (Math.hypot(x - sproul.fountain[0], z - sproul.fountain[1]) < 3.52 + radius ||
+      sproul.planes.some(([px, pz]) => Math.hypot(x - px, z - pz) < 0.36 + radius) ||
+      sproul.benches.some(([px, pz]) => Math.hypot(x - px, z - pz) < 0.48 + radius)));
   const treePoints = [];
   const occupied = new Map();
   const cellSize = 9;

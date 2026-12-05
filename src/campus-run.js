@@ -17,9 +17,9 @@ const status = get('status');
 const query = new URLSearchParams(window.location.search);
 const campaignMode = query.get('mode') === 'campaign';
 const initialMascot = query.get('mascot') === 'king-warrior' ? 'king-warrior' : 'oski';
-get('entry-title-main').textContent = campaignMode ? 'BERKELEY AFTER THE BELL' : 'CAMPUS SIMULATOR';
-get('entry-title-mode').textContent = campaignMode ? 'Campaign' : 'Berkeley';
-document.title = campaignMode ? 'Berkeley After the Bell — Campaign' : 'Campus Simulator — Berkeley';
+get('entry-title-main').textContent = campaignMode ? 'BERKELEY AFTER THE BELL' : 'BERKELEY CAMPUS';
+get('entry-title-mode').textContent = campaignMode ? 'Campaign' : '3D Explorer';
+document.title = campaignMode ? 'Berkeley After the Bell — Campaign' : 'Berkeley Campus 3D Explorer';
 document.querySelector('meta[name="description"]').content = campaignMode
   ? 'A third-person campus campaign through Berkeley after the bell.'
   : 'Explore UC Berkeley in third person, including detailed campus buildings and interiors.';
@@ -69,7 +69,7 @@ async function start() {
   const scene = new THREE.Scene();
   scene.add(map.group);
   const lighting = makeLighting(scene, sky, renderer, map);
-  const interiors = configureInteriors(map, scene, interiorModel, art);
+  const interiors = configureInteriors(map, scene, interiorModel, art, playerRadius);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const player = createPlayer(reducedMotion);
   player.group.name = 'Campus mascot';
@@ -263,7 +263,7 @@ async function start() {
     if (map.borderBlocked(x, z, radius)) return false;
     const [west, northEdge, east, south] = map.bounds;
     return x > west + 6 && x < east - 6 && z > northEdge + 6 && z < south - 6 &&
-      [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]].every(([dx, dz]) => !map.blocked(x + dx, z + dz));
+      !map.blocked(x, z, radius);
   }
 
   function groundAt(x, z) {

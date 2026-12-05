@@ -30,7 +30,7 @@ direction. Press Space to jump, E to interact, and I to open the inventory.
 Right-drag to look. Touchscreens have Sprint and Dodge buttons and drag-to-look.
 Use F or left-click for the four-hit attack chain.
 
-**Campus Simulator** opens the detailed free-roam map and building interiors. **Play campaign** starts After the Bell. Complete the tutorial and choose **Continue campaign** at the Campanile checkpoint to start the timed roguelike. Both modes use third-person movement. [Campus data, interiors, and roguelike controls](docs/CAMPUS-RUN.md)
+**Campus 3D Explorer** opens at `/campus-run/` with free-roam access to Sritej’s expanded terrain, landmarks, and building interiors. **Play campaign** starts After the Bell. Complete the tutorial and choose **Continue campaign** at the Campanile checkpoint to start the timed roguelike. Both modes use third-person movement. [Campus data, interiors, and roguelike controls](docs/CAMPUS-RUN.md)
 
 ## Model placement
 
