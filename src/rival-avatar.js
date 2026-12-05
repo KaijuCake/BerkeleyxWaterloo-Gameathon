@@ -170,7 +170,7 @@ export function makeRivalAvatar(scene, fur) {
       const mode = activity(rival, stunned);
       if (plate.sprite.visible) {
         plate.draw(mode);
-        const height = THREE.MathUtils.clamp(gap * 0.079, 0.32, 2.4);
+        const height = Math.min(gap * 0.079, 2.4);
         plate.sprite.scale.set(height * 3.2, height, 1);
         plate.sprite.material.opacity = THREE.MathUtils.clamp((33 - gap) / 4, 0, 1);
       }
