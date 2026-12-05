@@ -2,78 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explore UC Berkeley in third person, including detailed campus buildings and interiors.">
-    <title>Campus Simulator — Berkeley</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Berkeley After the Bell</title>
   </head>
   <body>
-    <main class="atlas">
-      <header class="masthead">
-        <h1><span id="entry-title-main">CAMPUS SIMULATOR</span> <span id="entry-title-mode">Berkeley</span></h1>
-        <a class="return-to-game" href="../">Main menu</a>
-        <div class="mode-switch" role="group" aria-label="Game controls">
-          <button id="mute-sound" type="button" aria-label="Mute game audio" aria-pressed="false">Mute</button>
-          <button id="first-person" type="button" aria-pressed="false" hidden>First person</button>
-          <button id="orbit-mode" type="button" aria-pressed="true" disabled>Map</button>
-          <button id="walk-mode" type="button" aria-pressed="false" disabled>Walk</button>
-        </div>
-      </header>
-      <section id="viewport" class="viewport" aria-label="Interactive UC Berkeley campus">
-        <div id="game-hud" class="game-hud" aria-live="polite" hidden>
-          <div class="hud-title">FLIP SIDE // BERKELEY</div>
-          <div class="hud-row"><span>Location</span><strong id="hud-location">SPROUL</strong></div>
-          <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">03:00</strong></div>
-          <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the three campus caches</strong></div>
-          <div class="token-wallet"><img src="/src/assets/campus-token.png" alt="" width="32" height="32"><strong id="wallet">0</strong><span>tokens</span><b id="token-gain" aria-hidden="true"></b></div>
-          <div class="hud-row"><span>Condition</span><strong id="hud-condition">3 ♥</strong></div>
-          <div id="hud-message" class="hud-message">The bell is your only safe anchor.</div>
-        </div>
-        <div id="game-start" class="game-start" hidden>
-          <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
-          <h2>The bell rings. Berkeley turns inside out.</h2>
-          <p id="intro-copy">Each bell gives you three minutes. Open three caches, unlock the Campanile, and ring the summit bell. Caches carry over. After a tag-out, the rival remembers where you walked.</p>
-          <label id="choose">Mascot <select id="avatar"><option value="Oski">Oski</option><option value="King Warrior">King Warrior</option></select></label>
-          <button id="start-game" type="button">Start at Sproul Hall</button>
-        </div>
-        <div id="token-flight" aria-hidden="true"></div>
-        <div id="activity" class="game-start" role="dialog" aria-label="Campus activity" hidden></div>
-        <progress id="stamina" class="stamina" max="100" value="100" aria-label="Sprint stamina" hidden></progress>
-        <div id="interior-location" class="interior-location" hidden></div>
-        <button id="interaction" class="interaction" type="button" hidden></button>
-        <div id="pins" class="pins"></div>
-        <div id="status" class="status" role="status">Loading campus map…</div>
-        <noscript>Enable JavaScript to explore the campus in 3D.</noscript>
-        <div class="map-tools" aria-label="Map controls">
-          <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
-          <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
-          <button id="reset" type="button" title="Reset view" disabled>Reset</button>
-        </div>
-        <div class="orientation" title="Map orientation"><span id="north-needle" aria-hidden="true">▲</span> N</div>
-        <div id="walk-pad" class="walk-pad" role="group" aria-label="Walking directions" hidden>
-          <button type="button" data-key="KeyW" aria-label="Walk forward">▲</button>
-          <button type="button" data-key="KeyA" aria-label="Walk left">◀</button>
-          <button type="button" data-key="KeyS" aria-label="Walk back">▼</button>
-          <button type="button" data-key="KeyD" aria-label="Walk right">▶</button>
-          <button id="swipe" type="button">Swipe (Q)</button>
-          <button id="restart-loop" type="button">Reset loop (R)</button>
-          <button class="movement-touch" data-modifier="ShiftLeft" type="button">Sneak</button>
-          <button class="movement-touch" data-modifier="KeyX" type="button">Sprint</button>
-          <button id="jump" type="button" aria-label="Jump">Jump</button>
-        </div>
-      </section>
-      <aside class="sidebar" aria-label="Campus landmarks">
-        <h2>Landmarks</h2>
-        <div id="landmarks" class="landmarks"></div>
-        <p id="instructions" class="instructions">Drag to rotate · Scroll to zoom<br>Right-drag to pan</p>
-      </aside>
-      <footer class="credits">
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-        <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">Elevation by USGS 3DEP</a>
-        <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer" target="_blank" rel="noopener">Aerial imagery by USDA and USGS</a>
-        <a href="../audio/credits.html" target="_blank" rel="noopener">Audio credits</a>
-        <a href="../campus.json" download>Map data</a>
-      </footer>
-    </main>
-    <script type="module" src="/src/campus-run.js"></script>
+    <a href="../">Open Berkeley After the Bell</a>
+    <script type="module">
+      const game = new URL('../', location.href);
+      const entry = new URLSearchParams(location.search);
+      game.searchParams.set('mode', entry.get('mode') === 'campaign' ? 'campaign' : 'explore');
+      if (entry.get('mascot') === 'king-warrior') game.searchParams.set('mascot', 'king-warrior');
+      location.replace(game);
+    </script>
   </body>
 </html>

@@ -115,6 +115,7 @@ export function createPlayer(reducedMotion) {
       attackPose = null;
       dodgePose = null;
     },
+    utilityHand() { return active.limbs[0].arm; },
     weaponHand() {
       return active.limbs.find(({ side }) => side > 0).arm;
     },

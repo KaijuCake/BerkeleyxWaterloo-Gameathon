@@ -98,7 +98,8 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
     group.add(sign);
     scene.add(group);
     group.visible = false;
-    stations.push({ id, label, x, z, area, level, group, kind, chest });
+    stations.push({ id, label, x, z, area, level, group, kind, chest, sign,
+      labelWidth: sign.scale.x, labelAspect: sign.scale.y / sign.scale.x });
   }
   function addStationProp(group, kind) {
     const colors = { key: 0xf9bd49, portal: 0x9a65ff, bell: 0xffcd5b, task: 0x37958b };

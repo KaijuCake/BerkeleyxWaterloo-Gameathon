@@ -68,3 +68,18 @@ test('shop upgrades apply in order, spend once, and survive a bell reset', () =>
   assert.ok(run.swipe.sweep);
   assert.equal(run.pay('side-jobs', 28), 0);
 });
+
+test('equipped tutorial armor and the campus jacket protect the same health pool', () => {
+  const run = new CampusRun();
+  run.takeTag(0);
+  assert.equal(run.hp, 2);
+  run.takeTag(1);
+  assert.equal(run.hp, 1.25);
+  run.pay('errand', 8);
+  run.buy('jacket');
+  run.takeTag(2);
+  assert.equal(run.hp, 1);
+  run.takeTag(0);
+  run.takeTag(0);
+  assert.equal(run.hp, 0);
+});

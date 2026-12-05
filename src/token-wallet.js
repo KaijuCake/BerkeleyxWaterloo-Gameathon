@@ -8,6 +8,7 @@ export function createTokenMarker() {
   const edge = new THREE.MeshStandardMaterial({ color: 0xc38739, roughness: 0.36, metalness: 0.48 });
   const geometry = new THREE.CylinderGeometry(0.31, 0.31, 0.075, 48);
   geometry.rotateX(Math.PI / 2);
+  geometry.rotateZ(Math.PI / 2);
   return new THREE.Mesh(geometry, [edge, stamp, stamp]);
 }
 

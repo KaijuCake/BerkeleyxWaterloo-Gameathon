@@ -1,8 +1,8 @@
 export const equipment = {
   jacket: { label: 'Padded jacket', cost: 8, detail: 'Take half damage when tagged.' },
-  paw: { label: 'Foam rally paw', cost: 12, detail: 'Reach farther with Q and stun a pursuer for 4 seconds.' },
+  paw: { label: 'Foam rally paw', cost: 12, detail: 'Reach farther with V and stun a pursuer for 4 seconds.' },
   pennant: { label: 'Echo pennant', cost: 16, needs: 'paw',
-    detail: 'Upgrade the rally paw. Q stuns every nearby pursuer for 5 seconds.' },
+    detail: 'Upgrade the rally paw. V stuns every nearby pursuer for 5 seconds.' },
 };
 
 const swipes = {
@@ -83,5 +83,9 @@ export class CampusRun {
   }
   get swipe() {
     return swipes[this.gear.has('pennant') ? 'pennant' : this.gear.has('paw') ? 'paw' : 'basic'];
+  }
+  takeTag(armor) {
+    const damage = (this.gear.has('jacket') ? 0.5 : 1) - armor * 0.25;
+    this.hp = Math.max(0, this.hp - Math.max(0.25, damage));
   }
 }

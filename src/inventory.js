@@ -69,6 +69,7 @@ export function createInventory(equipment, backpack, onChange) {
 
   return {
     hasWeapon: () => worn.has('weapon'),
+    ownsWeapon: () => worn.has('weapon') || [...bag].some(id => items[id]?.slot === 'weapon'),
     weapon: () => worn.get('weapon'),
     defense: () => Number(worn.has('helmet')) + Number(worn.has('boots')),
     snapshot: () => ({ worn: [...worn], bag: [...bag] }),
