@@ -7,10 +7,11 @@ const audio = $('audio');
 let current;
 let selectedGroup = 'featured';
 let frame;
-const featuredIds = ['bell-campanile','scene-flip','scene-sather','scene-chest-seal','scene-monster','scene-checkpoint','scene-interior-links'];
+const featuredIds = ['scene-campus-reel','bell-campanile','scene-flip','scene-sather','scene-chest-seal','scene-monster','scene-checkpoint','scene-interior-links'];
 const outdoor = new Set(data.coverage.filter((row) => row.kind === 'outdoor').map((row) => row.id));
 const groups = [
   ['featured', 'Featured', (entry) => featuredIds.includes(entry.id)],
+  ['score', 'Original score', (entry) => entry.category === 'Original score'],
   ['outdoors', 'Outdoors', (entry) => outdoor.has(entry.id) || entry.category === 'Ambience'],
   ['interiors', 'Interiors', (entry) => ['Interior Bed','Interior Walk'].includes(entry.category)],
   ['events', 'Game cues', (entry) => ['Gameplay','Creature','Transition','Lighting','Bell A/B'].includes(entry.category)],
@@ -38,7 +39,7 @@ function playButton(entry) {
 function results() {
   const search = $('query').value.trim().toLowerCase();
   const filter = search && selectedGroup === 'featured' ? () => true : groupFilters.get(selectedGroup);
-  const found = data.catalog.filter((entry) => filter(entry) && [entry.title,entry.scene,entry.category,entry.description].join(' ').toLowerCase().includes(search));
+  const found = data.catalog.filter((entry) => entry.category !== 'Foley comparison' && filter(entry) && [entry.title,entry.scene,entry.category,entry.description].join(' ').toLowerCase().includes(search));
   $('results').replaceChildren(...found.map((entry) => {
     const row = make('article', undefined, 'result');
     const about = make('div');
@@ -63,17 +64,38 @@ function play() {
   });
 }
 
-function select(entry, autoplay = false, changeHash = false) {
+function select(entry, autoplay = false, changeHash = false, position = 0) {
   if (!entry) return;
   if (entry !== current) {
     audio.pause();
     status();
     current = entry;
     audio.src = entry.file;
+    if (position > 0) {
+      audio.preload = 'metadata';
+      audio.currentTime = Math.min(position, entry.seconds);
+    }
     audio.loop = $('loop').checked = entry.loop;
-    $('category').textContent = entry.category.toUpperCase();
+    const base = index.get(entry.fullMixId) ?? entry;
+    $('category').textContent = base.category === 'Original score' ? 'ORIGINAL SCORE · ' + base.meter + ' · ' + base.bpm + ' BPM' : base.category.toUpperCase();
+    $('mix-switch').hidden = !entry.foleyId;
+    $('with-score').setAttribute('aria-pressed', String(entry.id === entry.fullMixId));
+    $('without-score').setAttribute('aria-pressed', String(entry.id === entry.foleyId));
+    $('bells').hidden = entry.category !== 'Bell A/B';
+    $('music-links').replaceChildren();
+    if (entry.scoreIds?.length && entry.id !== 'scene-campus-reel' && entry.fullMixId !== 'scene-campus-reel') {
+      $('music-links').append(make('span','Solo music'));
+      for (const id of entry.scoreIds) {
+        const solo = index.get(id);
+        const link = make('button',solo.title);
+        link.type = 'button';
+        link.addEventListener('click',() => select(solo,true,true));
+        $('music-links').append(link);
+      }
+    }
+    $('music-links').hidden = !$('music-links').childElementCount;
     $('art-title').textContent = entry.scene.toUpperCase();
-    $('selected-title').textContent = entry.title;
+    $('selected-title').textContent = base.title;
     $('selected-description').textContent = entry.description;
     $('download').href = entry.file;
     $('download').download = entry.file.split('/').at(-1);
@@ -111,10 +133,18 @@ function paint() {
   $('compare-a').setAttribute('aria-pressed', String(current?.id === 'bell-original'));
   $('compare-b').setAttribute('aria-pressed', String(current?.id === 'bell-campanile'));
   for (const button of document.querySelectorAll('[data-sound]')) {
-    const active = button.dataset.sound === current?.id;
+    const active = button.dataset.sound === (current?.fullMixId ?? current?.id);
     button.dataset.selected = String(active);
     button.textContent = active && !audio.paused ? 'Playing' : 'Play';
   }
+}
+
+for (const entry of data.catalog.filter((item) => item.category === 'Original score')) {
+  const card = make('article',undefined,'score-line');
+  const about = make('div');
+  about.append(make('h3',entry.title),make('p',entry.scene + ' · ' + entry.meter + ' · ' + entry.bpm + ' BPM'));
+  card.append(about,playButton(entry));
+  $('score-list').append(card);
 }
 
 for (const id of featuredIds) {
@@ -138,6 +168,15 @@ for (const [id,label] of groups) {
 $('play').addEventListener('click', () => audio.paused ? play() : audio.pause());
 $('stop').addEventListener('click', () => { audio.pause(); audio.currentTime = 0; updateCue(); });
 $('loop').addEventListener('change', () => { audio.loop = $('loop').checked; });
+function switchMix(id) {
+  if (!id || current.id === id) return;
+  const resume = !audio.paused;
+  const loop = audio.loop;
+  select(index.get(id),resume,true,audio.currentTime);
+  audio.loop = $('loop').checked = loop;
+}
+$('with-score').addEventListener('click', () => switchMix(current.fullMixId));
+$('without-score').addEventListener('click', () => switchMix(current.foleyId));
 $('query').addEventListener('input',results);
 $('compare-a').addEventListener('click', () => select(index.get('bell-original'),true,true));
 $('compare-b').addEventListener('click', () => select(index.get('bell-campanile'),true,true));
@@ -147,5 +186,5 @@ for (const event of ['pause','ended','timeupdate','seeked','loadedmetadata']) {
 }
 audio.addEventListener('error',() => status('This file could not load. Keep the clips folder beside index.html.'));
 window.addEventListener('hashchange', () => select(index.get(location.hash.slice(7))));
-select(index.get(location.hash.slice(7)) ?? index.get('bell-campanile'));
+select(index.get(location.hash.slice(7)) ?? index.get('scene-campus-reel'));
 results();

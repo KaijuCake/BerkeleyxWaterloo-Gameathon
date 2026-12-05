@@ -1029,12 +1029,25 @@ window.flipSideReview = {
       "title": "Campanile · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Campanile",
-      "description": "Open tower terrace with a bell audible from the plaza.",
+      "description": "Open tower terrace with a bell audible from the plaza. An escapement ticks above the terrace before the tower answers.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-campanile-foley",
+      "fullMixId": "site-campanile",
+      "scoreIds": [
+        "bgm-tower"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-tower",
+          "bar": 3
+        }
+      ],
       "file": "clips/site-campanile.m4a",
       "masterFilename": "site-campanile.wav"
     },
@@ -1043,12 +1056,25 @@ window.flipSideReview = {
       "title": "Sather Gate · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Sather Gate",
-      "description": "Creek water close below the stone crossing.",
+      "description": "Creek water close below the stone crossing. Two small water impacts answer the creek under the ironwork.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-sather-gate-foley",
+      "fullMixId": "site-sather-gate",
+      "scoreIds": [
+        "bgm-creek"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-creek",
+          "bar": 1
+        }
+      ],
       "file": "clips/site-sather-gate.m4a",
       "masterFilename": "site-sather-gate.wav"
     },
@@ -1057,12 +1083,25 @@ window.flipSideReview = {
       "title": "Doe Library · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Doe Library",
-      "description": "Open approach and short hard entrance steps.",
+      "description": "Open approach and short hard entrance steps. A folded page flaps near the steps and settles.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-doe-library-foley",
+      "fullMixId": "site-doe-library",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-stacks",
+          "bar": 5
+        }
+      ],
       "file": "clips/site-doe-library.m4a",
       "masterFilename": "site-doe-library.wav"
     },
@@ -1071,12 +1110,25 @@ window.flipSideReview = {
       "title": "Sproul Plaza · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Sproul Plaza",
-      "description": "A broad outdoor plaza with soft crowd wash.",
+      "description": "A broad outdoor plaza with soft crowd wash. A coasting bicycle crosses the open plaza from left to right.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-sproul-plaza-foley",
+      "fullMixId": "site-sproul-plaza",
+      "scoreIds": [
+        "bgm-sproul"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-sproul",
+          "bar": 1
+        }
+      ],
       "file": "clips/site-sproul-plaza.m4a",
       "masterFilename": "site-sproul-plaza.wav"
     },
@@ -1085,12 +1137,25 @@ window.flipSideReview = {
       "title": "Telegraph at Bancroft · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Telegraph at Bancroft",
-      "description": "Near street wash and distant human voices.",
+      "description": "Near street wash and distant human voices. A passing engine approaches from the street, drops in pitch and recedes.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-telegraph-at-bancroft-foley",
+      "fullMixId": "site-telegraph-at-bancroft",
+      "scoreIds": [
+        "bgm-sproul"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-sproul",
+          "bar": 4
+        }
+      ],
       "file": "clips/site-telegraph-at-bancroft.m4a",
       "masterFilename": "site-telegraph-at-bancroft.wav"
     },
@@ -1099,12 +1164,25 @@ window.flipSideReview = {
       "title": "MLK Student Union · Outdoor walk",
       "category": "Scene Mix",
       "scene": "MLK Student Union",
-      "description": "Soft plaza reflections at the outside entrance.",
+      "description": "Soft plaza reflections at the outside entrance. A cluster of ceramic taps carries from the building entrance.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-mlk-student-union-foley",
+      "fullMixId": "site-mlk-student-union",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-union",
+          "bar": 2
+        }
+      ],
       "file": "clips/site-mlk-student-union.m4a",
       "masterFilename": "site-mlk-student-union.wav"
     },
@@ -1113,12 +1191,25 @@ window.flipSideReview = {
       "title": "MLK stairs and ramp · Outdoor walk",
       "category": "Scene Mix",
       "scene": "MLK stairs and ramp",
-      "description": "Hard stair contacts at the MLK switchback.",
+      "description": "Hard stair contacts at the MLK switchback. A hand touches the rail between uneven flights.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-mlk-stairs-and-ramp-foley",
+      "fullMixId": "site-mlk-stairs-and-ramp",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-union",
+          "bar": 6
+        }
+      ],
       "file": "clips/site-mlk-stairs-and-ramp.m4a",
       "masterFilename": "site-mlk-stairs-and-ramp.wav"
     },
@@ -1127,12 +1218,25 @@ window.flipSideReview = {
       "title": "Lower Sproul Plaza · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Lower Sproul Plaza",
-      "description": "Sheltered voices in a lower stone plaza.",
+      "description": "Sheltered voices in a lower stone plaza. A skateboard rolls over joints in the sheltered plaza.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-lower-sproul-plaza-foley",
+      "fullMixId": "site-lower-sproul-plaza",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-union",
+          "bar": 3
+        }
+      ],
       "file": "clips/site-lower-sproul-plaza.m4a",
       "masterFilename": "site-lower-sproul-plaza.wav"
     },
@@ -1141,12 +1245,25 @@ window.flipSideReview = {
       "title": "Sproul Hall · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Sproul Hall",
-      "description": "Soft plaza reflections at the outside entrance.",
+      "description": "Soft plaza reflections at the outside entrance. A weighted latch returns inside the entrance.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-sproul-hall-foley",
+      "fullMixId": "site-sproul-hall",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-stacks",
+          "bar": 2
+        }
+      ],
       "file": "clips/site-sproul-hall.m4a",
       "masterFilename": "site-sproul-hall.wav"
     },
@@ -1155,12 +1272,25 @@ window.flipSideReview = {
       "title": "Eshleman Hall · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Eshleman Hall",
-      "description": "Soft plaza reflections at the outside entrance.",
+      "description": "Soft plaza reflections at the outside entrance. Clipped taps from a nearby table carry through the doorway.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-eshleman-hall-foley",
+      "fullMixId": "site-eshleman-hall",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-union",
+          "bar": 7
+        }
+      ],
       "file": "clips/site-eshleman-hall.m4a",
       "masterFilename": "site-eshleman-hall.wav"
     },
@@ -1169,12 +1299,25 @@ window.flipSideReview = {
       "title": "Zellerbach Hall · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Zellerbach Hall",
-      "description": "Soft plaza reflections at the outside entrance.",
+      "description": "Soft plaza reflections at the outside entrance. A muffled pulley turns inside the hall.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-zellerbach-hall-foley",
+      "fullMixId": "site-zellerbach-hall",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-stage",
+          "bar": 3
+        }
+      ],
       "file": "clips/site-zellerbach-hall.m4a",
       "masterFilename": "site-zellerbach-hall.wav"
     },
@@ -1183,12 +1326,25 @@ window.flipSideReview = {
       "title": "Wheeler Hall · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Wheeler Hall",
-      "description": "Outdoor air and stone paving at the building entrance.",
+      "description": "Outdoor air and stone paving at the building entrance. A wooden seat folds somewhere beyond the steps.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-wheeler-hall-foley",
+      "fullMixId": "site-wheeler-hall",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-stage",
+          "bar": 1
+        }
+      ],
       "file": "clips/site-wheeler-hall.m4a",
       "masterFilename": "site-wheeler-hall.wav"
     },
@@ -1197,12 +1353,25 @@ window.flipSideReview = {
       "title": "Memorial Stadium · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Memorial Stadium",
-      "description": "Air and distant street noise on the east side.",
+      "description": "Air and distant street noise on the east side. Three hollow bounces spread across the concrete approach.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-memorial-stadium-foley",
+      "fullMixId": "site-memorial-stadium",
+      "scoreIds": [
+        "bgm-field"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-field",
+          "bar": 1
+        }
+      ],
       "file": "clips/site-memorial-stadium.m4a",
       "masterFilename": "site-memorial-stadium.wav"
     },
@@ -1211,12 +1380,25 @@ window.flipSideReview = {
       "title": "Haas Pavilion · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Haas Pavilion",
-      "description": "Muted urban wash around the venue.",
+      "description": "Muted urban wash around the venue. A sharp rubber pivot carries from the venue.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-haas-pavilion-foley",
+      "fullMixId": "site-haas-pavilion",
+      "scoreIds": [
+        "bgm-field"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-field",
+          "bar": 5
+        }
+      ],
       "file": "clips/site-haas-pavilion.m4a",
       "masterFilename": "site-haas-pavilion.wav"
     },
@@ -1225,12 +1407,25 @@ window.flipSideReview = {
       "title": "Dwinelle Hall · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Dwinelle Hall",
-      "description": "Outdoor air and stone paving at the building entrance.",
+      "description": "Outdoor air and stone paving at the building entrance. A closer hinge closes before the walk continues.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-dwinelle-hall-foley",
+      "fullMixId": "site-dwinelle-hall",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-stacks",
+          "bar": 7
+        }
+      ],
       "file": "clips/site-dwinelle-hall.m4a",
       "masterFilename": "site-dwinelle-hall.wav"
     },
@@ -1239,12 +1434,25 @@ window.flipSideReview = {
       "title": "Chavez Student Center · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Chavez Student Center",
-      "description": "Soft plaza reflections at the outside entrance.",
+      "description": "Soft plaza reflections at the outside entrance. Sheets shuffle by the learning center entrance.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-chavez-student-center-foley",
+      "fullMixId": "site-chavez-student-center",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-union",
+          "bar": 4
+        }
+      ],
       "file": "clips/site-chavez-student-center.m4a",
       "masterFilename": "site-chavez-student-center.wav"
     },
@@ -1253,12 +1461,25 @@ window.flipSideReview = {
       "title": "Mining Circle · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Mining Circle",
-      "description": "Open air and paving away from the plaza crowd.",
+      "description": "Open air and paving away from the plaza crowd. Individual water drops sound across the open paving.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-mining-circle-foley",
+      "fullMixId": "site-mining-circle",
+      "scoreIds": [
+        "bgm-creek"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-creek",
+          "bar": 6
+        }
+      ],
       "file": "clips/site-mining-circle.m4a",
       "masterFilename": "site-mining-circle.wav"
     },
@@ -1267,12 +1488,25 @@ window.flipSideReview = {
       "title": "Foothill · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Foothill",
-      "description": "Wooded air and sharper uphill stone contacts.",
+      "description": "Wooded air and sharper uphill stone contacts. Dry foliage shifts from the low side of the uphill path.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-foothill-foley",
+      "fullMixId": "site-foothill",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-grove",
+          "bar": 3
+        }
+      ],
       "file": "clips/site-foothill.m4a",
       "masterFilename": "site-foothill.wav"
     },
@@ -1281,12 +1515,25 @@ window.flipSideReview = {
       "title": "Faculty Glade · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Faculty Glade",
-      "description": "Leaves and close grass.",
+      "description": "Leaves and close grass. A two-note bird call carries through the trees.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-faculty-glade-foley",
+      "fullMixId": "site-faculty-glade",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-grove",
+          "bar": 5
+        }
+      ],
       "file": "clips/site-faculty-glade.m4a",
       "masterFilename": "site-faculty-glade.wav"
     },
@@ -1295,12 +1542,25 @@ window.flipSideReview = {
       "title": "North Gate · Outdoor walk",
       "category": "Scene Mix",
       "scene": "North Gate",
-      "description": "Sheltered wind beside the north footpaths.",
+      "description": "Sheltered wind beside the north footpaths. A freewheel fades around the corner of the north path.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-north-gate-foley",
+      "fullMixId": "site-north-gate",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-grove",
+          "bar": 7
+        }
+      ],
       "file": "clips/site-north-gate.m4a",
       "masterFilename": "site-north-gate.wav"
     },
@@ -1309,12 +1569,25 @@ window.flipSideReview = {
       "title": "Memorial Glade · Outdoor walk",
       "category": "Scene Mix",
       "scene": "Memorial Glade",
-      "description": "Soft grass beneath wider air near Doe.",
+      "description": "Soft grass beneath wider air near Doe. A broad sweep of leaves settles into the open lawn.",
       "seconds": 11.5,
       "channels": 2,
       "loop": false,
       "trigger": "",
       "previewOnly": true,
+      "foleyId": "site-memorial-glade-foley",
+      "fullMixId": "site-memorial-glade",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 11.5,
+          "id": "bgm-grove",
+          "bar": 1
+        }
+      ],
       "file": "clips/site-memorial-glade.m4a",
       "masterFilename": "site-memorial-glade.wav"
     },
@@ -1323,7 +1596,7 @@ window.flipSideReview = {
       "title": "MLK Student Union · Floor 1 · Lower Sproul · Room tone",
       "category": "Interior Bed",
       "scene": "MLK Student Union",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. Ceramics at the Lower Sproul counter.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1337,12 +1610,25 @@ window.flipSideReview = {
       "title": "MLK Student Union · Floor 1 · Lower Sproul",
       "category": "Interior Walk",
       "scene": "MLK Student Union",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. Ceramics at the Lower Sproul counter.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-mlk-student-union-01-foley",
+      "fullMixId": "room-mlk-student-union-01",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-union",
+          "bar": 1
+        }
+      ],
       "file": "clips/room-mlk-student-union-01.m4a",
       "masterFilename": "room-mlk-student-union-01.wav"
     },
@@ -1351,7 +1637,7 @@ window.flipSideReview = {
       "title": "MLK Student Union · Floor 2 · Upper Sproul lobby · Room tone",
       "category": "Interior Bed",
       "scene": "MLK Student Union",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. A pair of wheels crosses the upper lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1365,12 +1651,25 @@ window.flipSideReview = {
       "title": "MLK Student Union · Floor 2 · Upper Sproul lobby",
       "category": "Interior Walk",
       "scene": "MLK Student Union",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. A pair of wheels crosses the upper lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-mlk-student-union-02-foley",
+      "fullMixId": "room-mlk-student-union-02",
+      "scoreIds": [
+        "bgm-sproul"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-sproul",
+          "bar": 5
+        }
+      ],
       "file": "clips/room-mlk-student-union-02.m4a",
       "masterFilename": "room-mlk-student-union-02.wav"
     },
@@ -1379,7 +1678,7 @@ window.flipSideReview = {
       "title": "MLK Student Union · Floor 3 · Pauley Ballroom · Room tone",
       "category": "Interior Bed",
       "scene": "MLK Student Union",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A shoe slides and catches on the ballroom floor.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1393,12 +1692,25 @@ window.flipSideReview = {
       "title": "MLK Student Union · Floor 3 · Pauley Ballroom",
       "category": "Interior Walk",
       "scene": "MLK Student Union",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A shoe slides and catches on the ballroom floor.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-mlk-student-union-03-foley",
+      "fullMixId": "room-mlk-student-union-03",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stage",
+          "bar": 6
+        }
+      ],
       "file": "clips/room-mlk-student-union-03.m4a",
       "masterFilename": "room-mlk-student-union-03.wav"
     },
@@ -1407,7 +1719,7 @@ window.flipSideReview = {
       "title": "Eshleman Hall · Floor 1 · Lower Sproul lobby · Room tone",
       "category": "Interior Bed",
       "scene": "Eshleman Hall",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. Two lobby doors return at different distances.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1421,12 +1733,25 @@ window.flipSideReview = {
       "title": "Eshleman Hall · Floor 1 · Lower Sproul lobby",
       "category": "Interior Walk",
       "scene": "Eshleman Hall",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. Two lobby doors return at different distances.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-eshleman-hall-01-foley",
+      "fullMixId": "room-eshleman-hall-01",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-union",
+          "bar": 3
+        }
+      ],
       "file": "clips/room-eshleman-hall-01.m4a",
       "masterFilename": "room-eshleman-hall-01.wav"
     },
@@ -1435,7 +1760,7 @@ window.flipSideReview = {
       "title": "Eshleman Hall · Floor 2 · Public Service Center · Room tone",
       "category": "Interior Bed",
       "scene": "Eshleman Hall",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. A feed roller draws a sheet into the copier.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1449,12 +1774,25 @@ window.flipSideReview = {
       "title": "Eshleman Hall · Floor 2 · Public Service Center",
       "category": "Interior Walk",
       "scene": "Eshleman Hall",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. A feed roller draws a sheet into the copier.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-eshleman-hall-02-foley",
+      "fullMixId": "room-eshleman-hall-02",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stacks",
+          "bar": 4
+        }
+      ],
       "file": "clips/room-eshleman-hall-02.m4a",
       "masterFilename": "room-eshleman-hall-02.wav"
     },
@@ -1463,7 +1801,7 @@ window.flipSideReview = {
       "title": "Eshleman Hall · Floor 3 · Student organizations · Room tone",
       "category": "Interior Bed",
       "scene": "Eshleman Hall",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. A pencil and tabletop make an irregular four-tap figure.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1477,12 +1815,25 @@ window.flipSideReview = {
       "title": "Eshleman Hall · Floor 3 · Student organizations",
       "category": "Interior Walk",
       "scene": "Eshleman Hall",
-      "description": "Low voices and sheltered floor reflections.",
+      "description": "Low voices and sheltered floor reflections. A pencil and tabletop make an irregular four-tap figure.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-eshleman-hall-03-foley",
+      "fullMixId": "room-eshleman-hall-03",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-union",
+          "bar": 7
+        }
+      ],
       "file": "clips/room-eshleman-hall-03.m4a",
       "masterFilename": "room-eshleman-hall-03.wav"
     },
@@ -1491,7 +1842,7 @@ window.flipSideReview = {
       "title": "Doe Library · Floor 1 · North entrance · Room tone",
       "category": "Interior Bed",
       "scene": "Doe Library",
-      "description": "Quiet paper edges and reading-room air.",
+      "description": "Quiet paper edges and reading-room air. An unfolded sheet rasps by the north entrance.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1505,12 +1856,25 @@ window.flipSideReview = {
       "title": "Doe Library · Floor 1 · North entrance",
       "category": "Interior Walk",
       "scene": "Doe Library",
-      "description": "Quiet paper edges and reading-room air.",
+      "description": "Quiet paper edges and reading-room air. An unfolded sheet rasps by the north entrance.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-doe-library-01-foley",
+      "fullMixId": "room-doe-library-01",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stacks",
+          "bar": 1
+        }
+      ],
       "file": "clips/room-doe-library-01.m4a",
       "masterFilename": "room-doe-library-01.wav"
     },
@@ -1519,7 +1883,7 @@ window.flipSideReview = {
       "title": "Doe Library · Floor 2 · Reference Hall · Room tone",
       "category": "Interior Bed",
       "scene": "Doe Library",
-      "description": "Quiet paper edges and reading-room air.",
+      "description": "Quiet paper edges and reading-room air. A single page lifts, turns and brushes the desk in Reference Hall.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1533,12 +1897,25 @@ window.flipSideReview = {
       "title": "Doe Library · Floor 2 · Reference Hall",
       "category": "Interior Walk",
       "scene": "Doe Library",
-      "description": "Quiet paper edges and reading-room air.",
+      "description": "Quiet paper edges and reading-room air. A single page lifts, turns and brushes the desk in Reference Hall.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-doe-library-02-foley",
+      "fullMixId": "room-doe-library-02",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stacks",
+          "bar": 6
+        }
+      ],
       "file": "clips/room-doe-library-02.m4a",
       "masterFilename": "room-doe-library-02.wav"
     },
@@ -1547,7 +1924,7 @@ window.flipSideReview = {
       "title": "Wheeler Hall · Mezzanine · Auditorium entrance · Room tone",
       "category": "Interior Bed",
       "scene": "Wheeler Hall",
-      "description": "Hollow mezzanine steps with a distinct short auditorium reflection.",
+      "description": "Hollow mezzanine steps with a distinct short auditorium reflection. A wooden auditorium seat unfolds below the mezzanine.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1561,12 +1938,25 @@ window.flipSideReview = {
       "title": "Wheeler Hall · Mezzanine · Auditorium entrance",
       "category": "Interior Walk",
       "scene": "Wheeler Hall",
-      "description": "Hollow mezzanine steps with a distinct short auditorium reflection.",
+      "description": "Hollow mezzanine steps with a distinct short auditorium reflection. A wooden auditorium seat unfolds below the mezzanine.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-wheeler-hall-01-foley",
+      "fullMixId": "room-wheeler-hall-01",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stage",
+          "bar": 5
+        }
+      ],
       "file": "clips/room-wheeler-hall-01.m4a",
       "masterFilename": "room-wheeler-hall-01.wav"
     },
@@ -1575,7 +1965,7 @@ window.flipSideReview = {
       "title": "Dwinelle Hall · Level B · North lobby · Room tone",
       "category": "Interior Bed",
       "scene": "Dwinelle Hall",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A distant weighted door closes across the north lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1589,12 +1979,25 @@ window.flipSideReview = {
       "title": "Dwinelle Hall · Level B · North lobby",
       "category": "Interior Walk",
       "scene": "Dwinelle Hall",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A distant weighted door closes across the north lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-dwinelle-hall-01-foley",
+      "fullMixId": "room-dwinelle-hall-01",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stacks",
+          "bar": 3
+        }
+      ],
       "file": "clips/room-dwinelle-hall-01.m4a",
       "masterFilename": "room-dwinelle-hall-01.wav"
     },
@@ -1603,7 +2006,7 @@ window.flipSideReview = {
       "title": "Dwinelle Hall · Level D · East classroom wing · Room tone",
       "category": "Interior Bed",
       "scene": "Dwinelle Hall",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. Chalk strokes from a room along the classroom wing.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1617,12 +2020,25 @@ window.flipSideReview = {
       "title": "Dwinelle Hall · Level D · East classroom wing",
       "category": "Interior Walk",
       "scene": "Dwinelle Hall",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. Chalk strokes from a room along the classroom wing.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-dwinelle-hall-02-foley",
+      "fullMixId": "room-dwinelle-hall-02",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-grove",
+          "bar": 2
+        }
+      ],
       "file": "clips/room-dwinelle-hall-02.m4a",
       "masterFilename": "room-dwinelle-hall-02.wav"
     },
@@ -1631,7 +2047,7 @@ window.flipSideReview = {
       "title": "Sproul Hall · West entrance · Student services · Room tone",
       "category": "Interior Bed",
       "scene": "Sproul Hall",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A desk stamp lands against a stack of forms.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1645,12 +2061,25 @@ window.flipSideReview = {
       "title": "Sproul Hall · West entrance · Student services",
       "category": "Interior Walk",
       "scene": "Sproul Hall",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A desk stamp lands against a stack of forms.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-sproul-hall-01-foley",
+      "fullMixId": "room-sproul-hall-01",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stacks",
+          "bar": 7
+        }
+      ],
       "file": "clips/room-sproul-hall-01.m4a",
       "masterFilename": "room-sproul-hall-01.wav"
     },
@@ -1659,7 +2088,7 @@ window.flipSideReview = {
       "title": "Zellerbach Hall · Lower Sproul lobby · Orchestra · Room tone",
       "category": "Interior Bed",
       "scene": "Zellerbach Hall",
-      "description": "Broad orchestra-room decay and soft ventilation.",
+      "description": "Broad orchestra-room decay and soft ventilation. A stage line slides through a pulley beyond the lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1673,12 +2102,25 @@ window.flipSideReview = {
       "title": "Zellerbach Hall · Lower Sproul lobby · Orchestra",
       "category": "Interior Walk",
       "scene": "Zellerbach Hall",
-      "description": "Broad orchestra-room decay and soft ventilation.",
+      "description": "Broad orchestra-room decay and soft ventilation. A stage line slides through a pulley beyond the lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-zellerbach-hall-01-foley",
+      "fullMixId": "room-zellerbach-hall-01",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-stage",
+          "bar": 1
+        }
+      ],
       "file": "clips/room-zellerbach-hall-01.m4a",
       "masterFilename": "room-zellerbach-hall-01.wav"
     },
@@ -1687,7 +2129,7 @@ window.flipSideReview = {
       "title": "Chavez Student Center · Main entrance · Student Learning Center · Room tone",
       "category": "Interior Bed",
       "scene": "Chavez Student Center",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A pencil moves between a pad and the shared table.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1701,12 +2143,25 @@ window.flipSideReview = {
       "title": "Chavez Student Center · Main entrance · Student Learning Center",
       "category": "Interior Walk",
       "scene": "Chavez Student Center",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. A pencil moves between a pad and the shared table.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-chavez-student-center-01-foley",
+      "fullMixId": "room-chavez-student-center-01",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-union",
+          "bar": 5
+        }
+      ],
       "file": "clips/room-chavez-student-center-01.m4a",
       "masterFilename": "room-chavez-student-center-01.wav"
     },
@@ -1715,7 +2170,7 @@ window.flipSideReview = {
       "title": "Campanile · Ground floor · Visitor lobby · Room tone",
       "category": "Interior Bed",
       "scene": "Campanile",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. Paired mechanical ticks rise through the visitor lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1729,12 +2184,25 @@ window.flipSideReview = {
       "title": "Campanile · Ground floor · Visitor lobby",
       "category": "Interior Walk",
       "scene": "Campanile",
-      "description": "Ventilation, distant movement and room reflections.",
+      "description": "Ventilation, distant movement and room reflections. Paired mechanical ticks rise through the visitor lobby.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-campanile-01-foley",
+      "fullMixId": "room-campanile-01",
+      "scoreIds": [
+        "bgm-tower"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-tower",
+          "bar": 1
+        }
+      ],
       "file": "clips/room-campanile-01.m4a",
       "masterFilename": "room-campanile-01.wav"
     },
@@ -1743,7 +2211,7 @@ window.flipSideReview = {
       "title": "Campanile · Elevator landing · Room tone",
       "category": "Interior Bed",
       "scene": "Campanile",
-      "description": "Narrow tower landing with hard stair contacts.",
+      "description": "Narrow tower landing with hard stair contacts. The elevator motor winds down behind the landing.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1757,12 +2225,25 @@ window.flipSideReview = {
       "title": "Campanile · Elevator landing",
       "category": "Interior Walk",
       "scene": "Campanile",
-      "description": "Narrow tower landing with hard stair contacts.",
+      "description": "Narrow tower landing with hard stair contacts. The elevator motor winds down behind the landing.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-campanile-02-foley",
+      "fullMixId": "room-campanile-02",
+      "scoreIds": [
+        "bgm-night"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-night",
+          "bar": 3
+        }
+      ],
       "file": "clips/room-campanile-02.m4a",
       "masterFilename": "room-campanile-02.wav"
     },
@@ -1771,7 +2252,7 @@ window.flipSideReview = {
       "title": "Campanile · Upper stair landing · Room tone",
       "category": "Interior Bed",
       "scene": "Campanile",
-      "description": "Narrow tower landing with hard stair contacts.",
+      "description": "Narrow tower landing with hard stair contacts. A brushed metal rail resonates up the narrow stairwell.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1785,12 +2266,25 @@ window.flipSideReview = {
       "title": "Campanile · Upper stair landing",
       "category": "Interior Walk",
       "scene": "Campanile",
-      "description": "Narrow tower landing with hard stair contacts.",
+      "description": "Narrow tower landing with hard stair contacts. A brushed metal rail resonates up the narrow stairwell.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-campanile-03-foley",
+      "fullMixId": "room-campanile-03",
+      "scoreIds": [
+        "bgm-tower"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-tower",
+          "bar": 7
+        }
+      ],
       "file": "clips/room-campanile-03.m4a",
       "masterFilename": "room-campanile-03.wav"
     },
@@ -1799,7 +2293,7 @@ window.flipSideReview = {
       "title": "Campanile · Observation level · Room tone",
       "category": "Interior Bed",
       "scene": "Campanile",
-      "description": "The observation level opens onto wind.",
+      "description": "The observation level opens onto wind. A crosswind passes the open observation level.",
       "seconds": 10.0,
       "channels": 2,
       "loop": true,
@@ -1813,12 +2307,25 @@ window.flipSideReview = {
       "title": "Campanile · Observation level",
       "category": "Interior Walk",
       "scene": "Campanile",
-      "description": "The observation level opens onto wind.",
+      "description": "The observation level opens onto wind. A crosswind passes the open observation level.",
       "seconds": 10.0,
       "channels": 2,
       "loop": false,
       "trigger": "Audition of room tone and grounded movement",
       "previewOnly": true,
+      "foleyId": "room-campanile-04-foley",
+      "fullMixId": "room-campanile-04",
+      "scoreIds": [
+        "bgm-creek"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-creek",
+          "bar": 4
+        }
+      ],
       "file": "clips/room-campanile-04.m4a",
       "masterFilename": "room-campanile-04.wav"
     },
@@ -1860,6 +2367,26 @@ window.flipSideReview = {
           "caption": "Future lighting audition."
         }
       ],
+      "foleyId": "scene-flip-foley",
+      "fullMixId": "scene-flip",
+      "scoreIds": [
+        "bgm-sproul",
+        "bgm-night"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 6.73,
+          "id": "bgm-sproul",
+          "bar": 1
+        },
+        {
+          "start": 10.04,
+          "end": 24,
+          "id": "bgm-night",
+          "bar": 3
+        }
+      ],
       "file": "clips/scene-flip.m4a",
       "masterFilename": "scene-flip.wav"
     },
@@ -1884,6 +2411,26 @@ window.flipSideReview = {
           "at": 10.7,
           "label": "Flip Side",
           "caption": "The creek remains. The crowd is gone."
+        }
+      ],
+      "foleyId": "scene-sather-foley",
+      "fullMixId": "scene-sather",
+      "scoreIds": [
+        "bgm-creek",
+        "bgm-night"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 10.0,
+          "id": "bgm-creek",
+          "bar": 1
+        },
+        {
+          "start": 11.48,
+          "end": 24,
+          "id": "bgm-night",
+          "bar": 5
         }
       ],
       "file": "clips/scene-sather.m4a",
@@ -1915,6 +2462,26 @@ window.flipSideReview = {
           "at": 15.51,
           "label": "Seal triggered",
           "caption": "SEAL BROKEN. The monster knows your location."
+        }
+      ],
+      "foleyId": "scene-chest-seal-foley",
+      "fullMixId": "scene-chest-seal",
+      "scoreIds": [
+        "bgm-night",
+        "bgm-hunt"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 15.28,
+          "id": "bgm-night",
+          "bar": 2
+        },
+        {
+          "start": 16.42,
+          "end": 23,
+          "id": "bgm-hunt",
+          "bar": 1
         }
       ],
       "file": "clips/scene-chest-seal.m4a",
@@ -1953,6 +2520,33 @@ window.flipSideReview = {
           "caption": "Return to the active anchor."
         }
       ],
+      "foleyId": "scene-monster-foley",
+      "fullMixId": "scene-monster",
+      "scoreIds": [
+        "bgm-night",
+        "bgm-hunt",
+        "bgm-tower"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 5.96,
+          "id": "bgm-night",
+          "bar": 3
+        },
+        {
+          "start": 6.25,
+          "end": 16.23,
+          "id": "bgm-hunt",
+          "bar": 1
+        },
+        {
+          "start": 18.85,
+          "end": 25,
+          "id": "bgm-tower",
+          "bar": 5
+        }
+      ],
       "file": "clips/scene-monster.m4a",
       "masterFilename": "scene-monster.wav"
     },
@@ -1977,6 +2571,26 @@ window.flipSideReview = {
           "at": 9,
           "label": "Bell and checkpoint",
           "caption": "The bell answers. Your position is hidden for another hour."
+        }
+      ],
+      "foleyId": "scene-checkpoint-foley",
+      "fullMixId": "scene-checkpoint",
+      "scoreIds": [
+        "bgm-night",
+        "bgm-tower"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 8.49,
+          "id": "bgm-night",
+          "bar": 7
+        },
+        {
+          "start": 12.64,
+          "end": 22,
+          "id": "bgm-tower",
+          "bar": 1
         }
       ],
       "file": "clips/scene-checkpoint.m4a",
@@ -2020,8 +2634,1309 @@ window.flipSideReview = {
           "caption": "Return to campus."
         }
       ],
+      "foleyId": "scene-interior-links-foley",
+      "fullMixId": "scene-interior-links",
+      "scoreIds": [
+        "bgm-sproul",
+        "bgm-union",
+        "bgm-tower"
+      ],
+      "musicTimeline": [
+        {
+          "start": 0,
+          "end": 3.43,
+          "id": "bgm-sproul",
+          "bar": 1
+        },
+        {
+          "start": 2.98,
+          "end": 12.93,
+          "id": "bgm-union",
+          "bar": 3
+        },
+        {
+          "start": 13.72,
+          "end": 22,
+          "id": "bgm-tower",
+          "bar": 4
+        }
+      ],
       "file": "clips/scene-interior-links.m4a",
       "masterFilename": "scene-interior-links.wav"
+    },
+    {
+      "id": "bgm-sproul",
+      "title": "Postcards from Sproul",
+      "category": "Original score",
+      "scene": "Sproul Plaza",
+      "description": "Nylon guitar anticipates the beat. Upright bass walks under a short clarinet answer.",
+      "seconds": 19.2,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Sproul Plaza",
+      "previewOnly": false,
+      "bpm": 100,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-sproul.flac",
+      "masterFilename": "bgm-sproul.wav"
+    },
+    {
+      "id": "bgm-creek",
+      "title": "Water Under Iron",
+      "category": "Original score",
+      "scene": "Sather Gate",
+      "description": "Harp crosses the stereo field with a breath of flute. The water has a full beat to itself.",
+      "seconds": 21.176,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Sather Gate",
+      "previewOnly": false,
+      "bpm": 68,
+      "meter": "3/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-creek.flac",
+      "masterFilename": "bgm-creek.wav"
+    },
+    {
+      "id": "bgm-stacks",
+      "title": "Marginalia",
+      "category": "Original score",
+      "scene": "Doe Library",
+      "description": "A soft piano plays a question across two bars. A low viola answers from the far end of the room.",
+      "seconds": 24.828,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Doe Library",
+      "previewOnly": false,
+      "bpm": 58,
+      "meter": "3/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-stacks.flac",
+      "masterFilename": "bgm-stacks.wav"
+    },
+    {
+      "id": "bgm-union",
+      "title": "Coffee Between Classes",
+      "category": "Original score",
+      "scene": "Student Union",
+      "description": "Electric keys, a round bass and clipped vibraphone chords skip across the backbeat.",
+      "seconds": 17.297,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Student Union",
+      "previewOnly": false,
+      "bpm": 111,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-union.flac",
+      "masterFilename": "bgm-union.wav"
+    },
+    {
+      "id": "bgm-stage",
+      "title": "Before the House Opens",
+      "category": "Original score",
+      "scene": "Zellerbach / Wheeler",
+      "description": "A single cello pickup opens into a small string ensemble. The phrases rise, hold and fall away.",
+      "seconds": 20.0,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Zellerbach / Wheeler",
+      "previewOnly": false,
+      "bpm": 72,
+      "meter": "3/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-stage.flac",
+      "masterFilename": "bgm-stage.wav"
+    },
+    {
+      "id": "bgm-grove",
+      "title": "Up the Redwood Path",
+      "category": "Original score",
+      "scene": "Glades / Foothill",
+      "description": "A wooden mallet phrase leaves a long rest for birds. Clarinet and plucked bass answer on the uphill beat.",
+      "seconds": 31.579,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Glades / Foothill",
+      "previewOnly": false,
+      "bpm": 76,
+      "meter": "5/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-grove.flac",
+      "masterFilename": "bgm-grove.wav"
+    },
+    {
+      "id": "bgm-field",
+      "title": "Concrete Bleachers",
+      "category": "Original score",
+      "scene": "Stadium / Haas Pavilion",
+      "description": "Low pizzicato sets a stride. Muted trumpet plays a distant descending call across the concrete.",
+      "seconds": 18.462,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Stadium / Haas Pavilion",
+      "previewOnly": false,
+      "bpm": 104,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-field.flac",
+      "masterFilename": "bgm-field.wav"
+    },
+    {
+      "id": "bgm-night",
+      "title": "Wrong Side of the Hour",
+      "category": "Original score",
+      "scene": "Flip Side exterior",
+      "description": "Low bowed strings and swelling metal pull against a five-beat phrase. The last beat often stays empty.",
+      "seconds": 38.095,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Flip Side exterior",
+      "previewOnly": false,
+      "bpm": 63,
+      "meter": "5/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-night.flac",
+      "masterFilename": "bgm-night.wav"
+    },
+    {
+      "id": "bgm-hunt",
+      "title": "One Step Behind",
+      "category": "Original score",
+      "scene": "Monster pursuit",
+      "description": "Short low strings group seven eighth notes into 3 + 2 + 2. Floor-drum answers move closer as the phrase turns.",
+      "seconds": 12.174,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Monster pursuit",
+      "previewOnly": false,
+      "bpm": 138,
+      "meter": "7/8",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-hunt.flac",
+      "masterFilename": "bgm-hunt.wav"
+    },
+    {
+      "id": "bgm-tower",
+      "title": "An Hour Borrowed",
+      "category": "Original score",
+      "scene": "Campanile",
+      "description": "Felt-soft piano and celesta share an open fifth. High strings resolve the phrase after the bronze tail.",
+      "seconds": 31.475,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Campanile",
+      "previewOnly": false,
+      "bpm": 61,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "file": "clips/bgm-tower.flac",
+      "masterFilename": "bgm-tower.wav"
+    },
+    {
+      "id": "site-campanile-foley",
+      "title": "Campanile · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campanile",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-campanile-foley",
+      "fullMixId": "site-campanile",
+      "scoreIds": [
+        "bgm-tower"
+      ],
+      "file": "clips/site-campanile-foley.m4a",
+      "masterFilename": "site-campanile-foley.wav"
+    },
+    {
+      "id": "site-sather-gate-foley",
+      "title": "Sather Gate · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Sather Gate",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-sather-gate-foley",
+      "fullMixId": "site-sather-gate",
+      "scoreIds": [
+        "bgm-creek"
+      ],
+      "file": "clips/site-sather-gate-foley.m4a",
+      "masterFilename": "site-sather-gate-foley.wav"
+    },
+    {
+      "id": "site-doe-library-foley",
+      "title": "Doe Library · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Doe Library",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-doe-library-foley",
+      "fullMixId": "site-doe-library",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/site-doe-library-foley.m4a",
+      "masterFilename": "site-doe-library-foley.wav"
+    },
+    {
+      "id": "site-sproul-plaza-foley",
+      "title": "Sproul Plaza · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Sproul Plaza",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-sproul-plaza-foley",
+      "fullMixId": "site-sproul-plaza",
+      "scoreIds": [
+        "bgm-sproul"
+      ],
+      "file": "clips/site-sproul-plaza-foley.m4a",
+      "masterFilename": "site-sproul-plaza-foley.wav"
+    },
+    {
+      "id": "site-telegraph-at-bancroft-foley",
+      "title": "Telegraph at Bancroft · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Telegraph at Bancroft",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-telegraph-at-bancroft-foley",
+      "fullMixId": "site-telegraph-at-bancroft",
+      "scoreIds": [
+        "bgm-sproul"
+      ],
+      "file": "clips/site-telegraph-at-bancroft-foley.m4a",
+      "masterFilename": "site-telegraph-at-bancroft-foley.wav"
+    },
+    {
+      "id": "site-mlk-student-union-foley",
+      "title": "MLK Student Union · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "MLK Student Union",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-mlk-student-union-foley",
+      "fullMixId": "site-mlk-student-union",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/site-mlk-student-union-foley.m4a",
+      "masterFilename": "site-mlk-student-union-foley.wav"
+    },
+    {
+      "id": "site-mlk-stairs-and-ramp-foley",
+      "title": "MLK stairs and ramp · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "MLK stairs and ramp",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-mlk-stairs-and-ramp-foley",
+      "fullMixId": "site-mlk-stairs-and-ramp",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/site-mlk-stairs-and-ramp-foley.m4a",
+      "masterFilename": "site-mlk-stairs-and-ramp-foley.wav"
+    },
+    {
+      "id": "site-lower-sproul-plaza-foley",
+      "title": "Lower Sproul Plaza · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Lower Sproul Plaza",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-lower-sproul-plaza-foley",
+      "fullMixId": "site-lower-sproul-plaza",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/site-lower-sproul-plaza-foley.m4a",
+      "masterFilename": "site-lower-sproul-plaza-foley.wav"
+    },
+    {
+      "id": "site-sproul-hall-foley",
+      "title": "Sproul Hall · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Sproul Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-sproul-hall-foley",
+      "fullMixId": "site-sproul-hall",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/site-sproul-hall-foley.m4a",
+      "masterFilename": "site-sproul-hall-foley.wav"
+    },
+    {
+      "id": "site-eshleman-hall-foley",
+      "title": "Eshleman Hall · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Eshleman Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-eshleman-hall-foley",
+      "fullMixId": "site-eshleman-hall",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/site-eshleman-hall-foley.m4a",
+      "masterFilename": "site-eshleman-hall-foley.wav"
+    },
+    {
+      "id": "site-zellerbach-hall-foley",
+      "title": "Zellerbach Hall · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Zellerbach Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-zellerbach-hall-foley",
+      "fullMixId": "site-zellerbach-hall",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "file": "clips/site-zellerbach-hall-foley.m4a",
+      "masterFilename": "site-zellerbach-hall-foley.wav"
+    },
+    {
+      "id": "site-wheeler-hall-foley",
+      "title": "Wheeler Hall · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Wheeler Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-wheeler-hall-foley",
+      "fullMixId": "site-wheeler-hall",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "file": "clips/site-wheeler-hall-foley.m4a",
+      "masterFilename": "site-wheeler-hall-foley.wav"
+    },
+    {
+      "id": "site-memorial-stadium-foley",
+      "title": "Memorial Stadium · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Memorial Stadium",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-memorial-stadium-foley",
+      "fullMixId": "site-memorial-stadium",
+      "scoreIds": [
+        "bgm-field"
+      ],
+      "file": "clips/site-memorial-stadium-foley.m4a",
+      "masterFilename": "site-memorial-stadium-foley.wav"
+    },
+    {
+      "id": "site-haas-pavilion-foley",
+      "title": "Haas Pavilion · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Haas Pavilion",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-haas-pavilion-foley",
+      "fullMixId": "site-haas-pavilion",
+      "scoreIds": [
+        "bgm-field"
+      ],
+      "file": "clips/site-haas-pavilion-foley.m4a",
+      "masterFilename": "site-haas-pavilion-foley.wav"
+    },
+    {
+      "id": "site-dwinelle-hall-foley",
+      "title": "Dwinelle Hall · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Dwinelle Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-dwinelle-hall-foley",
+      "fullMixId": "site-dwinelle-hall",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/site-dwinelle-hall-foley.m4a",
+      "masterFilename": "site-dwinelle-hall-foley.wav"
+    },
+    {
+      "id": "site-chavez-student-center-foley",
+      "title": "Chavez Student Center · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Chavez Student Center",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-chavez-student-center-foley",
+      "fullMixId": "site-chavez-student-center",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/site-chavez-student-center-foley.m4a",
+      "masterFilename": "site-chavez-student-center-foley.wav"
+    },
+    {
+      "id": "site-mining-circle-foley",
+      "title": "Mining Circle · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Mining Circle",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-mining-circle-foley",
+      "fullMixId": "site-mining-circle",
+      "scoreIds": [
+        "bgm-creek"
+      ],
+      "file": "clips/site-mining-circle-foley.m4a",
+      "masterFilename": "site-mining-circle-foley.wav"
+    },
+    {
+      "id": "site-foothill-foley",
+      "title": "Foothill · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Foothill",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-foothill-foley",
+      "fullMixId": "site-foothill",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "file": "clips/site-foothill-foley.m4a",
+      "masterFilename": "site-foothill-foley.wav"
+    },
+    {
+      "id": "site-faculty-glade-foley",
+      "title": "Faculty Glade · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Faculty Glade",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-faculty-glade-foley",
+      "fullMixId": "site-faculty-glade",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "file": "clips/site-faculty-glade-foley.m4a",
+      "masterFilename": "site-faculty-glade-foley.wav"
+    },
+    {
+      "id": "site-north-gate-foley",
+      "title": "North Gate · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "North Gate",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-north-gate-foley",
+      "fullMixId": "site-north-gate",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "file": "clips/site-north-gate-foley.m4a",
+      "masterFilename": "site-north-gate-foley.wav"
+    },
+    {
+      "id": "site-memorial-glade-foley",
+      "title": "Memorial Glade · Outdoor walk · Foley only",
+      "category": "Foley comparison",
+      "scene": "Memorial Glade",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 11.5,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "foleyId": "site-memorial-glade-foley",
+      "fullMixId": "site-memorial-glade",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "file": "clips/site-memorial-glade-foley.m4a",
+      "masterFilename": "site-memorial-glade-foley.wav"
+    },
+    {
+      "id": "room-mlk-student-union-01-foley",
+      "title": "MLK Student Union · Floor 1 · Lower Sproul · Foley only",
+      "category": "Foley comparison",
+      "scene": "MLK Student Union",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-mlk-student-union-01-foley",
+      "fullMixId": "room-mlk-student-union-01",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/room-mlk-student-union-01-foley.m4a",
+      "masterFilename": "room-mlk-student-union-01-foley.wav"
+    },
+    {
+      "id": "room-mlk-student-union-02-foley",
+      "title": "MLK Student Union · Floor 2 · Upper Sproul lobby · Foley only",
+      "category": "Foley comparison",
+      "scene": "MLK Student Union",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-mlk-student-union-02-foley",
+      "fullMixId": "room-mlk-student-union-02",
+      "scoreIds": [
+        "bgm-sproul"
+      ],
+      "file": "clips/room-mlk-student-union-02-foley.m4a",
+      "masterFilename": "room-mlk-student-union-02-foley.wav"
+    },
+    {
+      "id": "room-mlk-student-union-03-foley",
+      "title": "MLK Student Union · Floor 3 · Pauley Ballroom · Foley only",
+      "category": "Foley comparison",
+      "scene": "MLK Student Union",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-mlk-student-union-03-foley",
+      "fullMixId": "room-mlk-student-union-03",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "file": "clips/room-mlk-student-union-03-foley.m4a",
+      "masterFilename": "room-mlk-student-union-03-foley.wav"
+    },
+    {
+      "id": "room-eshleman-hall-01-foley",
+      "title": "Eshleman Hall · Floor 1 · Lower Sproul lobby · Foley only",
+      "category": "Foley comparison",
+      "scene": "Eshleman Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-eshleman-hall-01-foley",
+      "fullMixId": "room-eshleman-hall-01",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/room-eshleman-hall-01-foley.m4a",
+      "masterFilename": "room-eshleman-hall-01-foley.wav"
+    },
+    {
+      "id": "room-eshleman-hall-02-foley",
+      "title": "Eshleman Hall · Floor 2 · Public Service Center · Foley only",
+      "category": "Foley comparison",
+      "scene": "Eshleman Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-eshleman-hall-02-foley",
+      "fullMixId": "room-eshleman-hall-02",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/room-eshleman-hall-02-foley.m4a",
+      "masterFilename": "room-eshleman-hall-02-foley.wav"
+    },
+    {
+      "id": "room-eshleman-hall-03-foley",
+      "title": "Eshleman Hall · Floor 3 · Student organizations · Foley only",
+      "category": "Foley comparison",
+      "scene": "Eshleman Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-eshleman-hall-03-foley",
+      "fullMixId": "room-eshleman-hall-03",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/room-eshleman-hall-03-foley.m4a",
+      "masterFilename": "room-eshleman-hall-03-foley.wav"
+    },
+    {
+      "id": "room-doe-library-01-foley",
+      "title": "Doe Library · Floor 1 · North entrance · Foley only",
+      "category": "Foley comparison",
+      "scene": "Doe Library",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-doe-library-01-foley",
+      "fullMixId": "room-doe-library-01",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/room-doe-library-01-foley.m4a",
+      "masterFilename": "room-doe-library-01-foley.wav"
+    },
+    {
+      "id": "room-doe-library-02-foley",
+      "title": "Doe Library · Floor 2 · Reference Hall · Foley only",
+      "category": "Foley comparison",
+      "scene": "Doe Library",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-doe-library-02-foley",
+      "fullMixId": "room-doe-library-02",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/room-doe-library-02-foley.m4a",
+      "masterFilename": "room-doe-library-02-foley.wav"
+    },
+    {
+      "id": "room-wheeler-hall-01-foley",
+      "title": "Wheeler Hall · Mezzanine · Auditorium entrance · Foley only",
+      "category": "Foley comparison",
+      "scene": "Wheeler Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-wheeler-hall-01-foley",
+      "fullMixId": "room-wheeler-hall-01",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "file": "clips/room-wheeler-hall-01-foley.m4a",
+      "masterFilename": "room-wheeler-hall-01-foley.wav"
+    },
+    {
+      "id": "room-dwinelle-hall-01-foley",
+      "title": "Dwinelle Hall · Level B · North lobby · Foley only",
+      "category": "Foley comparison",
+      "scene": "Dwinelle Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-dwinelle-hall-01-foley",
+      "fullMixId": "room-dwinelle-hall-01",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/room-dwinelle-hall-01-foley.m4a",
+      "masterFilename": "room-dwinelle-hall-01-foley.wav"
+    },
+    {
+      "id": "room-dwinelle-hall-02-foley",
+      "title": "Dwinelle Hall · Level D · East classroom wing · Foley only",
+      "category": "Foley comparison",
+      "scene": "Dwinelle Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-dwinelle-hall-02-foley",
+      "fullMixId": "room-dwinelle-hall-02",
+      "scoreIds": [
+        "bgm-grove"
+      ],
+      "file": "clips/room-dwinelle-hall-02-foley.m4a",
+      "masterFilename": "room-dwinelle-hall-02-foley.wav"
+    },
+    {
+      "id": "room-sproul-hall-01-foley",
+      "title": "Sproul Hall · West entrance · Student services · Foley only",
+      "category": "Foley comparison",
+      "scene": "Sproul Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-sproul-hall-01-foley",
+      "fullMixId": "room-sproul-hall-01",
+      "scoreIds": [
+        "bgm-stacks"
+      ],
+      "file": "clips/room-sproul-hall-01-foley.m4a",
+      "masterFilename": "room-sproul-hall-01-foley.wav"
+    },
+    {
+      "id": "room-zellerbach-hall-01-foley",
+      "title": "Zellerbach Hall · Lower Sproul lobby · Orchestra · Foley only",
+      "category": "Foley comparison",
+      "scene": "Zellerbach Hall",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-zellerbach-hall-01-foley",
+      "fullMixId": "room-zellerbach-hall-01",
+      "scoreIds": [
+        "bgm-stage"
+      ],
+      "file": "clips/room-zellerbach-hall-01-foley.m4a",
+      "masterFilename": "room-zellerbach-hall-01-foley.wav"
+    },
+    {
+      "id": "room-chavez-student-center-01-foley",
+      "title": "Chavez Student Center · Main entrance · Student Learning Center · Foley only",
+      "category": "Foley comparison",
+      "scene": "Chavez Student Center",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-chavez-student-center-01-foley",
+      "fullMixId": "room-chavez-student-center-01",
+      "scoreIds": [
+        "bgm-union"
+      ],
+      "file": "clips/room-chavez-student-center-01-foley.m4a",
+      "masterFilename": "room-chavez-student-center-01-foley.wav"
+    },
+    {
+      "id": "room-campanile-01-foley",
+      "title": "Campanile · Ground floor · Visitor lobby · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campanile",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-campanile-01-foley",
+      "fullMixId": "room-campanile-01",
+      "scoreIds": [
+        "bgm-tower"
+      ],
+      "file": "clips/room-campanile-01-foley.m4a",
+      "masterFilename": "room-campanile-01-foley.wav"
+    },
+    {
+      "id": "room-campanile-02-foley",
+      "title": "Campanile · Elevator landing · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campanile",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-campanile-02-foley",
+      "fullMixId": "room-campanile-02",
+      "scoreIds": [
+        "bgm-night"
+      ],
+      "file": "clips/room-campanile-02-foley.m4a",
+      "masterFilename": "room-campanile-02-foley.wav"
+    },
+    {
+      "id": "room-campanile-03-foley",
+      "title": "Campanile · Upper stair landing · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campanile",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-campanile-03-foley",
+      "fullMixId": "room-campanile-03",
+      "scoreIds": [
+        "bgm-tower"
+      ],
+      "file": "clips/room-campanile-03-foley.m4a",
+      "masterFilename": "room-campanile-03-foley.wav"
+    },
+    {
+      "id": "room-campanile-04-foley",
+      "title": "Campanile · Observation level · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campanile",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 10.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "Audition of room tone and grounded movement",
+      "previewOnly": true,
+      "foleyId": "room-campanile-04-foley",
+      "fullMixId": "room-campanile-04",
+      "scoreIds": [
+        "bgm-creek"
+      ],
+      "file": "clips/room-campanile-04-foley.m4a",
+      "masterFilename": "room-campanile-04-foley.wav"
+    },
+    {
+      "id": "scene-flip-foley",
+      "title": "Enter the Flip Side · Foley only",
+      "category": "Foley comparison",
+      "scene": "Telegraph at Bancroft",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 24.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Telegraph at Bancroft",
+          "caption": "Daylight campus."
+        },
+        {
+          "at": 6.81,
+          "label": "Campanile strike",
+          "caption": "The bell rings."
+        },
+        {
+          "at": 7.35,
+          "label": "Enter the Flip Side",
+          "caption": "Berkeley turns inside out."
+        },
+        {
+          "at": 9.45,
+          "label": "Night exterior",
+          "caption": "The map remembers every footstep. Move."
+        },
+        {
+          "at": 15.8,
+          "label": "Optional lamp texture",
+          "caption": "Future lighting audition."
+        }
+      ],
+      "foleyId": "scene-flip-foley",
+      "fullMixId": "scene-flip",
+      "scoreIds": [
+        "bgm-sproul",
+        "bgm-night"
+      ],
+      "file": "clips/scene-flip-foley.m4a",
+      "masterFilename": "scene-flip-foley.wav"
+    },
+    {
+      "id": "scene-sather-foley",
+      "title": "Day / Night at Sather Gate · Foley only",
+      "category": "Foley comparison",
+      "scene": "Sather Gate",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 24.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Daylight",
+          "caption": "Strawberry Creek beneath the crossing."
+        },
+        {
+          "at": 10.7,
+          "label": "Flip Side",
+          "caption": "The creek remains. The crowd is gone."
+        }
+      ],
+      "foleyId": "scene-sather-foley",
+      "fullMixId": "scene-sather",
+      "scoreIds": [
+        "bgm-creek",
+        "bgm-night"
+      ],
+      "file": "clips/scene-sather-foley.m4a",
+      "masterFilename": "scene-sather-foley.wav"
+    },
+    {
+      "id": "scene-chest-seal-foley",
+      "title": "Chest and Seal · Foley only",
+      "category": "Foley comparison",
+      "scene": "Flip Side",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 23.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 3.5,
+          "label": "Empty chest",
+          "caption": "Empty. The thing below is learning your search pattern."
+        },
+        {
+          "at": 8.59,
+          "label": "Key acquired",
+          "caption": "The key is warm. Something heard the chest open."
+        },
+        {
+          "at": 15.51,
+          "label": "Seal triggered",
+          "caption": "SEAL BROKEN. The monster knows your location."
+        }
+      ],
+      "foleyId": "scene-chest-seal-foley",
+      "fullMixId": "scene-chest-seal",
+      "scoreIds": [
+        "bgm-night",
+        "bgm-hunt"
+      ],
+      "file": "clips/scene-chest-seal-foley.m4a",
+      "masterFilename": "scene-chest-seal-foley.wav"
+    },
+    {
+      "id": "scene-monster-foley",
+      "title": "Monster and Respawn · Foley only",
+      "category": "Foley comparison",
+      "scene": "Flip Side",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 25.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 2.3,
+          "label": "20:00 cycle expires",
+          "caption": "THE HOUR IS OVER. It has your position."
+        },
+        {
+          "at": 7.55,
+          "label": "Route learned",
+          "caption": "It learned your last route. The next trap will be waiting."
+        },
+        {
+          "at": 16.6,
+          "label": "Caught",
+          "caption": "The monster found the route you taught it."
+        },
+        {
+          "at": 18.08,
+          "label": "Respawn",
+          "caption": "Return to the active anchor."
+        }
+      ],
+      "foleyId": "scene-monster-foley",
+      "fullMixId": "scene-monster",
+      "scoreIds": [
+        "bgm-night",
+        "bgm-hunt",
+        "bgm-tower"
+      ],
+      "file": "clips/scene-monster-foley.m4a",
+      "masterFilename": "scene-monster-foley.wav"
+    },
+    {
+      "id": "scene-checkpoint-foley",
+      "title": "Campanile Checkpoint · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campanile",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 22.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 3.25,
+          "label": "Missing key",
+          "caption": "The Campanile is quiet. Find the key first."
+        },
+        {
+          "at": 9,
+          "label": "Bell and checkpoint",
+          "caption": "The bell answers. Your position is hidden for another hour."
+        }
+      ],
+      "foleyId": "scene-checkpoint-foley",
+      "fullMixId": "scene-checkpoint",
+      "scoreIds": [
+        "bgm-night",
+        "bgm-tower"
+      ],
+      "file": "clips/scene-checkpoint-foley.m4a",
+      "masterFilename": "scene-checkpoint-foley.wav"
+    },
+    {
+      "id": "scene-interior-links-foley",
+      "title": "Interior Connections · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campus interiors",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 22.0,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 2.62,
+          "label": "Exterior door",
+          "caption": "Enter the Student Union."
+        },
+        {
+          "at": 6.2,
+          "label": "Stairs",
+          "caption": "Move between public levels."
+        },
+        {
+          "at": 10.3,
+          "label": "Skybridge",
+          "caption": "Cross between MLK and Eshleman."
+        },
+        {
+          "at": 13.4,
+          "label": "Elevator",
+          "caption": "Move through the Campanile landings."
+        },
+        {
+          "at": 18.3,
+          "label": "Exit",
+          "caption": "Return to campus."
+        }
+      ],
+      "foleyId": "scene-interior-links-foley",
+      "fullMixId": "scene-interior-links",
+      "scoreIds": [
+        "bgm-sproul",
+        "bgm-union",
+        "bgm-tower"
+      ],
+      "file": "clips/scene-interior-links-foley.m4a",
+      "masterFilename": "scene-interior-links-foley.wav"
+    },
+    {
+      "id": "scene-campus-reel",
+      "title": "Campus in Six Cuts",
+      "category": "Scene Mix",
+      "scene": "Campus listening tour",
+      "description": "From a bicycle on Sproul to the Campanile after a chase. Jump between six scenes below.",
+      "seconds": 45.75,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 0.0,
+          "label": "Sproul Plaza",
+          "caption": "A coasting bike crosses the guitar and upright bass."
+        },
+        {
+          "at": 7.02,
+          "label": "Doe Library",
+          "caption": "A page turns between two soft piano phrases."
+        },
+        {
+          "at": 14.84,
+          "label": "Zellerbach Hall",
+          "caption": "A stage line and a cello answer across the lobby."
+        },
+        {
+          "at": 22.06,
+          "label": "Sather Gate",
+          "caption": "Harp and flute float over the creek."
+        },
+        {
+          "at": 28.98,
+          "label": "Monster pursuit",
+          "caption": "Seven short pulses tighten into the catch."
+        },
+        {
+          "at": 35.95,
+          "label": "Campanile",
+          "caption": "The key turns. Bronze rings alone before the music returns."
+        }
+      ],
+      "foleyId": "scene-campus-reel-foley",
+      "fullMixId": "scene-campus-reel",
+      "scoreIds": [
+        "bgm-sproul",
+        "bgm-stacks",
+        "bgm-stage",
+        "bgm-creek",
+        "bgm-night",
+        "bgm-hunt",
+        "bgm-tower"
+      ],
+      "file": "clips/scene-campus-reel.m4a",
+      "masterFilename": "scene-campus-reel.wav"
+    },
+    {
+      "id": "scene-campus-reel-foley",
+      "title": "Campus in Six Cuts · Foley only",
+      "category": "Foley comparison",
+      "scene": "Campus listening tour",
+      "description": "Location sound and gameplay cues with the music muted.",
+      "seconds": 45.75,
+      "channels": 2,
+      "loop": false,
+      "trigger": "",
+      "previewOnly": true,
+      "cues": [
+        {
+          "at": 0.0,
+          "label": "Sproul Plaza",
+          "caption": "A coasting bike crosses the guitar and upright bass."
+        },
+        {
+          "at": 7.02,
+          "label": "Doe Library",
+          "caption": "A page turns between two soft piano phrases."
+        },
+        {
+          "at": 14.84,
+          "label": "Zellerbach Hall",
+          "caption": "A stage line and a cello answer across the lobby."
+        },
+        {
+          "at": 22.06,
+          "label": "Sather Gate",
+          "caption": "Harp and flute float over the creek."
+        },
+        {
+          "at": 28.98,
+          "label": "Monster pursuit",
+          "caption": "Seven short pulses tighten into the catch."
+        },
+        {
+          "at": 35.95,
+          "label": "Campanile",
+          "caption": "The key turns. Bronze rings alone before the music returns."
+        }
+      ],
+      "foleyId": "scene-campus-reel-foley",
+      "fullMixId": "scene-campus-reel",
+      "scoreIds": [
+        "bgm-sproul",
+        "bgm-stacks",
+        "bgm-stage",
+        "bgm-creek",
+        "bgm-night",
+        "bgm-hunt",
+        "bgm-tower"
+      ],
+      "file": "clips/scene-campus-reel-foley.m4a",
+      "masterFilename": "scene-campus-reel-foley.wav"
     }
   ],
   "coverage": [
@@ -2031,7 +3946,9 @@ window.flipSideReview = {
       "id": "site-campanile",
       "source": "bed-tower",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-tower",
+      "foley": "site-campanile-foley"
     },
     {
       "kind": "outdoor",
@@ -2039,7 +3956,9 @@ window.flipSideReview = {
       "id": "site-sather-gate",
       "source": "bed-creek",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-creek",
+      "foley": "site-sather-gate-foley"
     },
     {
       "kind": "outdoor",
@@ -2047,7 +3966,9 @@ window.flipSideReview = {
       "id": "site-doe-library",
       "source": "bed-wind",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-stacks",
+      "foley": "site-doe-library-foley"
     },
     {
       "kind": "outdoor",
@@ -2055,7 +3976,9 @@ window.flipSideReview = {
       "id": "site-sproul-plaza",
       "source": "bed-upper-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-sproul",
+      "foley": "site-sproul-plaza-foley"
     },
     {
       "kind": "outdoor",
@@ -2063,7 +3986,9 @@ window.flipSideReview = {
       "id": "site-telegraph-at-bancroft",
       "source": "bed-telegraph",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-sproul",
+      "foley": "site-telegraph-at-bancroft-foley"
     },
     {
       "kind": "outdoor",
@@ -2071,7 +3996,9 @@ window.flipSideReview = {
       "id": "site-mlk-student-union",
       "source": "bed-upper-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-union",
+      "foley": "site-mlk-student-union-foley"
     },
     {
       "kind": "outdoor",
@@ -2079,7 +4006,9 @@ window.flipSideReview = {
       "id": "site-mlk-stairs-and-ramp",
       "source": "bed-lower-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-union",
+      "foley": "site-mlk-stairs-and-ramp-foley"
     },
     {
       "kind": "outdoor",
@@ -2087,7 +4016,9 @@ window.flipSideReview = {
       "id": "site-lower-sproul-plaza",
       "source": "bed-lower-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-union",
+      "foley": "site-lower-sproul-plaza-foley"
     },
     {
       "kind": "outdoor",
@@ -2095,7 +4026,9 @@ window.flipSideReview = {
       "id": "site-sproul-hall",
       "source": "bed-upper-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-stacks",
+      "foley": "site-sproul-hall-foley"
     },
     {
       "kind": "outdoor",
@@ -2103,7 +4036,9 @@ window.flipSideReview = {
       "id": "site-eshleman-hall",
       "source": "bed-upper-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-union",
+      "foley": "site-eshleman-hall-foley"
     },
     {
       "kind": "outdoor",
@@ -2111,7 +4046,9 @@ window.flipSideReview = {
       "id": "site-zellerbach-hall",
       "source": "bed-upper-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-stage",
+      "foley": "site-zellerbach-hall-foley"
     },
     {
       "kind": "outdoor",
@@ -2119,7 +4056,9 @@ window.flipSideReview = {
       "id": "site-wheeler-hall",
       "source": "bed-wind",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-stage",
+      "foley": "site-wheeler-hall-foley"
     },
     {
       "kind": "outdoor",
@@ -2127,7 +4066,9 @@ window.flipSideReview = {
       "id": "site-memorial-stadium",
       "source": "bed-wind",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-field",
+      "foley": "site-memorial-stadium-foley"
     },
     {
       "kind": "outdoor",
@@ -2135,7 +4076,9 @@ window.flipSideReview = {
       "id": "site-haas-pavilion",
       "source": "bed-telegraph",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-field",
+      "foley": "site-haas-pavilion-foley"
     },
     {
       "kind": "outdoor",
@@ -2143,7 +4086,9 @@ window.flipSideReview = {
       "id": "site-dwinelle-hall",
       "source": "bed-wind",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-stacks",
+      "foley": "site-dwinelle-hall-foley"
     },
     {
       "kind": "outdoor",
@@ -2151,7 +4096,9 @@ window.flipSideReview = {
       "id": "site-chavez-student-center",
       "source": "bed-upper-sproul",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-union",
+      "foley": "site-chavez-student-center-foley"
     },
     {
       "kind": "outdoor",
@@ -2159,7 +4106,9 @@ window.flipSideReview = {
       "id": "site-mining-circle",
       "source": "bed-wind",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-creek",
+      "foley": "site-mining-circle-foley"
     },
     {
       "kind": "outdoor",
@@ -2167,7 +4116,9 @@ window.flipSideReview = {
       "id": "site-foothill",
       "source": "bed-woods",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-grove",
+      "foley": "site-foothill-foley"
     },
     {
       "kind": "outdoor",
@@ -2175,7 +4126,9 @@ window.flipSideReview = {
       "id": "site-faculty-glade",
       "source": "bed-woods",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-grove",
+      "foley": "site-faculty-glade-foley"
     },
     {
       "kind": "outdoor",
@@ -2183,7 +4136,9 @@ window.flipSideReview = {
       "id": "site-north-gate",
       "source": "bed-woods",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-grove",
+      "foley": "site-north-gate-foley"
     },
     {
       "kind": "outdoor",
@@ -2191,7 +4146,9 @@ window.flipSideReview = {
       "id": "site-memorial-glade",
       "source": "bed-woods",
       "trigger": "Landmark or outdoor acoustic zone",
-      "dayNight": "day + shared Flip Side exterior"
+      "dayNight": "day + shared Flip Side exterior",
+      "music": "bgm-grove",
+      "foley": "site-memorial-glade-foley"
     },
     {
       "kind": "interior",
@@ -2199,7 +4156,9 @@ window.flipSideReview = {
       "id": "room-mlk-student-union-01",
       "source": "room-tone-mlk-student-union-01",
       "trigger": "enterInterior(): plan=w24025428, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-union",
+      "foley": "room-mlk-student-union-01-foley"
     },
     {
       "kind": "interior",
@@ -2207,7 +4166,9 @@ window.flipSideReview = {
       "id": "room-mlk-student-union-02",
       "source": "room-tone-mlk-student-union-02",
       "trigger": "enterInterior(): plan=w24025428, level=1",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-sproul",
+      "foley": "room-mlk-student-union-02-foley"
     },
     {
       "kind": "interior",
@@ -2215,7 +4176,9 @@ window.flipSideReview = {
       "id": "room-mlk-student-union-03",
       "source": "room-tone-mlk-student-union-03",
       "trigger": "enterInterior(): plan=w24025428, level=2",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stage",
+      "foley": "room-mlk-student-union-03-foley"
     },
     {
       "kind": "interior",
@@ -2223,7 +4186,9 @@ window.flipSideReview = {
       "id": "room-eshleman-hall-01",
       "source": "room-tone-eshleman-hall-01",
       "trigger": "enterInterior(): plan=w417682513, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-union",
+      "foley": "room-eshleman-hall-01-foley"
     },
     {
       "kind": "interior",
@@ -2231,7 +4196,9 @@ window.flipSideReview = {
       "id": "room-eshleman-hall-02",
       "source": "room-tone-eshleman-hall-02",
       "trigger": "enterInterior(): plan=w417682513, level=1",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stacks",
+      "foley": "room-eshleman-hall-02-foley"
     },
     {
       "kind": "interior",
@@ -2239,7 +4206,9 @@ window.flipSideReview = {
       "id": "room-eshleman-hall-03",
       "source": "room-tone-eshleman-hall-03",
       "trigger": "enterInterior(): plan=w417682513, level=2",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-union",
+      "foley": "room-eshleman-hall-03-foley"
     },
     {
       "kind": "interior",
@@ -2247,7 +4216,9 @@ window.flipSideReview = {
       "id": "room-doe-library-01",
       "source": "room-tone-doe-library-01",
       "trigger": "enterInterior(): plan=r21101411-0, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stacks",
+      "foley": "room-doe-library-01-foley"
     },
     {
       "kind": "interior",
@@ -2255,7 +4226,9 @@ window.flipSideReview = {
       "id": "room-doe-library-02",
       "source": "room-tone-doe-library-02",
       "trigger": "enterInterior(): plan=r21101411-0, level=1",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stacks",
+      "foley": "room-doe-library-02-foley"
     },
     {
       "kind": "interior",
@@ -2263,7 +4236,9 @@ window.flipSideReview = {
       "id": "room-wheeler-hall-01",
       "source": "room-tone-wheeler-hall-01",
       "trigger": "enterInterior(): plan=w1410826203, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stage",
+      "foley": "room-wheeler-hall-01-foley"
     },
     {
       "kind": "interior",
@@ -2271,7 +4246,9 @@ window.flipSideReview = {
       "id": "room-dwinelle-hall-01",
       "source": "room-tone-dwinelle-hall-01",
       "trigger": "enterInterior(): plan=r18934-0, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stacks",
+      "foley": "room-dwinelle-hall-01-foley"
     },
     {
       "kind": "interior",
@@ -2279,7 +4256,9 @@ window.flipSideReview = {
       "id": "room-dwinelle-hall-02",
       "source": "room-tone-dwinelle-hall-02",
       "trigger": "enterInterior(): plan=r18934-0, level=1",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-grove",
+      "foley": "room-dwinelle-hall-02-foley"
     },
     {
       "kind": "interior",
@@ -2287,7 +4266,9 @@ window.flipSideReview = {
       "id": "room-sproul-hall-01",
       "source": "room-tone-sproul-hall-01",
       "trigger": "enterInterior(): plan=w24025028, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stacks",
+      "foley": "room-sproul-hall-01-foley"
     },
     {
       "kind": "interior",
@@ -2295,7 +4276,9 @@ window.flipSideReview = {
       "id": "room-zellerbach-hall-01",
       "source": "room-tone-zellerbach-hall-01",
       "trigger": "enterInterior(): plan=w24025430, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-stage",
+      "foley": "room-zellerbach-hall-01-foley"
     },
     {
       "kind": "interior",
@@ -2303,7 +4286,9 @@ window.flipSideReview = {
       "id": "room-chavez-student-center-01",
       "source": "room-tone-chavez-student-center-01",
       "trigger": "enterInterior(): plan=w24025426, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-union",
+      "foley": "room-chavez-student-center-01-foley"
     },
     {
       "kind": "interior",
@@ -2311,7 +4296,9 @@ window.flipSideReview = {
       "id": "room-campanile-01",
       "source": "room-tone-campanile-01",
       "trigger": "enterInterior(): plan=w24024507, level=0",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-tower",
+      "foley": "room-campanile-01-foley"
     },
     {
       "kind": "interior",
@@ -2319,7 +4306,9 @@ window.flipSideReview = {
       "id": "room-campanile-02",
       "source": "room-tone-campanile-02",
       "trigger": "enterInterior(): plan=w24024507, level=1",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-night",
+      "foley": "room-campanile-02-foley"
     },
     {
       "kind": "interior",
@@ -2327,7 +4316,9 @@ window.flipSideReview = {
       "id": "room-campanile-03",
       "source": "room-tone-campanile-03",
       "trigger": "enterInterior(): plan=w24024507, level=2",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-tower",
+      "foley": "room-campanile-03-foley"
     },
     {
       "kind": "interior",
@@ -2335,7 +4326,9 @@ window.flipSideReview = {
       "id": "room-campanile-04",
       "source": "room-tone-campanile-04",
       "trigger": "enterInterior(): plan=w24024507, level=3",
-      "dayNight": "shared room; door crossfades to current exterior"
+      "dayNight": "shared room; door crossfades to current exterior",
+      "music": "bgm-creek",
+      "foley": "room-campanile-04-foley"
     },
     {
       "kind": "event",
@@ -2504,6 +4497,86 @@ window.flipSideReview = {
       "source": "monster-near",
       "trigger": "draw(): spatial monster proximity layer while alert and outdoors",
       "dayNight": "contextual"
+    },
+    {
+      "kind": "music",
+      "scene": "Sproul Plaza",
+      "id": "bgm-sproul",
+      "source": "bgm-sproul",
+      "trigger": "Nylon guitar anticipates the beat. Upright bass walks under a short clarinet answer.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Sather Gate",
+      "id": "bgm-creek",
+      "source": "bgm-creek",
+      "trigger": "Harp crosses the stereo field with a breath of flute. The water has a full beat to itself.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Doe Library",
+      "id": "bgm-stacks",
+      "source": "bgm-stacks",
+      "trigger": "A soft piano plays a question across two bars. A low viola answers from the far end of the room.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Student Union",
+      "id": "bgm-union",
+      "source": "bgm-union",
+      "trigger": "Electric keys, a round bass and clipped vibraphone chords skip across the backbeat.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Zellerbach / Wheeler",
+      "id": "bgm-stage",
+      "source": "bgm-stage",
+      "trigger": "A single cello pickup opens into a small string ensemble. The phrases rise, hold and fall away.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Glades / Foothill",
+      "id": "bgm-grove",
+      "source": "bgm-grove",
+      "trigger": "A wooden mallet phrase leaves a long rest for birds. Clarinet and plucked bass answer on the uphill beat.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Stadium / Haas Pavilion",
+      "id": "bgm-field",
+      "source": "bgm-field",
+      "trigger": "Low pizzicato sets a stride. Muted trumpet plays a distant descending call across the concrete.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Flip Side exterior",
+      "id": "bgm-night",
+      "source": "bgm-night",
+      "trigger": "Low bowed strings and swelling metal pull against a five-beat phrase. The last beat often stays empty.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Monster pursuit",
+      "id": "bgm-hunt",
+      "source": "bgm-hunt",
+      "trigger": "Short low strings group seven eighth notes into 3 + 2 + 2. Floor-drum answers move closer as the phrase turns.",
+      "dayNight": "adaptive score"
+    },
+    {
+      "kind": "music",
+      "scene": "Campanile",
+      "id": "bgm-tower",
+      "source": "bgm-tower",
+      "trigger": "Felt-soft piano and celesta share an open fifth. High strings resolve the phrase after the bronze tail.",
+      "dayNight": "adaptive score"
     }
   ]
 };

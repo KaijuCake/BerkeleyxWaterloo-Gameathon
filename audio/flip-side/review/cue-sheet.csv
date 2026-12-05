@@ -1,61 +1,71 @@
-kind,scene,id,source,trigger,dayNight
-outdoor,Campanile,site-campanile,bed-tower,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Sather Gate,site-sather-gate,bed-creek,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Doe Library,site-doe-library,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Sproul Plaza,site-sproul-plaza,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Telegraph at Bancroft,site-telegraph-at-bancroft,bed-telegraph,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,MLK Student Union,site-mlk-student-union,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,MLK stairs and ramp,site-mlk-stairs-and-ramp,bed-lower-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Lower Sproul Plaza,site-lower-sproul-plaza,bed-lower-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Sproul Hall,site-sproul-hall,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Eshleman Hall,site-eshleman-hall,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Zellerbach Hall,site-zellerbach-hall,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Wheeler Hall,site-wheeler-hall,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Memorial Stadium,site-memorial-stadium,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Haas Pavilion,site-haas-pavilion,bed-telegraph,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Dwinelle Hall,site-dwinelle-hall,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Chavez Student Center,site-chavez-student-center,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Mining Circle,site-mining-circle,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Foothill,site-foothill,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Faculty Glade,site-faculty-glade,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,North Gate,site-north-gate,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-outdoor,Memorial Glade,site-memorial-glade,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior
-interior,MLK Student Union / Floor 1 · Lower Sproul,room-mlk-student-union-01,room-tone-mlk-student-union-01,"enterInterior(): plan=w24025428, level=0",shared room; door crossfades to current exterior
-interior,MLK Student Union / Floor 2 · Upper Sproul lobby,room-mlk-student-union-02,room-tone-mlk-student-union-02,"enterInterior(): plan=w24025428, level=1",shared room; door crossfades to current exterior
-interior,MLK Student Union / Floor 3 · Pauley Ballroom,room-mlk-student-union-03,room-tone-mlk-student-union-03,"enterInterior(): plan=w24025428, level=2",shared room; door crossfades to current exterior
-interior,Eshleman Hall / Floor 1 · Lower Sproul lobby,room-eshleman-hall-01,room-tone-eshleman-hall-01,"enterInterior(): plan=w417682513, level=0",shared room; door crossfades to current exterior
-interior,Eshleman Hall / Floor 2 · Public Service Center,room-eshleman-hall-02,room-tone-eshleman-hall-02,"enterInterior(): plan=w417682513, level=1",shared room; door crossfades to current exterior
-interior,Eshleman Hall / Floor 3 · Student organizations,room-eshleman-hall-03,room-tone-eshleman-hall-03,"enterInterior(): plan=w417682513, level=2",shared room; door crossfades to current exterior
-interior,Doe Library / Floor 1 · North entrance,room-doe-library-01,room-tone-doe-library-01,"enterInterior(): plan=r21101411-0, level=0",shared room; door crossfades to current exterior
-interior,Doe Library / Floor 2 · Reference Hall,room-doe-library-02,room-tone-doe-library-02,"enterInterior(): plan=r21101411-0, level=1",shared room; door crossfades to current exterior
-interior,Wheeler Hall / Mezzanine · Auditorium entrance,room-wheeler-hall-01,room-tone-wheeler-hall-01,"enterInterior(): plan=w1410826203, level=0",shared room; door crossfades to current exterior
-interior,Dwinelle Hall / Level B · North lobby,room-dwinelle-hall-01,room-tone-dwinelle-hall-01,"enterInterior(): plan=r18934-0, level=0",shared room; door crossfades to current exterior
-interior,Dwinelle Hall / Level D · East classroom wing,room-dwinelle-hall-02,room-tone-dwinelle-hall-02,"enterInterior(): plan=r18934-0, level=1",shared room; door crossfades to current exterior
-interior,Sproul Hall / West entrance · Student services,room-sproul-hall-01,room-tone-sproul-hall-01,"enterInterior(): plan=w24025028, level=0",shared room; door crossfades to current exterior
-interior,Zellerbach Hall / Lower Sproul lobby · Orchestra,room-zellerbach-hall-01,room-tone-zellerbach-hall-01,"enterInterior(): plan=w24025430, level=0",shared room; door crossfades to current exterior
-interior,Chavez Student Center / Main entrance · Student Learning Center,room-chavez-student-center-01,room-tone-chavez-student-center-01,"enterInterior(): plan=w24025426, level=0",shared room; door crossfades to current exterior
-interior,Campanile / Ground floor · Visitor lobby,room-campanile-01,room-tone-campanile-01,"enterInterior(): plan=w24024507, level=0",shared room; door crossfades to current exterior
-interior,Campanile / Elevator landing,room-campanile-02,room-tone-campanile-02,"enterInterior(): plan=w24024507, level=1",shared room; door crossfades to current exterior
-interior,Campanile / Upper stair landing,room-campanile-03,room-tone-campanile-03,"enterInterior(): plan=w24024507, level=2",shared room; door crossfades to current exterior
-interior,Campanile / Observation level,room-campanile-04,room-tone-campanile-04,"enterInterior(): plan=w24024507, level=3",shared room; door crossfades to current exterior
-event,Seal alert,seal-chime,seal-chime,draw(): first exterior overlap with seal; rearm on exit,contextual
-event,Bell cycle expires,bell-cycle-expired,bell-cycle-expired,draw(): timer crosses zero; one cue per expiry,contextual
-event,Exterior door opens,door-open,door-open,enterInterior(throughDoor=true),contextual
-event,Exit onto campus,door-exit,door-exit,leaveInterior(),contextual
-event,Interior stair transition,stairs-link,stairs-link,nearbyAction(): stair link,contextual
-event,Student Union skybridge,skybridge-link,skybridge-link,nearbyAction(): cross-building link,contextual
-event,Campanile elevator,tower-elevator,tower-elevator,nearbyAction(): elevator link,contextual
-event,Empty chest,chest-empty,chest-empty,interact(): chest opened without key,contextual
-event,Key chest opens,chest-key,chest-key,interact(): chest opened with key,contextual
-event,Key acquired,key-gain,key-gain,interact(): hasKey becomes true,contextual
-event,Campanile key confirmed,key-use,key-use,interact(): save succeeds,contextual
-event,Campanile without key,checkpoint-denied,checkpoint-denied,interact(): Campanile lacks key,contextual
-event,The creature reads the route,monster-route,monster-route,draw(): visible pursuit/memory update; debounce,contextual
-event,Streetlamp short circuit,lamp-short,lamp-short,Future lighting event; review only,review only
-event,Streetlamp power returns,lamp-relay,lamp-relay,Future lighting event; review only,review only
-event,Streetlamp ballast hum,lamp-hum,lamp-hum,Future lighting emitter; review only,review only
-event,Entering the Flip Side,flip-side-entry,flip-side-entry,enterFlipSide(),contextual
-event,The monster finds you,monster-caught,monster-caught,draw(): monster reaches player; immediately before respawnPlayer(),contextual
-event,Respawn at the anchor,respawn-anchor,respawn-anchor,respawnPlayer(): after exterior position is restored,contextual
-event,Monster breathing · distant,monster-distant,monster-distant,draw(): spatial monster proximity layer while alert and outdoors,contextual
-event,Monster breathing · close,monster-near,monster-near,draw(): spatial monster proximity layer while alert and outdoors,contextual
+kind,scene,id,source,trigger,dayNight,music,foley
+outdoor,Campanile,site-campanile,bed-tower,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-tower,site-campanile-foley
+outdoor,Sather Gate,site-sather-gate,bed-creek,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-creek,site-sather-gate-foley
+outdoor,Doe Library,site-doe-library,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-stacks,site-doe-library-foley
+outdoor,Sproul Plaza,site-sproul-plaza,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-sproul,site-sproul-plaza-foley
+outdoor,Telegraph at Bancroft,site-telegraph-at-bancroft,bed-telegraph,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-sproul,site-telegraph-at-bancroft-foley
+outdoor,MLK Student Union,site-mlk-student-union,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-union,site-mlk-student-union-foley
+outdoor,MLK stairs and ramp,site-mlk-stairs-and-ramp,bed-lower-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-union,site-mlk-stairs-and-ramp-foley
+outdoor,Lower Sproul Plaza,site-lower-sproul-plaza,bed-lower-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-union,site-lower-sproul-plaza-foley
+outdoor,Sproul Hall,site-sproul-hall,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-stacks,site-sproul-hall-foley
+outdoor,Eshleman Hall,site-eshleman-hall,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-union,site-eshleman-hall-foley
+outdoor,Zellerbach Hall,site-zellerbach-hall,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-stage,site-zellerbach-hall-foley
+outdoor,Wheeler Hall,site-wheeler-hall,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-stage,site-wheeler-hall-foley
+outdoor,Memorial Stadium,site-memorial-stadium,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-field,site-memorial-stadium-foley
+outdoor,Haas Pavilion,site-haas-pavilion,bed-telegraph,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-field,site-haas-pavilion-foley
+outdoor,Dwinelle Hall,site-dwinelle-hall,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-stacks,site-dwinelle-hall-foley
+outdoor,Chavez Student Center,site-chavez-student-center,bed-upper-sproul,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-union,site-chavez-student-center-foley
+outdoor,Mining Circle,site-mining-circle,bed-wind,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-creek,site-mining-circle-foley
+outdoor,Foothill,site-foothill,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-grove,site-foothill-foley
+outdoor,Faculty Glade,site-faculty-glade,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-grove,site-faculty-glade-foley
+outdoor,North Gate,site-north-gate,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-grove,site-north-gate-foley
+outdoor,Memorial Glade,site-memorial-glade,bed-woods,Landmark or outdoor acoustic zone,day + shared Flip Side exterior,bgm-grove,site-memorial-glade-foley
+interior,MLK Student Union / Floor 1 · Lower Sproul,room-mlk-student-union-01,room-tone-mlk-student-union-01,"enterInterior(): plan=w24025428, level=0",shared room; door crossfades to current exterior,bgm-union,room-mlk-student-union-01-foley
+interior,MLK Student Union / Floor 2 · Upper Sproul lobby,room-mlk-student-union-02,room-tone-mlk-student-union-02,"enterInterior(): plan=w24025428, level=1",shared room; door crossfades to current exterior,bgm-sproul,room-mlk-student-union-02-foley
+interior,MLK Student Union / Floor 3 · Pauley Ballroom,room-mlk-student-union-03,room-tone-mlk-student-union-03,"enterInterior(): plan=w24025428, level=2",shared room; door crossfades to current exterior,bgm-stage,room-mlk-student-union-03-foley
+interior,Eshleman Hall / Floor 1 · Lower Sproul lobby,room-eshleman-hall-01,room-tone-eshleman-hall-01,"enterInterior(): plan=w417682513, level=0",shared room; door crossfades to current exterior,bgm-union,room-eshleman-hall-01-foley
+interior,Eshleman Hall / Floor 2 · Public Service Center,room-eshleman-hall-02,room-tone-eshleman-hall-02,"enterInterior(): plan=w417682513, level=1",shared room; door crossfades to current exterior,bgm-stacks,room-eshleman-hall-02-foley
+interior,Eshleman Hall / Floor 3 · Student organizations,room-eshleman-hall-03,room-tone-eshleman-hall-03,"enterInterior(): plan=w417682513, level=2",shared room; door crossfades to current exterior,bgm-union,room-eshleman-hall-03-foley
+interior,Doe Library / Floor 1 · North entrance,room-doe-library-01,room-tone-doe-library-01,"enterInterior(): plan=r21101411-0, level=0",shared room; door crossfades to current exterior,bgm-stacks,room-doe-library-01-foley
+interior,Doe Library / Floor 2 · Reference Hall,room-doe-library-02,room-tone-doe-library-02,"enterInterior(): plan=r21101411-0, level=1",shared room; door crossfades to current exterior,bgm-stacks,room-doe-library-02-foley
+interior,Wheeler Hall / Mezzanine · Auditorium entrance,room-wheeler-hall-01,room-tone-wheeler-hall-01,"enterInterior(): plan=w1410826203, level=0",shared room; door crossfades to current exterior,bgm-stage,room-wheeler-hall-01-foley
+interior,Dwinelle Hall / Level B · North lobby,room-dwinelle-hall-01,room-tone-dwinelle-hall-01,"enterInterior(): plan=r18934-0, level=0",shared room; door crossfades to current exterior,bgm-stacks,room-dwinelle-hall-01-foley
+interior,Dwinelle Hall / Level D · East classroom wing,room-dwinelle-hall-02,room-tone-dwinelle-hall-02,"enterInterior(): plan=r18934-0, level=1",shared room; door crossfades to current exterior,bgm-grove,room-dwinelle-hall-02-foley
+interior,Sproul Hall / West entrance · Student services,room-sproul-hall-01,room-tone-sproul-hall-01,"enterInterior(): plan=w24025028, level=0",shared room; door crossfades to current exterior,bgm-stacks,room-sproul-hall-01-foley
+interior,Zellerbach Hall / Lower Sproul lobby · Orchestra,room-zellerbach-hall-01,room-tone-zellerbach-hall-01,"enterInterior(): plan=w24025430, level=0",shared room; door crossfades to current exterior,bgm-stage,room-zellerbach-hall-01-foley
+interior,Chavez Student Center / Main entrance · Student Learning Center,room-chavez-student-center-01,room-tone-chavez-student-center-01,"enterInterior(): plan=w24025426, level=0",shared room; door crossfades to current exterior,bgm-union,room-chavez-student-center-01-foley
+interior,Campanile / Ground floor · Visitor lobby,room-campanile-01,room-tone-campanile-01,"enterInterior(): plan=w24024507, level=0",shared room; door crossfades to current exterior,bgm-tower,room-campanile-01-foley
+interior,Campanile / Elevator landing,room-campanile-02,room-tone-campanile-02,"enterInterior(): plan=w24024507, level=1",shared room; door crossfades to current exterior,bgm-night,room-campanile-02-foley
+interior,Campanile / Upper stair landing,room-campanile-03,room-tone-campanile-03,"enterInterior(): plan=w24024507, level=2",shared room; door crossfades to current exterior,bgm-tower,room-campanile-03-foley
+interior,Campanile / Observation level,room-campanile-04,room-tone-campanile-04,"enterInterior(): plan=w24024507, level=3",shared room; door crossfades to current exterior,bgm-creek,room-campanile-04-foley
+event,Seal alert,seal-chime,seal-chime,draw(): first exterior overlap with seal; rearm on exit,contextual,,
+event,Bell cycle expires,bell-cycle-expired,bell-cycle-expired,draw(): timer crosses zero; one cue per expiry,contextual,,
+event,Exterior door opens,door-open,door-open,enterInterior(throughDoor=true),contextual,,
+event,Exit onto campus,door-exit,door-exit,leaveInterior(),contextual,,
+event,Interior stair transition,stairs-link,stairs-link,nearbyAction(): stair link,contextual,,
+event,Student Union skybridge,skybridge-link,skybridge-link,nearbyAction(): cross-building link,contextual,,
+event,Campanile elevator,tower-elevator,tower-elevator,nearbyAction(): elevator link,contextual,,
+event,Empty chest,chest-empty,chest-empty,interact(): chest opened without key,contextual,,
+event,Key chest opens,chest-key,chest-key,interact(): chest opened with key,contextual,,
+event,Key acquired,key-gain,key-gain,interact(): hasKey becomes true,contextual,,
+event,Campanile key confirmed,key-use,key-use,interact(): save succeeds,contextual,,
+event,Campanile without key,checkpoint-denied,checkpoint-denied,interact(): Campanile lacks key,contextual,,
+event,The creature reads the route,monster-route,monster-route,draw(): visible pursuit/memory update; debounce,contextual,,
+event,Streetlamp short circuit,lamp-short,lamp-short,Future lighting event; review only,review only,,
+event,Streetlamp power returns,lamp-relay,lamp-relay,Future lighting event; review only,review only,,
+event,Streetlamp ballast hum,lamp-hum,lamp-hum,Future lighting emitter; review only,review only,,
+event,Entering the Flip Side,flip-side-entry,flip-side-entry,enterFlipSide(),contextual,,
+event,The monster finds you,monster-caught,monster-caught,draw(): monster reaches player; immediately before respawnPlayer(),contextual,,
+event,Respawn at the anchor,respawn-anchor,respawn-anchor,respawnPlayer(): after exterior position is restored,contextual,,
+event,Monster breathing · distant,monster-distant,monster-distant,draw(): spatial monster proximity layer while alert and outdoors,contextual,,
+event,Monster breathing · close,monster-near,monster-near,draw(): spatial monster proximity layer while alert and outdoors,contextual,,
+music,Sproul Plaza,bgm-sproul,bgm-sproul,Nylon guitar anticipates the beat. Upright bass walks under a short clarinet answer.,adaptive score,,
+music,Sather Gate,bgm-creek,bgm-creek,Harp crosses the stereo field with a breath of flute. The water has a full beat to itself.,adaptive score,,
+music,Doe Library,bgm-stacks,bgm-stacks,A soft piano plays a question across two bars. A low viola answers from the far end of the room.,adaptive score,,
+music,Student Union,bgm-union,bgm-union,"Electric keys, a round bass and clipped vibraphone chords skip across the backbeat.",adaptive score,,
+music,Zellerbach / Wheeler,bgm-stage,bgm-stage,"A single cello pickup opens into a small string ensemble. The phrases rise, hold and fall away.",adaptive score,,
+music,Glades / Foothill,bgm-grove,bgm-grove,A wooden mallet phrase leaves a long rest for birds. Clarinet and plucked bass answer on the uphill beat.,adaptive score,,
+music,Stadium / Haas Pavilion,bgm-field,bgm-field,Low pizzicato sets a stride. Muted trumpet plays a distant descending call across the concrete.,adaptive score,,
+music,Flip Side exterior,bgm-night,bgm-night,Low bowed strings and swelling metal pull against a five-beat phrase. The last beat often stays empty.,adaptive score,,
+music,Monster pursuit,bgm-hunt,bgm-hunt,Short low strings group seven eighth notes into 3 + 2 + 2. Floor-drum answers move closer as the phrase turns.,adaptive score,,
+music,Campanile,bgm-tower,bgm-tower,Felt-soft piano and celesta share an open fifth. High strings resolve the phrase after the bronze tail.,adaptive score,,

@@ -91,3 +91,20 @@ footer a { margin-right: 12px; }
   .feature-card { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.score-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:17px; }
+.score-line { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:10px 0; border-top:1px solid var(--edge); }
+.score-line h3 { margin:0; font-size:14px; }
+.score-line p { color:var(--muted); font-size:11px; margin:3px 0 0; }
+.score-line button { font-size:12px; padding:5px 9px; }
+.music-links { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 9px; margin-top:9px; font-size:12px; color:var(--muted); }
+.music-links button { background:none; padding:2px 0; border:0; color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:785px) {
+  #music { order:2; }
+  #features { order:3; }
+  #library { order:4; }
+  footer { order:5; }
+}
+@media (max-width:540px) {
+  .score-list { grid-template-columns:1fr; }
+  .feature-card { padding:10px; }
+}
