@@ -187,7 +187,8 @@ export function makeSproulSurface(layout, baseHeight, datum, campus = null) {
     return height;
   }
 
-  return { terrainAt, heightAt, stairs, bridge, stepHeight, ramp, rampAt };
+  const onStairs = (x, z) => rampAt(x, z) === null && nearby(x, z).some(stair => within(stair, x, z) >= 0);
+  return { terrainAt, heightAt, stairs, bridge, stepHeight, ramp, rampAt, onStairs };
 }
 
 export function makeGround(world, heightAt, detail, campus) {

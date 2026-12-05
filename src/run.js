@@ -1,3 +1,16 @@
+export const equipment = {
+  jacket: { label: 'Padded jacket', cost: 8, detail: 'Take half damage when tagged.' },
+  paw: { label: 'Foam rally paw', cost: 12, detail: 'Reach farther with Q and stun a pursuer for 4 seconds.' },
+  pennant: { label: 'Echo pennant', cost: 16, needs: 'paw',
+    detail: 'Upgrade the rally paw. Q stuns every nearby pursuer for 5 seconds.' },
+};
+
+const swipes = {
+  basic: { label: 'Paw swipe', rivalReach: 2.4, monitorReach: 7, rivalStun: 2.6, monitorStun: 3, cooldown: 0.55 },
+  paw: { label: 'Foam rally paw', rivalReach: 4.5, monitorReach: 11, rivalStun: 4, monitorStun: 4, cooldown: 0.55 },
+  pennant: { label: 'Echo pennant', rivalReach: 6, monitorReach: 12, rivalStun: 5, monitorStun: 5, cooldown: 0.86, sweep: true },
+};
+
 // A run spans multiple three-minute loops. Only temporary hazards and movement reset.
 export class CampusRun {
   constructor() {
@@ -60,11 +73,15 @@ export class CampusRun {
     return true;
   }
   buy(item) {
-    const cost = { jacket: 8, paw: 12 }[item];
-    if (!cost || this.won || this.gear.has(item) || this.wallet < cost) return false;
+    if (!Object.hasOwn(equipment, item)) return false;
+    const { cost, needs } = equipment[item];
+    if (this.won || this.gear.has(item) || this.wallet < cost || (needs && !this.gear.has(needs))) return false;
     this.wallet -= cost;
     this.spent += cost;
     this.gear.add(item);
     return true;
+  }
+  get swipe() {
+    return swipes[this.gear.has('pennant') ? 'pennant' : this.gear.has('paw') ? 'paw' : 'basic'];
   }
 }

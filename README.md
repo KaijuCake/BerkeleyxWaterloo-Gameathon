@@ -15,6 +15,8 @@ Start at Sproul Hall and enter the portal. Ryan's `ryan/logic-testing` branch su
 
 Press E near an entrance to enter a modeled building. Inside, follow signs to the stairs, exterior doors, or the Student Union skybridge. MLK, Eshleman, Doe, Wheeler, Dwinelle, Sproul, Zellerbach, the Chávez Student Center, and the Campanile have playable public-facing spaces. Floor plans are adapted for navigation in the game and omit areas outside the modeled public routes.
 
+Jiaqi's ten-piece Flip Side v3 score changes with the campus location, room, night run and rival pursuit. The game mixes recorded footfalls, room tones, outdoor ambience, chest and key sounds, doors, resets, and the final Campanile bell. Kenneth's Web Audio cues cover swipes and damage. Mute in the header silences the mix while the rival continues to hear in-game movement. The shipped clips come from the v3 runtime manifest. [Audio handoff](https://github.com/KaijuCake/BerkeleyxWaterloo-Gameathon/blob/5f8a25ac7373bba8c8684b8b9ce3df9c3878750e/audio/INTEGRATION.md) · [Recording credits](public/audio/credits.html)
+
 ## Model placement
 
 `public/campus.json` contains building footprints with stable OpenStreetMap IDs. A way uses `w<ID>` and a multipolygon outer ring uses `r<ID>-<index>`. Coordinates are local meters with X east and Z south. Use the `x`, `z` and `roof` values computed in `makeCampus` to place replacements. Omit the matching block from the geometry batch when replacing it with a model. Keep the footprint for outdoor collision unless the model needs different collision.

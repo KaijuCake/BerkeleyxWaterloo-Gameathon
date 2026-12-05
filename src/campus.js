@@ -298,6 +298,7 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
     return { rings, bounds: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
   });
   function footingAt(x, z) {
+    if (terrain.onStairs(x, z)) return 'steps';
     const grass = naturalGround.some(({ rings: [rim, ...holes], bounds: [x0, z0, x1, z1] }) =>
       x > x0 && x < x1 && z > z0 && z < z1 && contains(rim, x, z) &&
       !holes.some((hole) => contains(hole, x, z)));

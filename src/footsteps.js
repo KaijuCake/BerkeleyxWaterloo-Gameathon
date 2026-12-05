@@ -5,29 +5,12 @@ const surfaces = {
   grass: { thump: 57, grit: 0.18, drag: 0.49, cutoff: 1230 },
 };
 
-export function makeFootsteps() {
-  let context;
-  let output;
+export function makeFootsteps(mixer) {
   const clips = new Map();
-
-  function unlock() {
-    const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-    if (!Audio) return;
-    if (!context) {
-      try {
-        context = new Audio();
-      } catch {
-        return;
-      }
-      output = context.createGain();
-      output.gain.value = 0.45;
-      output.connect(context.destination);
-    }
-    if (context.state === 'suspended') context.resume().catch(() => {});
-  }
 
   function makeClip(surface) {
     const profile = surfaces[surface] ?? surfaces.pavement;
+    const { context } = mixer;
     const rate = context.sampleRate;
     const buffer = context.createBuffer(1, Math.round(rate * 0.19), rate);
     const samples = buffer.getChannelData(0);
@@ -48,7 +31,8 @@ export function makeFootsteps() {
   }
 
   function play({ surface, intensity, landing = false }) {
-    if (context?.state !== 'running') return;
+    const { context, output } = mixer;
+    if (context?.state !== 'running' || mixer.silent) return;
     if (!clips.has(surface)) clips.set(surface, Array.from({ length: 4 }, () => makeClip(surface)));
     const pool = clips.get(surface);
     const source = context.createBufferSource();
@@ -65,5 +49,5 @@ export function makeFootsteps() {
     source.start();
   }
 
-  return { unlock, play };
+  return { play };
 }

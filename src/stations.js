@@ -1,7 +1,46 @@
 import * as THREE from 'three';
 
+function makeChest(group, parts, indoors) {
+  const lid = new THREE.Group();
+  lid.position.set(0, 0.9, -0.57);
+  group.add(lid);
+  for (const part of parts) {
+    const mesh = part.clone();
+    mesh.castShadow = mesh.receiveShadow = true;
+    if (part.name.startsWith('chest_lid_')) {
+      mesh.position.sub(lid.position);
+      lid.add(mesh);
+    } else group.add(mesh);
+  }
+  if (!parts.length) {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.88, 1.16),
+      new THREE.MeshStandardMaterial({ color: 0x23717b }));
+    base.position.y = 0.44;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(2.10, 0.35, 1.21),
+      new THREE.MeshStandardMaterial({ color: 0xd7a645, emissive: 0x704200, emissiveIntensity: 0.4 }));
+    cap.position.set(0, 0.17, 0.57);
+    lid.add(cap);
+    group.add(base);
+  }
+  const gold = new THREE.MeshBasicMaterial({ color: 0xffcf5b, toneMapped: false });
+  const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.26), gold);
+  marker.scale.y = 1.4;
+  marker.position.y = indoors ? 2.10 : 2.46;
+  const key = new THREE.Group();
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.043, 8, 16), gold);
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.30, 0.068), gold);
+  shaft.position.y = -0.24;
+  const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.068), gold);
+  tooth.position.set(0.055, -0.35, 0);
+  key.add(bow, shaft, tooth);
+  key.position.set(0, 1.3, 0.15);
+  key.rotation.z = 0.52;
+  group.add(key, marker);
+  return { lid, key, marker };
+}
+
 // Indoor coordinates are local to the authored floor; outdoor coordinates use campus meters.
-export function makeStations(scene, map, sproul, glade, towerDoor) {
+export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = []) {
   const stations = [];
   const clearance = (x, z) =>
     [
@@ -27,45 +66,62 @@ export function makeStations(scene, map, sproul, glade, towerDoor) {
       if (clear) [x, z] = clear;
     }
     const group = new THREE.Group();
-    const colors = { chest: 0xae7336, key: 0xf9bd49, portal: 0x9a65ff, bell: 0xffcd5b, task: 0x37958b };
+    const chest = kind === 'chest' ? makeChest(group, chestParts, Boolean(area)) : null;
+    if (!chest) addStationProp(group, kind);
+    const c = document.createElement('canvas');
+    c.width = chest ? 512 : 640;
+    c.height = chest ? 108 : 80;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = chest ? '#152e34' : '#122232';
+    ctx.fillRect(0, 0, c.width, c.height);
+    if (chest) {
+      ctx.strokeStyle = '#ffc858';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, c.width - 6, c.height - 6);
+    }
+    ctx.font = chest ? 'bold 51px system-ui' : 'bold 42px system-ui';
+    ctx.fillStyle = '#fff2c8';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, c.width / 2, chest ? 71 : 53, c.width - 30);
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, toneMapped: false }));
+    if (chest) {
+      const width = area ? 3.6 : 5.6;
+      sign.scale.set(width, width * c.height / c.width, 1);
+      sign.position.y = area ? 2.97 : 3.55;
+    } else {
+      sign.scale.set(area ? 2.6 : 5, area ? 0.35 : 0.7, 1);
+      sign.position.y = kind === 'portal' ? 2.8 : 1.9;
+    }
+    group.add(sign);
+    scene.add(group);
+    group.visible = false;
+    stations.push({ id, label, x, z, area, level, group, kind, chest });
+  }
+  function addStationProp(group, kind) {
+    const colors = { key: 0xf9bd49, portal: 0x9a65ff, bell: 0xffcd5b, task: 0x37958b };
     const mat = new THREE.MeshStandardMaterial({
       color: colors[kind],
       emissive: colors[kind],
       emissiveIntensity: 0.34,
     });
-    let geom = new THREE.BoxGeometry(0.7, 0.8, 0.45);
-    if (kind === 'chest') geom = new THREE.BoxGeometry(1.6, 0.85, 0.95);
+    let geom;
     if (kind === 'key') geom = new THREE.TorusGeometry(0.24, 0.08, 8, 18);
-    if (kind === 'portal') geom = new THREE.TorusGeometry(1.1, 0.12, 12, 36);
-    if (kind === 'bell') geom = new THREE.CylinderGeometry(0.22, 0.6, 0.63, 18);
+    else if (kind === 'portal') geom = new THREE.TorusGeometry(1.1, 0.12, 12, 36);
+    else if (kind === 'bell') geom = new THREE.CylinderGeometry(0.22, 0.6, 0.63, 18);
+    else geom = new THREE.BoxGeometry(0.7, 0.8, 0.45);
     const mesh = new THREE.Mesh(geom, mat);
     mesh.position.y = kind === 'portal' ? 1.25 : 0.65;
     group.add(mesh);
-    if (kind === 'key' || kind === 'chest') {
+    if (kind === 'key') {
       const bar = new THREE.Mesh(
-        new THREE.BoxGeometry(kind === 'key' ? 0.09 : 0.18, 0.55, kind === 'key' ? 0.1 : 1),
+        new THREE.BoxGeometry(0.09, 0.55, 0.1),
         new THREE.MeshBasicMaterial({ color: 0xffcf69 }),
       );
-      bar.position.y = kind === 'key' ? 0.28 : 0.83;
+      bar.position.y = 0.28;
       group.add(bar);
     }
-    const c = document.createElement('canvas');
-    c.width = 640;
-    c.height = 80;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#122232';
-    ctx.fillRect(0, 0, 640, 80);
-    ctx.font = 'bold 42px system-ui';
-    ctx.fillStyle = '#fff2c8';
-    ctx.textAlign = 'center';
-    ctx.fillText(label, 320, 53, 610);
-    const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
-    sign.scale.set(area ? 2.6 : 5, area ? 0.35 : 0.7, 1);
-    sign.position.y = kind === 'portal' ? 2.8 : 1.9;
-    group.add(sign);
-    scene.add(group);
-    group.visible = false;
-    stations.push({ id, label, x, z, area, level, group, kind });
   }
   const plaza = (id, name, dx, dz, kind) => add(id, name, sproul.x + dx, sproul.z + dz, '', kind);
   const lawn = (id, name, dx, dz, kind) => add(id, name, glade.x + dx, glade.z + dz, '', kind);
