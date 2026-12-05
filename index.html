@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A navigable 3D map of the UC Berkeley main campus.">
+    <title>Berkeley Campus 3D</title>
+  </head>
+  <body>
+    <main class="atlas">
+      <header class="masthead">
+        <h1>Berkeley Campus 3D</h1>
+        <div class="mode-switch" role="group" aria-label="View mode">
+          <button id="orbit-mode" type="button" aria-pressed="true" disabled>Map</button>
+          <button id="walk-mode" type="button" aria-pressed="false" disabled>Walk</button>
+        </div>
+      </header>
+      <section id="viewport" class="viewport" aria-label="Interactive campus map">
+        <div id="pins" class="pins"></div>
+        <div id="status" class="status" role="status">Loading campus map…</div>
+        <noscript>Enable JavaScript to explore the campus in 3D.</noscript>
+        <div class="map-tools" aria-label="Map controls">
+          <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
+          <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
+          <button id="reset" type="button" title="Reset view" disabled>Reset</button>
+        </div>
+        <div class="orientation" title="Map orientation"><span id="north-needle" aria-hidden="true">▲</span> N</div>
+        <div id="walk-pad" class="walk-pad" role="group" aria-label="Walking directions" hidden>
+          <button type="button" data-key="KeyW" aria-label="Walk forward">▲</button>
+          <button type="button" data-key="KeyA" aria-label="Walk left">◀</button>
+          <button type="button" data-key="KeyS" aria-label="Walk back">▼</button>
+          <button type="button" data-key="KeyD" aria-label="Walk right">▶</button>
+        </div>
+      </section>
+      <aside class="sidebar" aria-label="Campus landmarks">
+        <h2>Landmarks</h2>
+        <div id="landmarks" class="landmarks"></div>
+        <p id="instructions" class="instructions">Drag to rotate · Scroll to zoom<br>Right-drag to pan</p>
+      </aside>
+      <footer class="credits">
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+        <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">Elevation by USGS 3DEP</a>
+        <a href="./campus.json" download>Map data</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
