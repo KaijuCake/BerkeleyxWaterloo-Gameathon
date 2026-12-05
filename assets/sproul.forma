@@ -1,0 +1,53 @@
+units("m")
+
+def stone(p) = p | mat("granite", color=(0.72,0.69,0.64), roughness=0.79)
+def trim(p) = p | mat("marble", color=(0.88,0.86,0.82), roughness=0.71)
+def metal(p) = p | mat("aluminum", color=(0.40,0.43,0.43), metallic=0.61, roughness=0.47)
+def dark(p) = p | mat("recess", color=(0.14,0.19,0.20), roughness=0.44)
+
+fountain_footing = stone(cyl(3.58,0.25,segs=48,z0=-0.17))
+fountain_bowl = stone(pipe(3.40,3.01,0.53,segs=48,z0=0.06) | bevel(top_rim,0.07))
+fountain_coping = trim(pipe(3.51,2.97,0.16,segs=48,z0=0.55) | bevel(all,0.031))
+fountain_nozzle = metal(cyl(0.10,0.20,segs=12,z0=0.42))
+
+_column = trim(revolve([(0.51,0),(0.51,0.20),(0.44,0.24),(0.37,0.40),(0.32,6.90),(0.38,7.03),(0.55,7.17),(0.55,7.43)],segs=16))
+inst(_column, at=[((i-2.5)*3.03,-1.28,0) for i in range(6)], name="portico_column")
+portico_landing = stone(box(17.8,3.3,0.30,at=(0,-0.5,0),z0=-0.18) | bevel(all,0.04))
+portico_entablature = trim(box(18.05,3.25,0.94,at=(0,-0.5,0),z0=7.43) | bevel(all,0.08))
+portico_pediment = trim(extrude2d([(-9.02,8.3),(9.02,8.3),(0,10.32)],0,0.38) | rot(90,0,0) | move(0,-1.72,0))
+portico_roof = box(18.16,3.29,0.23,at=(0,-0.5,0),z0=8.26) | mat("terra_cotta",color=(0.56,0.32,0.25),roughness=0.91)
+_door = dark(box(2.05,0.13,3.28,z0=0.02))
+inst(_door, at=[(-4.1,0.41,0),(0,0.41,0),(4.1,0.41,0)], name="portico_door")
+
+mlk_canopy = metal(box(44,2.58,0.27,at=(0,-0.78,0),z0=4.11) | bevel(all,0.055))
+mlk_fascia = dark(box(44.1,0.12,0.54,at=(0,-2.03,0),z0=3.84))
+_mlk_pole = metal(box(0.17,0.22,4.12,z0=0))
+inst(_mlk_pole, at=[(i*4.65,-1.61,0) for i in range(-4,5)], name="mlk_column")
+_mlk_window = dark(box(2.25,0.14,2.75,z0=0.15))
+inst(_mlk_window, at=[(i*2.48,-0.015,0) for i in range(-8,9)], name="mlk_storefront")
+
+_grate = metal(pipe(0.67,0.29,0.05,segs=16,z0=-0.03))
+inst(_grate, at=[(0,0,0)], name="planter_grate")
+
+
+roof_main = loft([(0,[(-23.5,-11.3),(23.5,-11.3),(23.5,11.3),(-23.5,11.3)]),(5.2,[(-17.8,-0.25),(17.8,-0.25),(17.8,0.25),(-17.8,0.25)])],segs=8)
+  | flat()
+  | mat("terra_cotta",color=(0.50,0.27,0.19),roughness=0.86)
+
+def wood(p) = p | mat("wood",color=(0.38,0.23,0.13),roughness=0.83)
+_bench_slat = wood(box(1.8,0.09,0.046) | bevel(all,0.012))
+inst(_bench_slat, at=[(0,(i-1.5)*0.098,0.435) for i in range(4)], name="seat_slat")
+_bench_back = wood(box(1.8,0.047,0.095) | bevel(all,0.013))
+inst(_bench_back, at=[(0,0.202,0.62+i*0.108) for i in range(3)], name="backrest_slat")
+_bench_leg = metal(box(0.085,0.36,0.41,z0=0))
+inst(_bench_leg, at=[(-0.70,0,0),(0.70,0,0)], name="seat_leg")
+_bench_back_post = metal(box(0.042,0.035,0.46,z0=0.37))
+inst(_bench_back_post, at=[(-0.70,0.224,0),(0.70,0.224,0)], name="backrest_support")
+
+signal_pole = metal(cyl(0.075,3.75,segs=12,z0=0))
+signal_base = stone(cyl(0.20,0.22,segs=12,z0=0))
+signal_head = dark(box(0.35,0.32,0.92,at=(0,-0.12,0),z0=3.35) | bevel(all,0.032))
+signal_red = cyl(0.108,0.045,segs=16,axis=y,at=(0,-0.30,4.08))
+  | mat("signal_red",color=(0.63,0.06,0.04),emissive=(0.66,0.06,0.03),emissive_strength=1.65,roughness=0.36)
+_signal_unlit = dark(cyl(0.105,0.045,segs=16,axis=y))
+inst(_signal_unlit,at=[(0,-0.30,3.81),(0,-0.30,3.54)],name="signal_unlit")

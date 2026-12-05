@@ -73,3 +73,23 @@ h2 { margin: 0 0 12px; font-size: 1rem; }
   .game-hud { left: 8px; top: 8px; width: 205px; }
   .credits { padding-inline: 12px; }
 }
+
+body:not(.flip-side) .game-hud { display: none; }
+
+#jump { grid-column: 1 / -1; width: auto; }
+
+.interaction, .interior-location {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  color: #f7f4e9;
+  background: #14201bea;
+  border: 1px solid #d3d0bf80;
+  border-radius: 5px;
+  padding: 8px 13px;
+  max-width: min(63%, 420px);
+  text-align: center;
+}
+.interaction { bottom: 25px; cursor: pointer; white-space: pre-wrap; }
+.interior-location { top: 17px; pointer-events: none; }

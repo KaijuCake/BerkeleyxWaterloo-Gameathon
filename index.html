@@ -18,17 +18,19 @@
       <section id="viewport" class="viewport" aria-label="Interactive campus map">
         <div id="game-hud" class="game-hud" aria-live="polite">
           <div class="hud-title">FLIP SIDE // BERKELEY</div>
-          <div class="hud-row"><span>Location</span><strong id="hud-location">SPRAWL</strong></div>
+          <div class="hud-row"><span>Location</span><strong id="hud-location">SPROUL</strong></div>
           <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">20:00</strong></div>
           <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the key in a chest</strong></div>
           <div id="hud-message" class="hud-message">The bell is your only safe anchor.</div>
         </div>
         <div id="game-start" class="game-start">
-          <p class="eyebrow">2:14 A.M. / SPRAWL PLAZA</p>
+          <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
           <h2>The bell rings. Berkeley turns inside out.</h2>
           <p>Find the key, return to the Campanile, and ring the bell before the thing below learns your route.</p>
           <button id="start-game" type="button">Enter the flip side</button>
         </div>
+        <div id="interior-location" class="interior-location" hidden></div>
+        <button id="interaction" class="interaction" type="button" hidden></button>
         <div id="pins" class="pins"></div>
         <div id="status" class="status" role="status">Loading campus map…</div>
         <noscript>Enable JavaScript to explore the campus in 3D.</noscript>
@@ -43,6 +45,7 @@
           <button type="button" data-key="KeyA" aria-label="Walk left">◀</button>
           <button type="button" data-key="KeyS" aria-label="Walk back">▼</button>
           <button type="button" data-key="KeyD" aria-label="Walk right">▶</button>
+          <button id="jump" type="button" aria-label="Jump">Jump</button>
         </div>
       </section>
       <aside class="sidebar" aria-label="Campus landmarks">
@@ -53,6 +56,7 @@
       <footer class="credits">
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
         <a href="https://www.usgs.gov/3d-elevation-program" target="_blank" rel="noopener">Elevation by USGS 3DEP</a>
+        <a href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer" target="_blank" rel="noopener">Aerial imagery by USDA and USGS</a>
         <a href="./campus.json" download>Map data</a>
       </footer>
     </main>
