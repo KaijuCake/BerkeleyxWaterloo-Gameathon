@@ -44,6 +44,33 @@ h2 { margin: 0 0 12px; font-size: 1rem; }
 .game-start .eyebrow { color: #b58cff; font: 11px ui-monospace, monospace; letter-spacing: .14em; }
 .game-start button { margin-top: 10px; padding: 12px 16px; color: #090611; background: #c5a5ff; border: 0; font-weight: 700; }
 .game-start button:hover { background: #e0d2ff; }
+.game-start select { min-width: 0; min-height: 36px; padding: 4px; color: #ece9ff; background: #161324; border: 1px solid #796990; border-radius: var(--radius); font: inherit; }
+.game-start select:focus-visible { outline: 2px solid #e0d2ff; outline-offset: 1px; }
+.loadout { min-width: 0; margin: 16px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid #4d426d; }
+.loadout legend { padding: 0 8px 0 0; font-weight: 650; }
+.loadout-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.loadout-fields label { display: grid; gap: 4px; color: #c9bafc; font-size: .8rem; }
+.loadout-fields select { width: 100%; }
+.combat-panel, .walking-controls { display: none; }
+body.flip-side .sidebar > :is(h2, .landmarks) { display: none; }
+body.flip-side .combat-panel { display: grid; align-content: start; gap: 7px; overflow: auto; }
+.health-label, .threat-line { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; }
+.health-label strong, .look-sensitivity output { font-variant-numeric: tabular-nums; }
+#health { width: 100%; height: .65rem; accent-color: #a3e5b0; }
+.threat-line { align-items: baseline; border-bottom: 1px solid var(--edge); padding: 4px 0 10px; }
+.threat-line strong { text-align: right; }
+.weapon-slots { display: grid; gap: 5px; }
+.weapon-slots button, #view-toggle { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 4px 8px; border: 1px solid var(--edge); border-radius: var(--radius); color: var(--ink); background: var(--paper); text-align: left; font-size: .82rem; }
+.weapon-slots button:hover:enabled, #view-toggle:hover { background: var(--hover); }
+.weapon-slots button[aria-pressed="true"], #view-toggle[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); font-weight: 700; }
+.weapon-slots kbd, #view-toggle kbd { padding: 1px 4px; border: 1px solid currentColor; border-radius: 2px; }
+#viewport[data-mode="walk"] + .sidebar .walking-controls { display: grid; }
+.walking-controls { flex: none; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--edge); }
+#view-toggle { justify-content: space-between; }
+.look-sensitivity { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 5px; font-size: .84rem; }
+.look-sensitivity output { color: var(--muted); }
+.look-sensitivity input { grid-column: 1 / -1; width: 100%; min-width: 0; height: 28px; margin: 0; accent-color: var(--accent); }
+.look-sensitivity input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 20px 16px 12px; border-left: 1px solid var(--edge); background: var(--paper); }
 .landmarks { overflow: auto; display: grid; gap: 4px; align-content: start; }
 .landmarks button { border: 0; background: transparent; text-align: left; padding: 8px; min-height: 40px; border-radius: var(--radius); font-size: .91rem; }
@@ -70,6 +97,13 @@ h2 { margin: 0 0 12px; font-size: 1rem; }
   .masthead { min-height: 64px; padding: 8px 12px; flex-wrap: wrap; }
   .sidebar { border-left: 0; border-top: 1px solid var(--edge); padding: 4px 12px; }
   .sidebar h2 { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
+  body.flip-side .combat-panel { grid-template-columns: minmax(82px, 1fr) minmax(0, 1.6fr); column-gap: 14px; row-gap: 3px; }
+  .health-label { grid-column: 1; grid-row: 1; }
+  #health { grid-column: 1; grid-row: 2; }
+  .threat-line { grid-column: 2; grid-row: 1 / 3; align-self: center; padding: 0; border: 0; }
+  .weapon-slots { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .weapon-slots button { gap: 4px; padding-inline: 5px; }
+  .walking-controls { grid-template-columns: auto minmax(0, 1fr); align-items: center; margin-top: 4px; padding-top: 4px; }
   .landmarks { display: flex; gap: 4px; }
   .landmarks button { flex: 0 0 auto; white-space: nowrap; }
   .instructions { display: none; }
@@ -78,7 +112,14 @@ h2 { margin: 0 0 12px; font-size: 1rem; }
   .credits { padding-inline: 12px; }
 }
 
-body:not(.flip-side) .game-hud { display: none; }
+body:not(.flip-side) :is(.game-hud, .aim-reticle) { display: none; }
+.aim-reticle { position: absolute; z-index: 2; top: 50%; left: 50%; width: 5px; height: 5px; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%; background: #fff9eb; box-shadow: 0 0 0 1px #171324df; }
+.aim-reticle::after { content: ""; position: absolute; inset: -6px; opacity: 0; border: 2px solid #ffd575; border-radius: 50%; box-shadow: 0 0 0 1px #171324df; }
+.aim-reticle[data-hit="true"]::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .aim-reticle::after { transform: scale(.8); transition: opacity 90ms, transform 90ms ease-out; }
+  .aim-reticle[data-hit="true"]::after { transform: scale(1); }
+}
 
 #jump { grid-column: 1 / -1; width: auto; }
 
@@ -129,4 +170,33 @@ body.flip-side .orientation { display: none; }
 .return-to-game:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 600px) {
   .return-to-game { margin-inline-start: 0; }
+}
+
+/* Keep the campaign HUD clear of the touch pad when vertical space is tight. */
+@media (max-width: 720px) and (max-height: 700px) {
+  .atlas { min-height: 0; }
+  .masthead { min-height: 44px; padding-block: 5px; }
+  .mode-switch button { min-height: 30px; }
+  .credits { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
+  body.flip-side .map-tools { display: none; }
+  body.flip-side .game-hud { width: min(52%, 205px); max-height: calc(100% - 65px); padding: 6px 8px; overflow: auto; pointer-events: auto; }
+  body.flip-side .hud-row { gap: 4px; margin-top: 3px; padding-top: 3px; }
+  body.flip-side .hud-title, body.flip-side .hud-message { margin-block: 4px; }
+  body.flip-side .walk-pad { right: 8px; left: auto; bottom: 8px; grid-template-columns: repeat(3, min(10vw, 40px)); gap: 2px; }
+  body.flip-side .walk-pad button { min-height: 30px; }
+  body.flip-side .interaction { left: 8px; bottom: 14px; max-width: 52%; transform: none; }
+  body.flip-side .interior-location { right: 8px; left: auto; top: 8px; max-width: 40%; transform: none; padding: 4px 6px; font-size: .75rem; }
+}
+@media (max-width: 559px) and (max-height: 700px) {
+  .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+  .mode-switch { grid-column: 1 / -1; justify-self: start; padding: 2px; }
+}
+@media (min-width: 560px) and (max-width: 720px) and (max-height: 520px) {
+  .atlas { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 180px; }
+  .sidebar { overflow-y: auto; border-left: 1px solid var(--edge); border-top: 0; }
+  .landmarks { display: grid; }
+  body.flip-side .combat-panel { flex: none; grid-template-columns: 1fr; }
+  .threat-line, .weapon-slots { grid-column: 1; grid-row: auto; }
+  .weapon-slots, .walking-controls { grid-template-columns: 1fr; }
+  .weapon-slots button, #view-toggle { min-height: 32px; }
 }
