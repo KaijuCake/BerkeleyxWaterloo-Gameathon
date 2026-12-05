@@ -2,6 +2,8 @@
 
 A Three.js blockout of UC Berkeley's main campus for Berkeley × Waterloo Gameathon.
 
+[Open Berkeley Campus 3D on ChatGPT Sites](https://berkeley-gameathon-campus.cakesoldierv2.chatgpt.site)
+
 ```sh
 npm ci
 npm run dev
@@ -9,7 +11,7 @@ npm run build
 npm run preview
 ```
 
-Map mode supports dragging to orbit, right-dragging to pan, scroll or pinch to zoom, and landmark shortcuts. Walk mode supports WASD, arrow keys, on-screen directions, and drag-to-look. It starts near the Campanile and stays outdoors. On steeper terrain, paths follow sampled ground elevations. Building heights are estimated where source tags are missing.
+Map mode supports dragging to orbit, right-dragging to pan, scroll or pinch to zoom, and landmark shortcuts. Walk mode starts near the Campanile with a third-person block character. Use WASD, arrow keys, or the on-screen directions to move and drag to rotate the camera. The character follows the terrain and collides with building footprints. Building heights are estimated where source tags are missing.
 
 ## Model placement
 

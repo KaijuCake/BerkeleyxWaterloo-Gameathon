@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeCampus } from './campus.js';
+import { moveOnGround } from './collision.js';
+import { createPlayer } from './player.js';
 import './style.css';
 
 const get = (id) => document.getElementById(id);
@@ -16,9 +18,12 @@ async function start() {
   if (!response.ok) throw new Error('The campus data could not load.');
   const map = makeCampus(await response.json());
   const scene = new THREE.Scene();
+  const player = createPlayer();
+  const playerPosition = player.group.position;
+  player.group.visible = false;
   scene.background = new THREE.Color(0xe8e7dc);
   scene.fog = new THREE.Fog(0xe8e7dc, 520, 1800);
-  scene.add(map.group, new THREE.HemisphereLight(0xfffcf2, 0x797e68, 2));
+  scene.add(map.group, player.group, new THREE.HemisphereLight(0xfffcf2, 0x797e68, 2));
   const sunlight = new THREE.DirectionalLight(0xfff1d7, 2.1);
   sunlight.position.set(-530, 720, -260);
   scene.add(sunlight);
@@ -53,6 +58,8 @@ async function start() {
   const landmarkButtons = [];
   const projected = new THREE.Vector3();
   const heading = new THREE.Vector3();
+  const cameraTarget = new THREE.Vector3();
+  const cameraArm = new THREE.Vector3();
   let mode = 'map';
   let selected = null;
   let yaw = 0;
@@ -69,10 +76,10 @@ async function start() {
     orbit.update();
   }
 
-  function isOpen(x, z, radius = 0.4) {
+  function isOpen(x, z, radius) {
     const [west, northEdge, east, south] = map.bounds;
-    return x > west + 6 && x < east - 6 && z > northEdge + 6 && z < south - 6 &&
-      [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]].every(([dx, dz]) => !map.blocked(x + dx, z + dz));
+    return x > west + radius && x < east - radius && z > northEdge + radius && z < south - radius &&
+      !map.blocked(x, z, radius);
   }
 
   function walkTo(landmark) {
@@ -81,10 +88,10 @@ async function start() {
     const minimum = Math.max(tower ? 100 : 22, (target.footprint ?? 0) / 2 + 12);
     let fallback = null;
     function place(x, z) {
-      camera.position.set(x, map.heightAt(x, z) + 1.72, z);
+      playerPosition.set(x, map.heightAt(x, z), z);
       yaw = Math.atan2(x - target.x, z - target.z);
-      pitch = tower ? 0.25 : 0;
-      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      pitch = -0.16;
+      player.group.rotation.y = yaw;
     }
     for (let radius = minimum; radius <= minimum + 96; radius += 8) {
       for (let i = 0; i < 16; i++) {
@@ -105,6 +112,28 @@ async function start() {
       }
     }
     if (fallback) place(...fallback);
+  }
+
+  function updateWalkCamera() {
+    const distance = 6.8;
+    const rise = -Math.sin(pitch) * distance;
+    const reach = Math.cos(pitch) * distance;
+    cameraTarget.copy(playerPosition);
+    cameraTarget.y += Math.max(1.3, 0.85 - rise);
+    cameraArm.set(Math.sin(yaw) * reach, rise, Math.cos(yaw) * reach);
+
+    let extension = 0.04;
+    for (let step = 1; step <= 24; step++) {
+      const fraction = step / 24;
+      const x = cameraTarget.x + cameraArm.x * fraction;
+      const y = cameraTarget.y + cameraArm.y * fraction;
+      const z = cameraTarget.z + cameraArm.z * fraction;
+      if (y < map.heightAt(x, z) + 0.34 || map.blocked(x, z, 0.25, y)) break;
+      extension = fraction;
+    }
+    camera.position.copy(cameraTarget).addScaledVector(cameraArm, extension);
+    camera.lookAt(cameraTarget);
+    player.group.visible = extension * distance > 1.2;
   }
 
   function focus(landmark) {
@@ -142,8 +171,11 @@ async function start() {
     if (walking) {
       walkTo(selected);
       canvas.focus({ preventScroll: true });
-    } else if (selected) focus(selected);
-    else resetMap();
+    } else {
+      player.group.visible = false;
+      if (selected) focus(selected);
+      else resetMap();
+    }
   }
 
   for (const landmark of map.landmarks) {
@@ -205,7 +237,7 @@ async function start() {
   canvas.addEventListener('pointermove', (event) => {
     if (drag?.id !== event.pointerId) return;
     yaw -= (event.clientX - drag.x) * 0.004;
-    pitch = THREE.MathUtils.clamp(pitch - (event.clientY - drag.y) * 0.004, -1.3, 1.3);
+    pitch = THREE.MathUtils.clamp(pitch - (event.clientY - drag.y) * 0.004, -1.15, 0.3);
     drag.x = event.clientX;
     drag.y = event.clientY;
   });
@@ -236,16 +268,16 @@ async function start() {
         forward += dz;
       }
       const motion = Math.hypot(right, forward);
+      const previousX = playerPosition.x;
+      const previousZ = playerPosition.z;
       if (motion) {
-        const pace = 15 * dt / motion;
+        const pace = 8 * dt / motion;
         const x = (Math.cos(yaw) * right - Math.sin(yaw) * forward) * pace;
         const z = (-Math.sin(yaw) * right - Math.cos(yaw) * forward) * pace;
-        const position = camera.position;
-        if (isOpen(position.x + x, position.z)) position.x += x;
-        if (isOpen(position.x, position.z + z)) position.z += z;
-        position.y = map.heightAt(position.x, position.z) + 1.72;
+        moveOnGround(playerPosition, x, z, map);
       }
-      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      player.update(playerPosition.x - previousX, playerPosition.z - previousZ, dt);
+      updateWalkCamera();
     } else {
       orbit.update(dt);
     }

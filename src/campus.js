@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { footprintBlocks } from './collision.js';
 
 const GREEN = { field: 0xa6b581, woods: 0x8e9f72, water: 0x6d9ca0 };
 const ROAD = {
@@ -27,16 +28,6 @@ function shapeFor(rings) {
   const shape = new THREE.Shape(toVectors(rings[0]));
   for (const hole of rings.slice(1)) shape.holes.push(new THREE.Path(toVectors(hole)));
   return shape;
-}
-
-function contains(ring, x, z) {
-  let hit = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, az] = ring[i];
-    const [bx, bz] = ring[j];
-    if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) hit = !hit;
-  }
-  return hit;
 }
 
 function buildTerrain(data, heightAt) {
@@ -213,8 +204,7 @@ export function makeCampus(data) {
     const footprint = building ? Math.hypot(building.bounds[2] - building.bounds[0], building.bounds[3] - building.bounds[1]) : 0;
     return { name, x, z, y: (building?.roof ?? heightAt(x, z) + fallback) + 4, footprint };
   }).filter(({ x, z }) => x >= west && x <= east && z >= north && z <= south);
-  const blocked = (x, z) => buildings.some(({ bounds: [left, top, right, bottom], rings }) =>
-    x > left && x < right && z > top && z < bottom &&
-    contains(rings[0], x, z) && !rings.slice(1).some((hole) => contains(hole, x, z)));
+  const blocked = (x, z, radius = 0, y = null) =>
+    buildings.some((building) => footprintBlocks(building, x, z, radius, y));
   return { group, heightAt, buildings, landmarks, blocked, bounds: data.bounds };
 }
