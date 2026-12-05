@@ -187,7 +187,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       patrolDirections ??= makeWalkingDirections(data.paths ?? [], (x, z) => !open(x, z));
       return patrolDirections(position, goal);
     };
-    return { height, open, opaque, clearSight, waypoint, grid: room ? 0.7 : 1.8 };
+    return { height, open, opaque, clearSight, waypoint, indoors: Boolean(room), grid: room ? 0.7 : 1.8 };
   }
   let world = rivalWorld(null);
   function outsidePatrol() {

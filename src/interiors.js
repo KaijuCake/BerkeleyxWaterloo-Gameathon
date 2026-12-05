@@ -734,7 +734,7 @@ function roomGroup(plan, level, templates, art) {
   return { group, spec, links, at, open };
 }
 
-export function configureInteriors(map, scene, model, art) {
+export function configureInteriors(map, scene, model, art, playerRadius) {
   const kinds = Object.keys(sizes);
   const templates = model ? batchParts(model, art, kinds) : {};
   const entries = [];
@@ -753,7 +753,10 @@ export function configureInteriors(map, scene, model, art) {
       for (const distance of [2.0, 3.0, 4.2, 5.4, 7.0, 10]) {
         const dx = x + nx * distance;
         const dz = z + nz * distance;
-        if (!map.blocked(dx, dz)) { outside = { x: dx, z: dz }; break; }
+        if (!map.blocked(dx, dz, playerRadius) && !map.borderBlocked(dx, dz, playerRadius)) {
+          outside = { x: dx, z: dz };
+          break;
+        }
       }
       if (!outside) continue;
       entries.push({ ...data, plan, outside });
