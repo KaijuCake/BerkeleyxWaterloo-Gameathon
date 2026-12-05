@@ -15,10 +15,12 @@ function asMesh(geometries, color, side = THREE.FrontSide) {
   if (!geometries.length) return null;
   const combined = mergeGeometries(geometries);
   for (const geometry of geometries) geometry.dispose();
-  return new THREE.Mesh(combined, new THREE.MeshLambertMaterial({
+  return new THREE.Mesh(combined, new THREE.MeshStandardMaterial({
     color,
     side,
     vertexColors: combined.hasAttribute('color'),
+    roughness: 0.86,
+    metalness: 0.04,
   }));
 }
 
@@ -56,7 +58,7 @@ function buildTerrain(data, heightAt) {
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -184,7 +186,14 @@ export function makeCampus(data) {
   });
   const blocks = buildings.map((building) => {
     const { rings, roof, floor, id, name } = building;
-    const geometry = new THREE.ExtrudeGeometry(shapeFor(rings), { depth: roof - floor, bevelEnabled: false, curveSegments: 1 });
+    const geometry = new THREE.ExtrudeGeometry(shapeFor(rings), {
+      depth: roof - floor,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      bevelSize: 0.65,
+      bevelThickness: 0.55,
+      curveSegments: 2,
+    });
     geometry.rotateX(-Math.PI / 2);
     geometry.translate(0, floor, 0);
     const count = geometry.getAttribute('position').count;
@@ -204,6 +213,17 @@ export function makeCampus(data) {
     built.receiveShadow = true;
     group.add(built);
   }
+
+  const roofLines = new THREE.Group();
+  const roofMaterial = new THREE.LineBasicMaterial({ color: 0x665b68, transparent: true, opacity: 0.5 });
+  for (const building of buildings) {
+    const points = building.rings[0].map(([x, z]) => new THREE.Vector3(x, building.roof + 0.72, z));
+    if (points.length < 3) continue;
+    points.push(points[0].clone());
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), roofMaterial);
+    roofLines.add(line);
+  }
+  group.add(roofLines);
 
   const landmarks = landmarkNames.map(([name, match, lat, lon, fallback = 13]) => {
     const building = buildings.find((candidate) => match.test(candidate.name ?? ''));

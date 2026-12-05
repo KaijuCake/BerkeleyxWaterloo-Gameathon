@@ -1,0 +1,19 @@
+units("m")
+
+chest_body = box(6, 4, 3, z0=1.5)
+  | bevel(all, 0.28, segs=2)
+  | mat("dark_wood", color=(0.16, 0.055, 0.025), roughness=0.42)
+
+chest_band = box(6.3, 4.3, 0.32, z0=2.15)
+  | bevel(all, 0.12, segs=2)
+  | mat("iron_band", color=(0.07, 0.06, 0.1), metallic=0.86, roughness=0.22)
+
+seal = torus(6.0, 0.32)
+  | mat("violet_ink", color=(0.35, 0.08, 0.8), emissive=(0.42, 0.08, 1.0), emissive_strength=3.0, roughness=0.3)
+
+beacon_base = cyl(5.5, 2.0, segs=8, z0=0)
+  | bevel(all, 0.22, segs=2)
+  | mat("beacon_stone", color=(0.18, 0.15, 0.25), roughness=0.68)
+
+beacon_core = cyl(2.5, 9.0, segs=24, z0=1.0)
+  | mat("beacon_light", color=(0.2, 0.08, 0.5), emissive=(0.45, 0.12, 1.0), emissive_strength=4.0, roughness=0.2)

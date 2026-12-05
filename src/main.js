@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeCampus } from './campus.js';
 import './style.css';
 
@@ -21,10 +22,18 @@ async function start() {
   scene.add(map.group, new THREE.HemisphereLight(0xfffcf2, 0x797e68, 2));
   const sunlight = new THREE.DirectionalLight(0xfff1d7, 2.1);
   sunlight.position.set(-530, 720, -260);
+  sunlight.castShadow = true;
+  sunlight.shadow.mapSize.set(2048, 2048);
+  sunlight.shadow.camera.left = -1000;
+  sunlight.shadow.camera.right = 1000;
+  sunlight.shadow.camera.top = 1000;
+  sunlight.shadow.camera.bottom = -1000;
   scene.add(sunlight);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   const canvas = renderer.domElement;
@@ -100,24 +109,51 @@ async function start() {
   const chestMaterial = new THREE.MeshStandardMaterial({ color: 0x7d4a24, roughness: 0.48, metalness: 0.12 });
   const keyMaterial = new THREE.MeshStandardMaterial({ color: 0xffd978, emissive: 0xd87b18, emissiveIntensity: 2 });
   const sealMaterial = new THREE.MeshBasicMaterial({ color: 0xc26cff, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+  let formaScene = null;
+  try {
+    formaScene = (await new GLTFLoader().loadAsync('/models/flip-side.glb')).scene;
+  } catch (error) {
+    console.warn('Forma assets unavailable; using runtime fallback props.', error);
+  }
+  const formaParts = (names) => {
+    const group = new THREE.Group();
+    if (!formaScene) return group;
+    formaScene.traverse((object) => {
+      if (names.includes(object.name)) group.add(object.clone(true));
+    });
+    return group;
+  };
   for (const [x, z] of chestSpots) {
     const chest = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 4), chestMaterial);
-    body.position.y = 1.5;
-    const lid = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.8, 4.2), chestMaterial);
-    lid.position.y = 3.4;
-    chest.add(body, lid);
+    const formaChest = formaParts(['chest_body', 'chest_band']);
+    if (formaChest.children.length) {
+      chest.add(formaChest);
+    } else {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 4), chestMaterial);
+      body.position.y = 1.5;
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.8, 4.2), chestMaterial);
+      lid.position.y = 3.4;
+      chest.add(body, lid);
+    }
     chest.position.set(x, map.heightAt(x, z), z);
     propGroup.add(chest);
     chestMeshes.push({ group: chest, opened: false, key: chestMeshes.length === 2 });
   }
   const sealSpots = [[sproul.x + 92, sproul.z - 12], [sproul.x - 40, sproul.z - 125], [campanile.x - 50, campanile.z + 42]];
   for (const [x, z] of sealSpots) {
-    const seal = new THREE.Mesh(new THREE.RingGeometry(5, 6.2, 32), sealMaterial);
-    seal.rotation.x = -Math.PI / 2;
+    const formaSeal = formaParts(['seal']);
+    const seal = formaSeal.children.length ? formaSeal : new THREE.Mesh(new THREE.RingGeometry(5, 6.2, 32), sealMaterial);
+    if (!formaSeal.children.length) seal.rotation.x = -Math.PI / 2;
+    seal.scale.setScalar(0.85);
     seal.position.set(x, map.heightAt(x, z) + 0.12, z);
     propGroup.add(seal);
     sealMeshes.push(seal);
+  }
+  const beacon = formaParts(['beacon_base', 'beacon_core']);
+  if (beacon.children.length) {
+    beacon.position.set(campanile.x, map.heightAt(campanile.x, campanile.z), campanile.z);
+    beacon.scale.setScalar(1.4);
+    propGroup.add(beacon);
   }
   const monsterCore = new THREE.Mesh(new THREE.IcosahedronGeometry(5, 2), new THREE.MeshBasicMaterial({ color: 0x45166e, wireframe: true }));
   const monsterLight = new THREE.PointLight(0xb248ff, 9, 80);
@@ -146,6 +182,11 @@ async function start() {
     document.body.classList.add('flip-side');
     scene.background = new THREE.Color(0x05050d);
     scene.fog = new THREE.Fog(0x05050d, 280, 1100);
+    map.group.traverse((object) => {
+      if (!object.isMesh || !object.material?.color) return;
+      object.material.color.set(object.material.vertexColors ? 0x625678 : 0x403951);
+      object.material.roughness = 0.92;
+    });
     propGroup.visible = true;
     gameStart.hidden = true;
     setMode('walk');
