@@ -7,7 +7,10 @@ import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './ryan-game.js';
 import { createCampusAudio } from './campus-audio.js';
+import { createPlayer } from './player.js';
+import { createTutorial } from './tutorial.js';
 import './style.css';
+import './story.css';
 
 const get = (id) => document.getElementById(id);
 const viewport = get('viewport');
@@ -64,6 +67,15 @@ async function start() {
 
   const camera = new THREE.PerspectiveCamera(48, 1, 0.25, 5400);
   camera.rotation.order = 'YXZ';
+  // Campus AI and doors measure distance from the walker. Only the rendered view is offset.
+  const followCamera = new THREE.PerspectiveCamera(62, 1, 0.08, 5400);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const player = createPlayer(reducedMotion);
+  scene.add(player.group, player.shadow);
+  player.group.visible = player.shadow.visible = false;
+  let mascot = 'oski';
+  let story;
+
   const orbit = new OrbitControls(camera, canvas);
   orbit.maxPolarAngle = Math.PI * 0.47;
   orbit.minDistance = 45;
@@ -78,6 +90,7 @@ async function start() {
   mute.setAttribute('aria-pressed', String(sound.muted));
   mute.addEventListener('click', () => {
     sound.setMuted(!sound.muted);
+    story?.syncMute();
     mute.setAttribute('aria-pressed', String(sound.muted));
     sound.unlock();
   });
@@ -141,21 +154,88 @@ async function start() {
     hud: {
       timer: get('hud-timer'), location: get('hud-location'), objective: get('hud-objective'),
       message: get('hud-message'), wallet: get('wallet'), activity: get('activity'),
-      start: gameStart, avatar: get('avatar'),
+      start: gameStart,
     },
     controls: {
       getRoom: () => room, getYaw: () => yaw,
       setLook: (y, p) => { yaw = y; pitch = p; camera.rotation.set(p, y, 0, 'YXZ'); },
       placeWalker, enterRoom: enterInterior, leaveRoom: leaveInterior, beginWalk: () => setMode('walk'),
       clearKeys: () => { keys.clear(); jumpRequested = false; },
-      captureMouse,
+      focusView: () => canvas.focus({ preventScroll: true }),
+      evading: () => story?.invulnerable,
+      resetCombat: () => story?.resetCombatState(),
+      mascotName: () => mascot === 'oski' ? 'Oski' : 'King Warrior',
+      utilityHand: () => player.utilityHand(),
       enterNight: () => { lockExploration(true); art.night.value = 1; lighting.enterNight(); },
       enterDay: () => { lockExploration(false); art.night.value = 0; lighting.enterDay(); },
     },
   });
-  get('start-game').addEventListener('click', () => { sound.unlock(); ryan.start(); });
-  get('swipe').addEventListener('click', () => ryan.swipe());
-  get('restart-loop').addEventListener('click', () => ryan.reset());
+  const atlas = document.querySelector('.atlas');
+  function stopInput() {
+    keys.clear();
+    jumpRequested = false;
+    mouse = null;
+    story?.releaseAttack();
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  }
+  story = createTutorial({
+    atlas, viewport, camera: followCamera, scene, map, player, reducedMotion, campus: ryan, campusSound: sound,
+    setNight(value) {
+      art.night.value = Number(value);
+      if (value) lighting.enterNight(); else lighting.enterDay();
+    },
+    walk: () => { if (room) leaveInterior(); setMode('walk'); },
+    explore: () => setMode('map'),
+    focus: () => canvas.focus({ preventScroll: true }), stop: stopInput,
+    teleport(point, target) {
+      placeWalker(point.x, point.z);
+      yaw = Math.atan2(point.x - target.x, point.z - target.z);
+      pitch = 0;
+      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      player.group.rotation.y = yaw;
+      follow();
+    },
+    getDodgeDirection() {
+      let x = 0, z = 0;
+      for (const key of keys) {
+        const step = directions.get(key);
+        if (step) { x += step[0]; z += step[1]; }
+      }
+      if (!x && !z) z = 1;
+      return new THREE.Vector3(Math.cos(yaw) * x - Math.sin(yaw) * z, 0, -Math.sin(yaw) * x - Math.cos(yaw) * z);
+    },
+  });
+  const mascotButtons = [...document.querySelectorAll('[data-mascot]')];
+  for (const button of mascotButtons) {
+    button.disabled = false;
+    button.addEventListener('click', () => {
+      mascot = button.dataset.mascot;
+      player.select(mascot);
+      for (const choice of mascotButtons) choice.setAttribute('aria-pressed', String(choice === button));
+    });
+  }
+  get('start-game').addEventListener('click', () => { if (ryan.won) ryan.start(); else story.enterCampus(); });
+  get('swipe').addEventListener('click', () => { if (!story.blocksMovement()) ryan.swipe(); });
+  get('restart-loop').addEventListener('click', () => { if (!story.blocksMovement()) ryan.reset(); });
+
+  function follow() {
+    const { x, y, z } = camera.position;
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    const arm = room ? 3.4 : 5;
+    const slope = Math.tan(0.22 - pitch);
+    let length = 0;
+    for (let step = 0.24; step <= arm; step += 0.24) {
+      const cx = x + step * sin, cz = z + step * cos;
+      if (!isOpen(cx, cz, 0.15) || groundAt(cx, cz) + 0.15 >= y + step * slope) break;
+      length = step;
+    }
+    const ceiling = room ? room.origin.y + room.spec.ceiling - 0.25 : Infinity;
+    followCamera.position.set(x + length * sin, Math.min(ceiling, y + length * slope), z + length * cos);
+    followCamera.lookAt(x - sin * 1.8, y + 1.8 * Math.tan(pitch), z - cos * 1.8);
+    player.group.visible = length > 0.8;
+    player.shadow.visible = player.group.visible;
+    player.shadow.position.set(x, groundAt(x, z) + 0.035, z);
+  }
 
   function interact() {
     const action = nearbyAction();
@@ -168,7 +248,7 @@ async function start() {
     if (map.borderBlocked(x, z, radius)) return false;
     const [west, northEdge, east, south] = map.bounds;
     return x > west + 6 && x < east - 6 && z > northEdge + 6 && z < south - 6 &&
-      [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]].every(([dx, dz]) => !map.blocked(x + dx, z + dz));
+      !map.blocked(x, z, radius);
   }
 
   function groundAt(x, z) {
@@ -206,7 +286,7 @@ async function start() {
   }
 
   function nearbyAction() {
-    if (mode !== 'walk' || ryan?.paused || ryan?.activityOpen) return null;
+    if (story?.inTutorial || story?.blocksMovement() || mode !== 'walk' || ryan?.activityOpen) return null;
     const storyAction = ryan?.action();
     if (storyAction || (ryan?.introOpen && !ryan.active)) return storyAction;
     const { x, z } = camera.position;
@@ -241,6 +321,7 @@ async function start() {
     strideDistance = 0;
     currentEyeHeight = eyeHeight;
     camera.position.set(x, feetY + eyeHeight, z);
+    player.group.position.set(x, feetY, z);
   }
 
   function captureMouse() {
@@ -344,12 +425,13 @@ async function start() {
     zoomOut.disabled = walking;
     walkPad.hidden = !walking;
     if (!walking) {
+      player.group.visible = player.shadow.visible = false;
       staminaMeter.hidden = true;
       if (room) leaveInterior();
       if (document.pointerLockElement === canvas) document.exitPointerLock();
     }
     if (!ryan?.active) gameStart.hidden = walking || Boolean(ryan?.introOpen);
-    get('instructions').innerHTML = walking ? 'WASD or arrows to move · X to sprint<br>Hold Shift to sneak<br>Move mouse to look · Space to jump<br>Esc releases mouse · F recaptures it' : 'Drag to rotate · Scroll to zoom<br>Right-drag to pan';
+    get('instructions').innerHTML = walking ? 'WASD or arrows to move · X to sprint<br>Hold Shift to sneak<br>Right-drag to look · Space to jump<br>Esc for menu · L for mouse look' : 'Drag to rotate · Scroll to zoom<br>Right-drag to pan';
     if (walking) {
       walkTo(selected);
       canvas.focus({ preventScroll: true });
@@ -394,15 +476,23 @@ async function start() {
   });
 
   window.addEventListener('keydown', (event) => {
-    if (mode !== 'walk' || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (ryan.activityOpen) {
+      if (event.code === 'Escape') { event.preventDefault(); ryan.closeActivity(); }
+      return;
+    }
+    if (event.code === 'Escape' || (event.code === 'KeyP' && mode === 'walk')) {
+      if (!event.repeat) story.handleKey({ code: 'Escape' });
+      event.preventDefault();
+      return;
+    }
+    if (story.handleKey(event)) { event.preventDefault(); return; }
+    if (mode !== 'walk' || story.blocksMovement() || ryan.won) return;
     sound.unlock();
-    if (event.code === 'Escape' && ryan.activityOpen) { ryan.closeActivity(); return; }
-    if (event.code === 'KeyP') { event.preventDefault(); if (!event.repeat) ryan.togglePause(); return; }
-    if (ryan.activityOpen || ryan.paused) return;
-    if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) ryan.swipe(); return; }
+    if (event.code === 'KeyV') { event.preventDefault(); if (!event.repeat) ryan.swipe(); return; }
     if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) ryan.reset(); return; }
     if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) interact(); return; }
-    if (event.code === 'KeyF') { event.preventDefault(); if (!event.repeat) captureMouse(); return; }
+    if (event.code === 'KeyL') { event.preventDefault(); if (!event.repeat) captureMouse(); return; }
     if (event.code === 'Space') {
       event.preventDefault();
       if (!event.repeat) jumpRequested = true;
@@ -412,10 +502,16 @@ async function start() {
     event.preventDefault();
     keys.add(event.code);
   });
-  window.addEventListener('keyup', (event) => keys.delete(event.code));
-  window.addEventListener('blur', () => { keys.clear(); mouse = null; jumpRequested = false; });
+  window.addEventListener('keyup', (event) => {
+    keys.delete(event.code);
+    if (event.code === 'KeyF') story.releaseAttack();
+  });
+  window.addEventListener('pointerup', () => story.releaseAttack());
+  window.addEventListener('pointercancel', () => story.releaseAttack());
+  window.addEventListener('blur', stopInput);
   document.addEventListener('visibilitychange', () => {
     previousTime = 0;
+    story.releaseAttack();
     keys.clear();
     mouse = null;
     jumpRequested = false;
@@ -440,19 +536,20 @@ async function start() {
 
   function look(dx, dy) {
     yaw -= dx * 0.00275;
-    pitch = THREE.MathUtils.clamp(pitch - dy * 0.00275, -1.35, 1.35);
+    pitch = THREE.MathUtils.clamp(pitch - dy * 0.00275, -0.65, 0.83);
   }
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (mode !== 'walk' || event.pointerType !== 'touch') return;
+    if (mode !== 'walk' || story.blocksMovement() || ryan.activityOpen || ryan.won) return;
+    sound.unlock();
+    if (event.pointerType !== 'touch' && event.button === 0) { story.attack(); return; }
     canvas.setPointerCapture(event.pointerId);
     mouse = { x: event.clientX, y: event.clientY };
   });
   canvas.addEventListener('pointerleave', () => { mouse = null; });
   canvas.addEventListener('lostpointercapture', () => { mouse = null; });
   canvas.addEventListener('pointermove', (event) => {
-    if (mode !== 'walk' || document.pointerLockElement === canvas) return;
-    if (event.pointerType === 'touch' && !canvas.hasPointerCapture(event.pointerId)) return;
+    if (mode !== 'walk' || story.blocksMovement() || ryan.activityOpen || !canvas.hasPointerCapture(event.pointerId) || document.pointerLockElement === canvas) return;
     if (mouse) look(event.clientX - mouse.x, event.clientY - mouse.y);
     mouse = { x: event.clientX, y: event.clientY };
   });
@@ -460,10 +557,13 @@ async function start() {
     if (mode === 'walk' && document.pointerLockElement === canvas) look(event.movementX, event.movementY);
   });
 
+  canvas.addEventListener('contextmenu', event => { if (mode === 'walk') event.preventDefault(); });
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = viewport;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
+    followCamera.aspect = width / height;
+    followCamera.updateProjectionMatrix();
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
@@ -475,10 +575,10 @@ async function start() {
     const elapsed = (time - (previousTime || time)) / 1000;
     const dt = Math.min(0.05, elapsed);
     const sneaking = keys.has('ShiftLeft') || keys.has('ShiftRight');
-    const wantsSprint = keys.has('KeyX') && !sneaking;
+    const wantsSprint = (story.inTutorial ? story.canSprint(keys.has('KeyX')) : keys.has('KeyX')) && !sneaking;
     let running = false;
     previousTime = time;
-    if (mode === 'walk' && !ryan.activityOpen && !ryan.paused) {
+    if (mode === 'walk' && !ryan.activityOpen && !ryan.won && !story.blocksMovement()) {
       let right = 0;
       let forward = 0;
       for (const key of keys) {
@@ -493,7 +593,10 @@ async function start() {
       const motion = Math.hypot(right, forward);
       if (!wantsSprint || stamina > 0.34) exhausted = false;
       running = Boolean(motion && wantsSprint && !exhausted && stamina > 0.02);
-      if (running) {
+      if (story.inTutorial) {
+        running = Boolean(motion && wantsSprint);
+        story.trackSprint(dt, running);
+      } else if (running) {
         stamina = Math.max(0, stamina - Math.min(elapsed, 0.27) * 0.25);
         if (stamina <= 0.02) exhausted = true;
       } else {
@@ -512,6 +615,7 @@ async function start() {
       const advance = Math.min(elapsed, 0.27);
       const ticks = Math.max(1, Math.ceil(advance / 0.035));
       const stepTime = advance / ticks;
+      const dash = story.dodgeMovement(dt);
       for (let tick = 0; tick < ticks; tick++) {
         if (motion) {
           const rise = groundAt(position.x + dx * 0.53, position.z + dz * 0.53) - groundAt(position.x, position.z);
@@ -519,6 +623,8 @@ async function start() {
           if (canTraverse(position.x + dx * pace, position.z)) position.x += dx * pace;
           if (canTraverse(position.x, position.z + dz * pace)) position.z += dz * pace;
         }
+        if (dash.x && canTraverse(position.x + dash.x / ticks, position.z)) position.x += dash.x / ticks;
+        if (dash.z && canTraverse(position.x, position.z + dash.z / ticks)) position.z += dash.z / ticks;
         const floor = groundAt(position.x, position.z);
         if (grounded && floor >= feetY - 0.33) {
           feetY = floor;
@@ -550,13 +656,21 @@ async function start() {
       currentEyeHeight = THREE.MathUtils.damp(currentEyeHeight, sneaking ? 1.29 : eyeHeight, 13, frameTime);
       staminaMeter.value = Math.round(stamina * 100);
       staminaMeter.hidden = !wantsSprint && stamina >= 0.99;
+      player.group.position.set(position.x, feetY, position.z);
+      player.update(position.x - oldX, position.z - oldZ, dt);
       position.y = feetY + currentEyeHeight;
       camera.rotation.set(pitch, yaw, 0, 'YXZ');
     } else if (mode === 'map') {
       orbit.update(dt);
     }
-    ryan.tick(elapsed, dt, { running, sneaking, walking: mode === 'walk' });
-    sound.update(time, mode === 'walk', ryan.active, ryan.pursuing, room, camera.position, map.landmarks);
+    if (mode === 'walk' && !story.cinematic && !story.selectingInMenu()) follow();
+    if (!ryan.activityOpen && !ryan.won) story.update(dt);
+    const frozen = story.blocksMovement();
+    atlas.dataset.modal = String(frozen || ryan.activityOpen || ryan.won);
+    if (!frozen) ryan.tick(elapsed, dt, { running, sneaking, walking: mode === 'walk' });
+    sound.setPaused(frozen && !story.cinematic);
+    sound.update(time, mode === 'walk' && !story.selectingInMenu(), ryan.active || story.night, ryan.pursuing, room, camera.position, map.landmarks);
+    mute.setAttribute('aria-pressed', String(sound.muted));
     const action = nearbyAction();
     prompt.hidden = !action;
     if (action) {
@@ -564,8 +678,8 @@ async function start() {
       if (prompt.textContent !== text) prompt.textContent = text;
     }
     shadowFocus.copy(mode === 'walk' ? camera.position : orbit.target);
-    lighting.update(camera, shadowFocus, mode === 'walk', ryan.active);
-    renderer.render(scene, camera);
+    lighting.update(camera, shadowFocus, mode === 'walk', ryan.active || story.night);
+    renderer.render(scene, mode === 'walk' ? followCamera : camera);
 
     camera.getWorldDirection(heading);
     north.style.transform = `rotate(${Math.atan2(heading.x, -heading.z)}rad)`;
@@ -608,5 +722,6 @@ async function start() {
 
 start().catch((error) => {
   console.error(error);
+  get('game-loading').textContent = 'The campus could not start. Refresh in a WebGL-capable browser.';
   status.textContent = 'The 3D campus could not start. Try refreshing in a WebGL-capable browser.';
 });

@@ -1,21 +1,50 @@
-# Berkeley Campus 3D
+# Flip Side: Berkeley
 
-A first-person game and navigable Three.js scene of UC Berkeley's main campus for Berkeley × Waterloo Gameathon.
+A third-person Berkeley × Waterloo Gameathon prototype on the UC Berkeley campus. Choose Oski or King Warrior on the title screen.
+
+## Play locally
 
 ```sh
 npm ci
 npm run dev
-npm run build
-npm run preview
 ```
 
-In Map mode, drag to orbit, right-drag to pan, and scroll or pinch to zoom. In Walk mode, use WASD or the arrow keys and move the mouse to look. Hold X to sprint, hold Shift to sneak, and press Space to jump. E interacts, Q swipes, R resets the current loop, and P pauses. Esc releases the mouse pointer and F captures it again. Touch controls include movement, drag-to-look, sneak, sprint, and jump.
+Open the local URL printed by Vite. Use `npm run build` and `npm run preview` to try the production build. Run `node --test` for the collision, combat, rival, navigation and campus progression tests.
 
-Start at Sproul Hall and enter the portal. Ryan's `ryan/logic-testing` branch supplies the three-minute loop, three campus caches, resident activities, tokens and gear, and the summit bell objective. Cache progress and earned equipment persist when a loop resets. The rival patrols Sproul from the first loop. Its ground cone shows where it is looking. It follows footsteps or the last place it saw you, checks a doorway if it saw you enter, and searches there until the trail goes cold. Hold Shift to move silently and reduce visual detection range. Sprinting carries farther. Q briefly stuns a rival within arm’s reach. Use the Campanile elevator and stairs to reach the bell after collecting the return key.
+- **Play combat tutorial** starts with the bells at Sather Gate. Cross the rift, open the marked chest, equip a weapon, defeat three shadows and follow the trail to the Campanile. At the checkpoint, choose **Enter the campus loop** to take your weapon and backpack to Sproul. A saved tutorial checkpoint on the title screen also starts a campus run with that equipment.
+- **Start campus loop** skips training and equips a random chest weapon. Press **E** at the blue Sproul portal to start the three-minute bell cycle. Search the club notice on Sproul, the archive shelf in Doe Library and the lost-and-found bench on Memorial Glade. Each clue unlocks its matching chest. Interact with the last chest again for the Return Key, unlock the Campanile, ride the elevator and ring the summit bell. Campus cache progress, gear and tokens survive a bell reset.
+- **Explore campus** opens the daylight atlas. Pick a landmark, switch to Walk and enter a building. Select Menu to start a game.
+
+## Controls
+
+| Action | Input |
+| --- | --- |
+| Move, sprint, sneak, jump | WASD or arrows, hold X, hold Shift, Space |
+| Look | Right-drag or drag on touch. L captures the mouse on supported browsers. |
+| Weapon combo | Hold F or the left mouse button. The four strikes deal 4, 5, 6 and 9 damage. |
+| Dodge | Q, with a movement direction or forward when standing still |
+| Interact, inventory | E, I |
+| Campus utility swipe, reset loop | V, R |
+| Pause and resume | Esc or the Menu and Resume buttons. Esc closes an open activity or inventory first. |
+
+The field rival and paper monitors take weapon hits on the same floor and within sight. Breaking a pursuer's 24-point guard gives you five seconds to escape before it recovers. Dodging briefly avoids contact damage. The store's glove and pennant still upgrade the separate utility swipe. Tutorial training gear and the campus wallet are tracked separately. Both characters use Kenneth's combat timings.
+
+## Browser smoke test
+
+With Playwright CLI installed and the local server running, use a fresh browser session to exercise tutorial entry, the Sproul portal, equipment, pause, dodge and a loop reset.
+
+```sh
+playwright-cli -s=prototype open http://localhost:5173 --browser=chrome
+playwright-cli -s=prototype run-code --filename=scripts/check-prototype.js
+```
+
+## Integration scope
+
+This prototype branch combines `main` at `530a1b5`, Kenneth's menu, tutorial, character and weapon systems at `ba33a71`, and Sritej's playable campus at `6e292bd`, including Ryan's loop. The campus simulation continues to measure doorways, footfalls, caches and rival sight from the character. A separate follow camera moves in when a wall or indoor ceiling limits the view. The tutorial and campus share the same character, inventory and combat controller.
 
 Press E near an entrance to enter a modeled building. Inside, follow signs to the stairs, exterior doors, or the Student Union skybridge. MLK, Eshleman, Doe, Wheeler, Dwinelle, Sproul, Zellerbach, the Chávez Student Center, and the Campanile have playable public-facing spaces. Floor plans are adapted for navigation in the game and omit areas outside the modeled public routes.
 
-Jiaqi's ten-piece Flip Side v3 score changes with the campus location, room, night run and rival pursuit. The game mixes recorded footfalls, room tones, outdoor ambience, chest and key sounds, doors, resets, and the final Campanile bell. Kenneth's Web Audio cues cover swipes and damage. Mute in the header silences the mix while the rival continues to hear in-game movement. The shipped clips come from the v3 runtime manifest. [Audio handoff](https://github.com/KaijuCake/BerkeleyxWaterloo-Gameathon/blob/5f8a25ac7373bba8c8684b8b9ce3df9c3878750e/audio/INTEGRATION.md) · [Recording credits](public/audio/credits.html)
+Jiaqi's ten-piece Flip Side v3 score changes with the campus location, room, night run and rival pursuit. The game mixes recorded footfalls, room tones, outdoor ambience, chest and key sounds, doors, resets, and the final Campanile bell. Kenneth's Web Audio cues cover swipes and damage. Settings controls both audio systems. The atlas also has a mute button. Rivals hear in-game movement independently of output volume. The shipped clips come from the v3 runtime manifest. [Audio handoff](https://github.com/KaijuCake/BerkeleyxWaterloo-Gameathon/blob/5f8a25ac7373bba8c8684b8b9ce3df9c3878750e/audio/INTEGRATION.md) · [Recording credits](public/audio/credits.html)
 
 ## Model placement
 

@@ -8,6 +8,7 @@ export function createCampusAudio(assetUrl) {
   let muted = false;
   try { muted = localStorage.getItem(preference) === 'true'; } catch { /* Storage is optional. */ }
   let paused = false;
+  let volume = 1;
   let won = false;
   const mixer = {
     context: null, output: null,
@@ -83,7 +84,7 @@ export function createCampusAudio(assetUrl) {
   }
   function syncMusic() { syncLayer(score); syncLayer(ambience); }
   function sync() {
-    if (mixer.output) mixer.output.gain.setTargetAtTime(mixer.silent ? 0 : 0.45, mixer.context.currentTime, 0.025);
+    if (mixer.output) mixer.output.gain.setTargetAtTime(mixer.silent ? 0 : 0.45 * volume, mixer.context.currentTime, 0.025);
     syncMusic();
   }
   function unlock() {
@@ -93,7 +94,7 @@ export function createCampusAudio(assetUrl) {
       try {
         mixer.context = new Context();
         mixer.output = mixer.context.createGain();
-        mixer.output.gain.value = 0.45;
+        mixer.output.gain.value = 0.45 * volume;
         mixer.output.connect(mixer.context.destination);
         for (const clip of ['flip-side-entry', 'chest-key', 'key-gain', 'paving-walk-01', 'bell-campanile']) {
           void load(clip + '.m4a');
@@ -145,7 +146,8 @@ export function createCampusAudio(assetUrl) {
       try { localStorage.setItem(preference, String(muted)); } catch { /* Session setting still applies. */ }
       sync();
     },
-    setPaused(value) { paused = value; sync(); },
+    setPaused(value) { if (paused !== value) { paused = value; sync(); } },
+    setVolume(value) { volume = value; sync(); },
     finish() { won = true; syncMusic(); cue('bell-campanile', 0.95, () => synth.bell(196)); },
     chest() { cue('chest-key', 0.86, synth.chest); },
     rift() { cue('flip-side-entry', 0.78, synth.rift); },

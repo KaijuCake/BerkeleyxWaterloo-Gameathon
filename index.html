@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A navigable 3D map of the UC Berkeley main campus.">
     <title>Flip Side: Berkeley</title>
+    <link rel="icon" href="data:,">
   </head>
   <body>
-    <main class="atlas">
+    <main class="atlas" data-session="menu">
       <header class="masthead">
         <h1>FLIP SIDE <span>Berkeley</span></h1>
         <div class="mode-switch" role="group" aria-label="Game controls">
+          <button id="explorer-menu" type="button">Menu</button>
           <button id="mute-sound" type="button" aria-label="Mute game audio" aria-pressed="false">Mute</button>
           <button id="orbit-mode" type="button" aria-pressed="true" disabled>Map</button>
           <button id="walk-mode" type="button" aria-pressed="false" disabled>Walk</button>
@@ -29,7 +31,6 @@
           <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
           <h2>The bell rings. Berkeley turns inside out.</h2>
           <p id="intro-copy">Find three caches across campus. Unlock the Campanile, take the elevator, and ring the summit bell to escape.</p>
-          <label id="choose">Mascot <select id="avatar"><option>Golden Bear</option><option>Blue Hoodie Bear</option></select></label>
           <button id="start-game" type="button">Start at Sproul Hall</button>
         </div>
         <div id="activity" class="game-start" role="dialog" aria-label="Campus activity" hidden></div>
@@ -50,12 +51,99 @@
           <button type="button" data-key="KeyA" aria-label="Walk left">◀</button>
           <button type="button" data-key="KeyS" aria-label="Walk back">▼</button>
           <button type="button" data-key="KeyD" aria-label="Walk right">▶</button>
-          <button id="swipe" type="button">Swipe (Q)</button>
+          <button id="swipe" type="button">Swipe (V)</button>
           <button id="restart-loop" type="button">Reset loop (R)</button>
           <button class="movement-touch" data-modifier="ShiftLeft" type="button">Sneak</button>
           <button class="movement-touch" data-modifier="KeyX" type="button">Sprint</button>
           <button id="jump" type="button" aria-label="Jump">Jump</button>
         </div>
+        <section id="game-menu" class="game-overlay game-menu" aria-labelledby="game-title">
+          <div class="game-panel">
+            <div id="menu-home">
+              <h1 id="game-title">Flip Side<br>Berkeley</h1>
+              <div class="game-characters characters" role="group" aria-label="Choose character">
+                <button type="button" data-mascot="oski" aria-pressed="true" disabled>Oski <small>Berkeley</small></button>
+                <button type="button" data-mascot="king-warrior" aria-pressed="false" disabled>King Warrior <small>Waterloo</small></button>
+              </div>
+              <div class="menu-actions">
+                <button id="menu-play" class="game-primary" type="button" disabled>Play combat tutorial</button>
+                <button id="menu-campus" type="button" disabled>Start campus loop</button>
+                <button id="menu-checkpoint" type="button" hidden>Start campus with checkpoint gear</button>
+                <button id="menu-settings" type="button">Settings</button>
+                <button id="menu-about" type="button">About</button>
+                <button id="menu-explore" class="game-text" type="button" disabled>Explore campus</button>
+              </div>
+              <p id="game-loading" role="status">Loading campus…</p>
+            </div>
+            <div id="settings-panel" hidden>
+              <h2>Settings</h2>
+              <label class="game-toggle"><input id="game-sound" type="checkbox" checked> Sound</label>
+              <label class="game-slider">Volume <input id="game-volume" type="range" min="0" max="100" value="65"></label>
+              <div class="game-controls">
+                <p><kbd>WASD</kbd> Move <kbd>X</kbd> Sprint <kbd>Shift</kbd> Sneak <kbd>Space</kbd> Jump</p>
+                <p><kbd>E</kbd> Interact <kbd>F</kbd> Attack <kbd>Q</kbd> Dodge</p>
+                <p><kbd>I</kbd> Inventory <kbd>Esc</kbd> Menu <kbd>V</kbd> Campus swipe</p>
+                <p>Right-drag to look. Hold left-click or F to chain attacks.</p>
+              </div>
+              <button class="menu-back" type="button">Back</button>
+            </div>
+            <div id="about-panel" hidden>
+              <h2>About</h2>
+              <p>The Campanile bells open a passage into a shadow Berkeley. Learn to fight at Sather Gate, then find three campus caches and ring the summit bell.</p>
+              <p>Built for the Berkeley × Waterloo Gameathon.</p>
+              <button class="menu-back" type="button">Back</button>
+            </div>
+          </div>
+        </section>
+        <div id="story-hud" class="story-hud" hidden>
+          <div class="game-objective">
+            <div id="game-objective" role="status"></div>
+            <div class="game-vitals">
+              <div class="vital vital-health">
+                <label for="game-health">Health</label><span id="health-text">100</span>
+                <progress id="game-health" max="100" value="100"></progress>
+              </div>
+              <div class="vital vital-sprint" id="sprint-vital">
+                <label for="game-stamina">Sprint</label><span id="stamina-text">100%</span>
+                <progress id="game-stamina" aria-label="Sprint stamina" max="100" value="100"></progress>
+              </div>
+            </div>
+          </div>
+          <div class="game-hud-buttons">
+            <button id="inventory-open" type="button">Inventory <kbd>I</kbd></button>
+            <button id="game-menu-open" type="button">Menu</button>
+          </div>
+          <div id="objective-marker" class="objective-marker" hidden></div>
+          <div id="game-prompt" class="game-prompt" hidden></div>
+          <div id="game-actions" class="game-actions">
+            <button id="game-sprint" class="touch-sprint" aria-pressed="false" type="button">Sprint</button>
+            <button id="game-dodge" type="button" hidden><span id="game-dodge-label">Dodge</span> <kbd>Q</kbd></button>
+            <button id="game-interact" type="button" hidden>Open chest</button>
+            <button id="game-attack" type="button" hidden>Attack</button>
+          </div>
+        </div>
+        <div id="game-cinematic" class="game-cinematic" hidden>
+          <div id="cinematic-caption" class="cinematic-caption"></div>
+          <button id="cinematic-skip" type="button">Skip intro</button>
+        </div>
+        <div id="game-fade" class="game-fade"></div>
+        <section id="game-inventory" class="game-overlay" aria-labelledby="inventory-title" hidden>
+          <div class="game-panel inventory-panel">
+            <header><h2 id="inventory-title">Inventory</h2><button id="inventory-close" type="button">Close</button></header>
+            <h3>Equipment</h3>
+            <div id="equipment-slots" class="inventory-grid"></div>
+            <h3>Backpack</h3>
+            <div id="backpack-slots" class="inventory-grid"></div>
+          </div>
+        </section>
+        <section id="game-result" class="game-overlay" aria-labelledby="result-title" hidden>
+          <div class="game-panel">
+            <h2 id="result-title"></h2>
+            <p id="result-description"></p>
+            <button id="result-action" class="game-primary" type="button"></button>
+            <button id="result-menu" type="button">Main menu</button>
+          </div>
+        </section>
       </section>
       <aside class="sidebar" aria-label="Campus landmarks">
         <h2>Landmarks</h2>
