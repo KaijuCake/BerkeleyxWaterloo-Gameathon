@@ -62,6 +62,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   const objective = get('game-objective');
   const healthBar = get('game-health');
   const healthText = get('health-text');
+  const staminaBar = get('game-stamina');
+  const staminaText = get('stamina-text');
+  const sprintVital = get('sprint-vital');
+  const sprintButton = get('game-sprint');
   const marker = get('objective-marker');
   const prompt = get('game-prompt');
   const interactButton = get('game-interact');
@@ -93,6 +97,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   let currentShot = -1;
   let dark = false;
   let health = 100;
+  let stamina = 100;
+  let staminaRecovery = 0;
+  let exhausted = false;
+  let touchSprint = false;
   let invulnerable = 0;
   let attackDelay = 0;
   let notice = '';
@@ -128,7 +136,49 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   function setHealth(value) {
     health = Math.max(0, Math.min(100, value));
     healthBar.value = health;
-    healthText.textContent = `${health} HP`;
+    healthText.textContent = String(health);
+    healthBar.parentElement.dataset.low = String(health <= 25);
+  }
+
+  function cancelTouchSprint() {
+    touchSprint = false;
+    sprintButton.setAttribute('aria-pressed', 'false');
+  }
+
+  function renderStamina(active) {
+    const value = Math.round(stamina);
+    if (staminaBar.value !== value) {
+      staminaBar.value = value;
+      staminaText.textContent = `${value}%`;
+    }
+    const state = exhausted ? 'exhausted' : active ? 'active' : 'ready';
+    if (sprintVital.dataset.state !== state) sprintVital.dataset.state = state;
+  }
+
+  function refillStamina() {
+    stamina = 100;
+    staminaRecovery = 0;
+    exhausted = false;
+    cancelTouchSprint();
+    renderStamina(false);
+  }
+
+  function trackSprint(dt, active) {
+    if (session !== 'game') return;
+    if (active) {
+      stamina = Math.max(0, stamina - 22 * dt);
+      staminaRecovery = 0.85;
+      if (stamina === 0) {
+        exhausted = true;
+        cancelTouchSprint();
+      }
+    } else if (staminaRecovery > 0) {
+      staminaRecovery = Math.max(0, staminaRecovery - dt);
+    } else if (stamina < 100) {
+      stamina = Math.min(100, stamina + 28 * dt);
+      if (stamina >= 25) exhausted = false;
+    }
+    renderStamina(active);
   }
 
   function showMenuPanel(panel) {
@@ -144,6 +194,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function showSession(value) {
     session = value;
+    cancelTouchSprint();
     atlas.dataset.session = value;
     viewport.querySelector('canvas').tabIndex = value === 'menu' ? -1 : 0;
     menu.hidden = value !== 'menu';
@@ -175,6 +226,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function resetEncounter() {
     setHealth(100);
+    refillStamina();
     attackDelay = 0;
     invulnerable = 0;
     noticeTime = 0;
@@ -280,6 +332,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     if (session !== 'game' || !['gate', 'chest', 'fight', 'checkpoint', 'safe'].includes(phase) || !result.hidden) return;
     inventoryOpen = value;
     inventoryPanel.hidden = !value;
+    cancelTouchSprint();
     stop();
     if (value) get('inventory-close').focus();
     else focus();
@@ -355,6 +408,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function finish() {
     setHealth(100);
+    refillStamina();
     transition('safe');
     checkpoint = inventory.snapshot();
     checkpointDurable = save(CHECKPOINT_KEY, checkpoint);
@@ -452,7 +506,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     const width = viewport.clientWidth;
     const height = viewport.clientHeight;
     const clampedX = behind ? (direction < 0 ? 96 : width - 96) : THREE.MathUtils.clamp((projection.x + 1) * width / 2, 91, width - 91);
-    const clampedY = behind ? height * 0.52 : THREE.MathUtils.clamp((1 - projection.y) * height / 2, 98, height - 115);
+    const clampedY = behind ? height * 0.52 : THREE.MathUtils.clamp((1 - projection.y) * height / 2, 134, height - 115);
     marker.style.left = `${clampedX}px`;
     marker.style.top = `${clampedY}px`;
     const arrow = behind || Math.abs(projection.x) > 1 ? (direction < 0 ? '← ' : '→ ') : '';
@@ -528,6 +582,12 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   get('inventory-close').addEventListener('click', () => openInventory(false));
   interactButton.addEventListener('click', lootChest);
   attackButton.addEventListener('click', () => { engage(); focus(); });
+  sprintButton.addEventListener('click', () => {
+    if (exhausted) return;
+    touchSprint = !touchSprint;
+    sprintButton.setAttribute('aria-pressed', String(touchSprint));
+    focus();
+  });
   skip.addEventListener('click', finishIntro);
   resultAction.addEventListener('click', () => action?.());
   get('result-menu').addEventListener('click', openMenu);
@@ -541,6 +601,9 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   return {
     update,
+    canSprint: (shiftHeld) => session === 'game' && !exhausted && stamina > 0 && (shiftHeld || touchSprint),
+    trackSprint,
+    cancelTouchSprint,
     selectingInMenu: () => session === 'menu',
     blocksMovement: () => session === 'menu' || session === 'game' &&
       (inventoryOpen || phase === 'intro' || phase === 'rift' || !result.hidden),

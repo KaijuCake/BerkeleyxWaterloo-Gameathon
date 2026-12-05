@@ -13,7 +13,7 @@ npm run preview
 
 Choose **Oski** (Berkeley) or **King Warrior** (Waterloo), then select **Play**. The tutorial starts with the Campanile bells, crosses through Sather Gate into a shadow campus, and ends at a Campanile checkpoint. The checkpoint and equipment save in the current browser. The original bell sound is synthesized with Web Audio and can be adjusted in Settings.
 
-Use WASD, arrow keys, or the on-screen directions to move. Press Space to jump, E to interact, F or left-click to attack, and I to open the inventory. Right-drag to look, or drag directly on touchscreens.
+Use WASD, arrow keys, or the on-screen directions to move. Hold Shift to sprint while the HUD's sprint meter has charge. On touchscreens, tap Sprint to toggle it. Stamina recovers when you stop sprinting. Press Space to jump, E to interact, F or left-click to attack, and I to open the inventory. Right-drag to look, or drag directly on touchscreens.
 
 **Explore campus** opens the free-roam map, with landmark shortcuts, drag to orbit, right-drag to pan, and scroll or pinch to zoom. Both mascots follow the terrain and collide with building footprints. Building heights are estimated where source tags are missing.
 

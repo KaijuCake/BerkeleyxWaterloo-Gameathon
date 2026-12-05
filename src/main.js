@@ -55,6 +55,7 @@ async function start() {
   orbit.listenToKeyEvents(canvas);
 
   const keys = new Set();
+  const sprintKeys = new Set();
   const mapMode = get('orbit-mode');
   const walkMode = get('walk-mode');
   const walkPad = get('walk-pad');
@@ -171,6 +172,7 @@ async function start() {
     if (nextMode === mode) return;
     mode = nextMode;
     keys.clear();
+    sprintKeys.clear();
     drag = null;
     const walking = mode === 'walk';
     orbit.enabled = !walking;
@@ -242,6 +244,10 @@ async function start() {
       return;
     }
     if (mode !== 'walk' || story.blocksMovement()) return;
+    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
+      sprintKeys.add(event.code);
+      return;
+    }
     if (event.code === 'Space' && !event.target.closest?.('button, a')) {
       event.preventDefault();
       if (!event.repeat && grounded) jumpRequested = true;
@@ -251,8 +257,17 @@ async function start() {
     event.preventDefault();
     keys.add(event.code);
   });
-  window.addEventListener('keyup', (event) => keys.delete(event.code));
-  window.addEventListener('blur', () => { keys.clear(); drag = null; jumpRequested = false; });
+  window.addEventListener('keyup', (event) => {
+    keys.delete(event.code);
+    sprintKeys.delete(event.code);
+  });
+  window.addEventListener('blur', () => {
+    keys.clear();
+    sprintKeys.clear();
+    drag = null;
+    jumpRequested = false;
+    story.cancelTouchSprint();
+  });
   for (const button of walkPad.querySelectorAll('button')) {
     const { key } = button.dataset;
     button.addEventListener('pointerdown', (event) => {
@@ -310,6 +325,7 @@ async function start() {
     focus: () => canvas.focus({ preventScroll: true }),
     stop: () => {
       keys.clear();
+      sprintKeys.clear();
       jumpRequested = false;
       if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
       drag = null;
@@ -328,15 +344,17 @@ async function start() {
         forward += dz;
       }
       const motion = Math.hypot(right, forward);
+      const sprinting = motion > 0 && story.canSprint(sprintKeys.size > 0);
       const previousX = playerPosition.x;
       const previousY = playerPosition.y;
       const previousZ = playerPosition.z;
       if (motion) {
-        const pace = 8 * dt / motion;
+        const pace = (sprinting ? 13 : 8) * dt / motion;
         const x = (Math.cos(yaw) * right - Math.sin(yaw) * forward) * pace;
         const z = (-Math.sin(yaw) * right - Math.cos(yaw) * forward) * pace;
         moveOnGround(playerPosition, x, z, map);
       }
+      story.trackSprint(dt, sprinting && Math.hypot(playerPosition.x - previousX, playerPosition.z - previousZ) > 0.001);
       const ground = motion ? playerPosition.y : map.heightAt(playerPosition.x, playerPosition.z);
       if (jumpRequested && grounded) {
         verticalSpeed = JUMP_SPEED;

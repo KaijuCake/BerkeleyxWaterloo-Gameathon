@@ -54,7 +54,7 @@
               <label class="game-toggle"><input id="game-sound" type="checkbox" checked> Sound</label>
               <label class="game-slider">Volume <input id="game-volume" type="range" min="0" max="100" value="65"></label>
               <div class="game-controls">
-                <p><kbd>WASD</kbd> Move <kbd>Space</kbd> Jump</p>
+                <p><kbd>WASD</kbd> Move <kbd>Shift</kbd> Sprint <kbd>Space</kbd> Jump</p>
                 <p><kbd>E</kbd> Interact <kbd>F</kbd> Attack <kbd>I</kbd> Inventory</p>
                 <p>Right-drag to look. Left-click to attack.</p>
               </div>
@@ -71,7 +71,16 @@
         <div id="game-hud" class="game-hud" hidden>
           <div class="game-objective">
             <div id="game-objective" role="status"></div>
-            <div class="game-vitals"><progress id="game-health" aria-label="Health" max="100" value="100"></progress><span id="health-text">100 HP</span></div>
+            <div class="game-vitals">
+              <div class="vital vital-health">
+                <label for="game-health">Health</label><span id="health-text">100</span>
+                <progress id="game-health" max="100" value="100"></progress>
+              </div>
+              <div class="vital vital-sprint" id="sprint-vital">
+                <label for="game-stamina">Sprint</label><span id="stamina-text">100%</span>
+                <progress id="game-stamina" aria-label="Sprint stamina" max="100" value="100"></progress>
+              </div>
+            </div>
           </div>
           <div class="game-hud-buttons">
             <button id="inventory-open" type="button">Inventory <kbd>I</kbd></button>
@@ -80,6 +89,7 @@
           <div id="objective-marker" class="objective-marker" hidden></div>
           <div id="game-prompt" class="game-prompt" hidden></div>
           <div id="game-actions" class="game-actions">
+            <button id="game-sprint" class="touch-sprint" aria-pressed="false" type="button">Sprint</button>
             <button id="game-interact" type="button" hidden>Open chest</button>
             <button id="game-attack" type="button" hidden>Attack</button>
           </div>
