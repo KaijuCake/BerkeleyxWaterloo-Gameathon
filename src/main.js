@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeCampus } from './campus.js';
 import { assetUrl, loadCampusArt } from './campus-materials.js';
-import { addLandmarks, addPlazaLandmarks, loadDaySky, loadLandmarkModel, makeLighting } from './campus-scene.js';
+import { addArchitecturalFacades, addLandmarks, addPlazaLandmarks, loadDaySky, loadLandmarkModel, makeLighting } from './campus-scene.js';
 import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import './style.css';
@@ -12,6 +12,7 @@ const get = (id) => document.getElementById(id);
 const viewport = get('viewport');
 const status = get('status');
 const eyeHeight = 1.72;
+const playerRadius = 0.28;
 const directions = new Map([
   ['KeyW', [0, 1]], ['ArrowUp', [0, 1]], ['KeyS', [0, -1]], ['ArrowDown', [0, -1]],
   ['KeyA', [-1, 0]], ['ArrowLeft', [-1, 0]], ['KeyD', [1, 0]], ['ArrowRight', [1, 0]],
@@ -35,6 +36,7 @@ async function start() {
   const modelPromise = loadLandmarkModel();
   const plazaModelPromise = loadLandmarkModel('sproul.glb');
   const interiorModelPromise = loadLandmarkModel('interiors.glb');
+  const facadeModelPromise = loadLandmarkModel('facades.glb');
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   renderer.shadowMap.enabled = true;
@@ -43,12 +45,13 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.03;
   const [data, sproulDetail, campusTerrain] = await Promise.all([dataPromise, sproulPromise, terrainPromise]);
-  const [art, landmarkModel, sky, measuredRoofs, plazaModel, interiorModel] = await Promise.all([
-    loadCampusArt(renderer, data, sproulDetail), modelPromise, skyPromise, roofsPromise, plazaModelPromise, interiorModelPromise,
+  const [art, landmarkModel, sky, measuredRoofs, plazaModel, interiorModel, facadeModel] = await Promise.all([
+    loadCampusArt(renderer, data, sproulDetail), modelPromise, skyPromise, roofsPromise, plazaModelPromise, interiorModelPromise, facadeModelPromise,
   ]);
   const map = makeCampus(data, art, Boolean(landmarkModel), sproulDetail, measuredRoofs, campusTerrain);
   addLandmarks(map, landmarkModel, art);
   addPlazaLandmarks(map, plazaModel, art, sproulDetail);
+  addArchitecturalFacades(map, facadeModel, art);
   const scene = new THREE.Scene();
   scene.add(map.group);
   const lighting = makeLighting(scene, sky, renderer);
@@ -274,7 +277,7 @@ async function start() {
     }
   }
 
-  function isOpen(x, z, radius = 0.4) {
+  function isOpen(x, z, radius = playerRadius) {
     if (room) return room.open(x - room.origin.x, z - room.origin.z);
     const [west, northEdge, east, south] = map.bounds;
     return x > west + 6 && x < east - 6 && z > northEdge + 6 && z < south - 6 &&
@@ -352,6 +355,14 @@ async function start() {
 
   function walkTo(landmark) {
     const target = landmark ?? map.landmarks[0] ?? { x: 0, z: 0 };
+    if (target.name === 'MLK stairs and ramp') {
+      placeWalker(target.x + 2.1, target.z + 0.35);
+      const next = sproulDetail?.mlkRamp?.[2] ?? [target.x - 3, target.z];
+      yaw = Math.atan2(camera.position.x - next[0], camera.position.z - next[1]);
+      pitch = -0.15;
+      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      return;
+    }
     if (target === telegraph || target === sproul || target === lowerSproul) {
       const gate = map.landmarks.find(({ name }) => name === 'Sather Gate') ?? campanile;
       const sight = target === lowerSproul ? { x: -185, z: 201.6 } : gate;
@@ -423,7 +434,7 @@ async function start() {
     mouse = null;
     const walking = mode === 'walk';
     orbit.enabled = !walking;
-    camera.fov = walking ? 65 : 48;
+    camera.fov = walking ? 70 : 48;
     camera.updateProjectionMatrix();
     viewport.dataset.mode = mode;
     mapMode.setAttribute('aria-pressed', String(!walking));
@@ -613,7 +624,7 @@ async function start() {
       if (game.timer <= 0) {
         game.timer = 1200;
         game.monsterAlert = true;
-        monster.visible = true;
+        monster.visible = !room;
         say('THE HOUR IS OVER. It has your position.');
       }
       if (game.route.length && time - game.lastMemory > 4500) {

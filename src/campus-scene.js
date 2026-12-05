@@ -28,7 +28,8 @@ export function batchParts(model, art, names) {
     const group = new THREE.Group();
     for (const [material, geometries] of parts) {
       const mesh = new THREE.Mesh(mergeGeometries(geometries), material);
-      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.castShadow = !material.transparent;
+      mesh.receiveShadow = true;
       group.add(mesh);
       for (const geometry of geometries) geometry.dispose();
     }
@@ -90,6 +91,17 @@ export function addPlazaLandmarks(map, model, art, layout) {
     grates.receiveShadow = true;
     map.group.add(grates);
   }
+}
+
+export function addArchitecturalFacades(map, model, art) {
+  if (!model) return;
+  const features = batchParts(model, art, ['doe', 'wheeler', 'dwinelle', 'zellerbach', 'skybridge']);
+  place(map, features.doe, 'Doe Library north colonnade', -164.4, -139.85, Math.PI + 0.275);
+  place(map, features.wheeler, 'Wheeler Hall arched facade', -130.85, 26.52, 0.28);
+  place(map, features.dwinelle, 'Dwinelle Plaza canopy', -226.8, 46.4, 1.52);
+  place(map, features.zellerbach, 'Zellerbach Hall concrete fins', -251.92, 233.62, 1.72);
+  place(map, features.skybridge, 'MLK–Eshleman skybridge', -203.63, 266.98, 0.164,
+    map.heightAt(-153.8, 242.5) + 0.16);
 }
 
 export async function loadDaySky() {

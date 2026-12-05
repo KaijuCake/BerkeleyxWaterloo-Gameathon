@@ -55,6 +55,7 @@ const landmarkNames = [
   ['Sproul Plaza', /^sproul plaza$/i, 37.869450, -122.259356, 0],
   ['Telegraph at Bancroft', /^telegraph approach$/i, 37.868320, -122.259110, 0],
   ['MLK Student Union', /martin luther king jr\. student union/i, 37.869110, -122.259650],
+  ['MLK stairs and ramp', /^mlk stairs and ramp$/i, 37.869426, -122.259568, 0],
   ['Lower Sproul Plaza', /^lower sproul plaza$/i, 37.869410, -122.260090, 0],
   ['Sproul Hall', /^sproul hall$/i, 37.869625, -122.258950],
   ['Eshleman Hall', /^eshleman hall$/i, 37.868760, -122.260419],
@@ -92,7 +93,12 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
   const datum = 8 - lowest;
   const terrain = makeSproulSurface(sproul, baseHeightAt, datum, campusTerrain);
   const { heightAt } = terrain;
-  group.add(buildTerrain(data, terrain.terrainAt, art.terrain, sproul, campusTerrain));
+  const groundMesh = buildTerrain(data, terrain.terrainAt, art.terrain, sproul, campusTerrain);
+  const backing = new THREE.Mesh(groundMesh.geometry, art.terrainBacking);
+  backing.position.y = -0.065;
+  backing.renderOrder = -1;
+  backing.receiveShadow = true;
+  group.add(backing, groundMesh);
   addSproulStructures(group, terrain, art, sproul);
 
   const buildings = data.buildings.map((building) => {
@@ -175,7 +181,8 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
     const place = data.places.find(([label]) => label.toLowerCase() === name.toLowerCase()) ??
       data.places.find(([label]) => match.test(label));
     const lower = name === 'Lower Sproul Plaza' ? [-227, 217] : null;
-    const [x, z] = building ? [building.x, building.z] : lower ?? place?.[1] ??
+    const ramp = name === 'MLK stairs and ramp' ? sproul?.mlkRamp?.[0] : null;
+    const [x, z] = building ? [building.x, building.z] : ramp ?? lower ?? place?.[1] ??
       [(lon - data.origin[1]) * data.scale[0], (data.origin[0] - lat) * data.scale[1]];
     const footprint = building ? Math.hypot(building.bounds[2] - building.bounds[0], building.bounds[3] - building.bounds[1]) : 0;
     return { name, x, z, y: (building?.roof ?? heightAt(x, z) + fallback) + 4, footprint };

@@ -206,18 +206,18 @@ export async function loadCampusArt(renderer, data, sproul) {
     }
   }
 
-  async function surface(name) {
+  async function surface(name, rough = true) {
     const [diffuse, normal, roughness] = await Promise.all([
       texture(name + '-diff.webp', { srgb: true, repeat: true }),
       texture(name + '-nor_gl.webp', { repeat: true }),
-      texture(name + '-rough.webp', { repeat: true }),
+      rough ? texture(name + '-rough.webp', { repeat: true }) : null,
     ]);
     return { diffuse, normal, roughness };
   }
 
   const [aerial, stone, asphalt, grass, soil, paving, leaves, bark, indoor] = await Promise.all([
     texture('berkeley-naip.jpg', { srgb: true }),
-    surface('stone'), surface('asphalt'), surface('grass'), surface('ground'), surface('paving'),
+    surface('stone'), surface('asphalt', false), surface('grass', false), surface('ground'), surface('paving'),
     texture('leaves.webp', { srgb: true }), texture('bark.webp', { srgb: true, repeat: true }), surface('indoor'),
   ]);
   const pixel = (rgba, srgb = false) => {
@@ -247,8 +247,6 @@ export async function loadCampusArt(renderer, data, sproul) {
     grassNormal: { value: grass.normal ?? flat },
     asphaltNormal: { value: asphalt.normal ?? flat },
     pavingNormal: { value: paving.normal ?? flat },
-    grassRoughness: { value: grass.roughness ?? matte },
-    asphaltRoughness: { value: asphalt.roughness ?? matte },
     pavingRoughness: { value: paving.roughness ?? matte },
   };
 
@@ -273,7 +271,7 @@ export async function loadCampusArt(renderer, data, sproul) {
           (building ? '\nvFacade = facadeCoords;' : ''));
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + projection + detail + (building ? facade : '') + (terrain ?
-          'uniform sampler2D groundMask, groundGrass, groundAsphalt, groundPaving, grassNormal, asphaltNormal, pavingNormal, grassRoughness, asphaltRoughness, pavingRoughness;' : ''))
+          'uniform sampler2D groundMask, groundGrass, groundAsphalt, groundPaving, grassNormal, asphaltNormal, pavingNormal, pavingRoughness;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\n' +
           'vec2 campusUv = ' + uv + ' / ' + tileMeters.toFixed(2) + ';\n' +
           'vec3 photoDetail = texture2D(campusDiffuse, campusUv).rgb;\n' + code)
@@ -285,6 +283,11 @@ export async function loadCampusArt(renderer, data, sproul) {
           'normal = detailNormal(normal, campusUv, ' + normalStrength + ' * ' +
           (building ? '(1.0 - facadeWindow)' : terrain ? 'groundNear' : '1.0') + ', ' +
           (terrain ? 'groundBump' : 'texture2D(campusNormal, campusUv).rgb') + ');');
+      if (terrain) {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\n' +
+          'totalEmissiveRadiance += diffuseColor.rgb * campusNight * 0.115;');
+      }
       if (building) {
         shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
           '#include <emissivemap_fragment>\n' +
@@ -294,7 +297,7 @@ export async function loadCampusArt(renderer, data, sproul) {
     return result;
   }
 
-  const terrain = material('terrain', soil, { vertexColors: true, roughness: 0.99, transparent: false, depthWrite: true }, /* glsl */`
+  const terrain = material('terrain', soil, { vertexColors: true, roughness: 0.99, transparent: false, depthWrite: true, side: THREE.DoubleSide }, /* glsl */`
     vec2 overheadUv = aerialCoords();
     vec3 overhead = aerialAlbedo();
     vec3 mask = texture2D(groundMask, overheadUv).rgb;
@@ -331,8 +334,8 @@ export async function loadCampusArt(renderer, data, sproul) {
     vec3 groundBump = mix(texture2D(campusNormal, campusUv).rgb, texture2D(grassNormal, turfUv).rgb, green);
     groundBump = mix(groundBump, texture2D(asphaltNormal, streetUv).rgb, mask.r);
     groundBump = mix(groundBump, texture2D(pavingNormal, pavingUv).rgb, mask.g);
-    float groundRough = mix(texture2D(campusRoughness, campusUv).g, texture2D(grassRoughness, turfUv).g, green);
-    groundRough = mix(groundRough, texture2D(asphaltRoughness, streetUv).g, mask.r);
+    float groundRough = mix(texture2D(campusRoughness, campusUv).g, 0.99, green);
+    groundRough = mix(groundRough, 0.94, mask.r);
     groundRough = mix(groundRough, max(0.78, texture2D(pavingRoughness, pavingUv).g), mask.g);
   `, 0.48);
 
@@ -379,6 +382,14 @@ export async function loadCampusArt(renderer, data, sproul) {
     }
   }
 
-  return { terrain, building, masonry, leaves, bark, night, canopyAt, waterNormal: asphalt.normal,
-    indoor: { wood: indoor.diffuse, woodNormal: indoor.normal, tile: paving.diffuse, tileNormal: paving.normal } };
+  const terrainBacking = new THREE.MeshStandardMaterial({
+    color: aerial ? 0xe6dccb : 0x938570,
+    map: aerial,
+    roughness: 1,
+    emissive: 0x22262b,
+    emissiveIntensity: 0.21,
+    side: THREE.DoubleSide,
+  });
+  return { terrain, terrainBacking, building, masonry, leaves, bark, night, canopyAt, waterNormal: asphalt.normal,
+    indoor: { wood: indoor.diffuse, woodNormal: indoor.normal, woodRoughness: indoor.roughness, tile: paving.diffuse, tileNormal: paving.normal } };
 }

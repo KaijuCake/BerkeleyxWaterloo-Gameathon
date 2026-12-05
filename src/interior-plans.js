@@ -30,7 +30,7 @@ export const INTERIOR_PLANS = [
   },
   {
     id: 'w417682513', name: 'Eshleman Hall',
-    entries: [door(-256.2, 273.7, -0.13)],
+    entries: [door(-256.2, 273.7, 2.98)],
     levels: [
       fit('Floor 1 · Lower Sproul lobby', 44, 24, 4.45, 'union',
         [['x', 3, -12, 12, 2.2, 4.6], ['z', -5, -22, 3, -7, 3.9]],

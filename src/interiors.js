@@ -107,6 +107,8 @@ function roomGroup(plan, level, templates, art) {
   const floorMaterial = solid(ground, wood ? 0.72 : 0.95, wood ? art.indoor.wood : art.indoor.tile);
   floorMaterial.normalMap = wood ? art.indoor.woodNormal : art.indoor.tileNormal;
   floorMaterial.normalScale.setScalar(0.29);
+  floorMaterial.roughnessMap = wood ? art.indoor.woodRoughness : null;
+  floorMaterial.side = THREE.DoubleSide;
   const wall = solid(walls, 0.91);
   const trim = solid(molding);
   const concrete = solid(0x9d998d, 0.94);

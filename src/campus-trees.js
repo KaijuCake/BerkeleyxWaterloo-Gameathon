@@ -44,20 +44,20 @@ export function makeTrees(points, heightAt, art) {
   for (const [x, z, woodland, plane] of points) {
     const random = randomFrom(Math.floor(x * 971 + z * 3779));
     const ground = heightAt(x, z) - 0.17;
-    const tall = (plane ? 6.3 + random() * 2.3 : 6.8 + random() * 7.6) * woodland;
+    const tall = (plane ? 7.7 + random() * 1.9 : 6.8 + random() * 7.6) * woodland;
     const spread = (plane ? 3.1 + random() * 1.7 : 2.7 + random() * 3.2) * woodland;
     const bias = random() * 2 * Math.PI;
     const leanX = (random() - 0.5) * tall * 0.13;
     const leanZ = (random() - 0.5) * tall * 0.13;
     from.set(x, ground, z);
     to.set(x + leanX, ground + tall * 0.82, z + leanZ);
-    limb(from, to, tall * (plane ? 0.075 : 0.052));
+    limb(from, to, tall * (plane ? 0.056 : 0.052));
 
     for (let side = 0; side < 6; side++) {
       const angle = bias + side * Math.PI / 3 + (random() - 0.5) * 0.45;
-      from.set(x + leanX * 0.59, ground + tall * (0.40 + random() * 0.14), z + leanZ * 0.59);
+      from.set(x + leanX * 0.59, ground + tall * ((plane ? 0.55 : 0.40) + random() * 0.14), z + leanZ * 0.59);
       const reach = spread * (0.58 + random() * 0.37);
-      to.set(x + Math.cos(angle) * reach + leanX, ground + tall * (0.65 + random() * 0.18),
+      to.set(x + Math.cos(angle) * reach + leanX, ground + tall * ((plane ? 0.75 : 0.65) + random() * 0.18),
         z + Math.sin(angle) * reach + leanZ);
       limb(from, to, tall * ((plane ? 0.028 : 0.015) + random() * 0.012));
     }
@@ -68,7 +68,7 @@ export function makeTrees(points, heightAt, art) {
       const height = 2 * random() - 1;
       const radial = Math.sqrt(1 - height * height) * (0.30 + 0.77 * Math.sqrt(random()));
       dummy.position.set(x + leanX + spread * Math.cos(azimuth) * radial,
-        ground + tall * (0.78 + (plane ? 0.17 : 0.26) * height), z + leanZ + spread * Math.sin(azimuth) * radial);
+        ground + tall * ((plane ? 0.86 : 0.78) + (plane ? 0.14 : 0.26) * height), z + leanZ + spread * Math.sin(azimuth) * radial);
       dummy.rotation.set((random() - 0.5) * 2.9, azimuth, random() * 2 * Math.PI);
       const size = spread * (0.39 + 0.24 * random());
       dummy.scale.set(size, size * (0.75 + random() * 0.55), size);
