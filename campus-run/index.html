@@ -24,7 +24,8 @@
           <div class="hud-row"><span>Location</span><strong id="hud-location">SPROUL</strong></div>
           <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">03:00</strong></div>
           <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the three campus caches</strong></div>
-          <div class="hud-row"><span>Inventory</span><strong id="wallet">0 tokens / 3 health</strong></div>
+          <div class="token-wallet"><img src="/src/assets/campus-token.png" alt="" width="32" height="32"><strong id="wallet">0</strong><span>tokens</span><b id="token-gain" aria-hidden="true"></b></div>
+          <div class="hud-row"><span>Condition</span><strong id="hud-condition">3 ♥</strong></div>
           <div id="hud-message" class="hud-message">The bell is your only safe anchor.</div>
         </div>
         <div id="game-start" class="game-start" hidden>
@@ -34,6 +35,7 @@
           <label id="choose">Mascot <select id="avatar"><option value="Oski">Oski</option><option value="King Warrior">King Warrior</option></select></label>
           <button id="start-game" type="button">Start at Sproul Hall</button>
         </div>
+        <div id="token-flight" aria-hidden="true"></div>
         <div id="activity" class="game-start" role="dialog" aria-label="Campus activity" hidden></div>
         <progress id="stamina" class="stamina" max="100" value="100" aria-label="Sprint stamina" hidden></progress>
         <div id="interior-location" class="interior-location" hidden></div>

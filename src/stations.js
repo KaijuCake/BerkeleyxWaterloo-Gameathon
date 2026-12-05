@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { createTokenMarker } from './token-wallet.js';
 
-function makeChest(group, parts, indoors) {
+function makeChest(group, parts, indoors, token) {
   const lid = new THREE.Group();
   lid.position.set(0, 0.9, -0.57);
   group.add(lid);
@@ -23,8 +24,7 @@ function makeChest(group, parts, indoors) {
     group.add(base);
   }
   const gold = new THREE.MeshBasicMaterial({ color: 0xffcf5b, toneMapped: false });
-  const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.26), gold);
-  marker.scale.y = 1.4;
+  const marker = token.clone();
   marker.position.y = indoors ? 2.10 : 2.46;
   const key = new THREE.Group();
   const bow = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.043, 8, 16), gold);
@@ -42,6 +42,7 @@ function makeChest(group, parts, indoors) {
 // Indoor coordinates are local to the authored floor; outdoor coordinates use campus meters.
 export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = []) {
   const stations = [];
+  const token = createTokenMarker();
   const clearance = (x, z) =>
     [
       [0, 0],
@@ -66,7 +67,7 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
       if (clear) [x, z] = clear;
     }
     const group = new THREE.Group();
-    const chest = kind === 'chest' ? makeChest(group, chestParts, Boolean(area)) : null;
+    const chest = kind === 'chest' ? makeChest(group, chestParts, Boolean(area), token) : null;
     if (!chest) addStationProp(group, kind);
     const c = document.createElement('canvas');
     c.width = chest ? 512 : 640;

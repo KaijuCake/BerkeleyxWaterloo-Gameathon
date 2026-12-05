@@ -6,6 +6,7 @@ import { addArchitecturalFacades, addLandmarks, addPlazaLandmarks, loadDaySky, l
 import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './ryan-game.js';
+import { createTokenWallet } from './token-wallet.js';
 import { createPlayer } from './player.js';
 import { createCampusAudio } from './campus-audio.js';
 import './campus-run.css';
@@ -242,7 +243,8 @@ async function start() {
       scene, map, data, camera: playerAnchor, interiors, assetUrl, sound,
       hud: {
         timer: get('hud-timer'), location: get('hud-location'), objective: get('hud-objective'),
-        message: get('hud-message'), wallet: get('wallet'), activity: get('activity'),
+        message: get('hud-message'), condition: get('hud-condition'), activity: get('activity'),
+        updateWallet: createTokenWallet({ amount: get('wallet'), gain: get('token-gain'), layer: get('token-flight'), camera }),
         start: gameStart, avatar: get('avatar'),
       },
       controls: storyControls,

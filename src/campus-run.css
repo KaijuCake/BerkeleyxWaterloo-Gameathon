@@ -132,6 +132,15 @@ body.flip-side .orientation { display: none; }
 }
 
 #hud-timer.time-low { color: #ffd289; font-weight: 800; }
+.token-wallet { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding: 5px 9px 5px 4px;
+  border: 1px solid #776035; border-radius: 4px; color: #ffdf94; background: linear-gradient(105deg, #382b19, #211d25 75%); }
+.token-wallet img { flex: none; filter: drop-shadow(0 1px 1px #120d08); }
+.token-wallet strong { color: #fff2c4; font: 700 22px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.token-wallet span { color: #dcc499; }
+#token-gain { margin-inline-start: auto; color: #ffe18a; font-size: 15px; }
+#token-flight { position: absolute; z-index: 5; inset: 0; overflow: hidden; pointer-events: none; }
+#token-flight i { position: absolute; left: 0; top: 0; width: 32px; height: 32px;
+  background: url('./assets/campus-token.png') center / contain no-repeat; filter: drop-shadow(0 2px 3px #2c190da6); }
 .viewport.rival-tag::after {
   content: '';
   position: absolute;

@@ -147,6 +147,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   const stationAnchors = new WeakMap();
   let outdoorDirections;
   const roomDirections = new WeakMap();
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let rewardOrigin = null;
   const memory = new RouteMemory();
   const trap = makeRivalTrap(scene, map);
   let plannerRequest = null;
@@ -470,6 +472,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   }
 
   function stationAction(station) {
+    rewardOrigin = station.group.position.clone();
+    rewardOrigin.y += station.chest ? 1.2 : 0.9;
     const { id, kind, label } = station;
     if (run.trail.at(-1) !== label) run.trail.push(label);
     if (kind === 'key') {
@@ -682,7 +686,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     hud.location.textContent = room?.entry.plan.name ?? 'Campus · loop ' + run.loop;
     const tracking = avatar.identifiable && (stun ? ' · RIVAL STUNNED' : rival.spotted ? ' · RIVAL SEES YOU' :
       rival.state === 'search' ? ' · RIVAL SEARCHING' : rival.clue?.source === 'sound' ? ' · RIVAL HEARD YOU' : '');
-    if (hud.wallet) hud.wallet.textContent = run.wallet + ' tokens · ' + run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '') + (trap.slow > 0 ? ' · SLOWED ' + Math.ceil(trap.slow) + 's' : '');
+    hud.updateWallet(run, rewardOrigin);
+    hud.condition.textContent = run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '') + (trap.slow > 0 ? ' · SLOWED ' + Math.ceil(trap.slow) + 's' : '');
     let objective;
     let destination;
     let localDirection = false;
@@ -842,6 +847,12 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         station.chest.lid.rotation.x = opened ? -1.25 : 0;
         station.chest.key.visible = opened;
         station.chest.marker.visible = !opened && run.keys.has(token);
+        if (station.chest.marker.visible) {
+          const marker = station.chest.marker;
+          const beat = reducedMotion.matches ? 0 : Math.sin(run.timer * 2.2);
+          marker.position.y = (room ? 2.1 : 2.46) + beat * 0.065;
+          marker.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + beat * 0.42;
+        }
       }
     }
     updateObjective(room);
