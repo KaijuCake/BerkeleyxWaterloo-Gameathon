@@ -134,19 +134,24 @@ export class Rival {
       }
       return 0;
     }
+    const directChase = this.spotted && clearWalk(this, goal, world);
     this.planIn -= dt;
-    if (this.planIn <= 0 || (!this.path.length && this.planIn < 0.4)) {
+    if (directChase) {
+      this.path.length = 0;
+      this.planIn = 0;
+    } else if (this.planIn <= 0 || (!this.path.length && this.planIn < 0.4)) {
       this.path = route(this, goal, world);
       this.planIn = this.path.length ? 1.1 : 1.8;
     }
-    const waypoint = this.path[0];
+    const waypoint = directChase ? goal : this.path[0];
     if (!waypoint) {
       this.yaw += dt * 0.8;
       return 0;
     }
     const turn = angleDifference(heading(this, waypoint), this.yaw);
     this.yaw += Math.max(-4.6 * dt, Math.min(4.6 * dt, turn));
-    const speed = this.spotted ? 5.6 : this.clue ? 3.7 : 1.65;
+    const chaseSpeed = world.indoors ? 5.15 : 7.25;
+    const speed = this.spotted ? chaseSpeed : this.clue ? 3.7 : 1.65;
     const next = advance(this, waypoint, dt * speed * Math.max(0, Math.cos(turn)));
     if (!clearWalk(this, next, world)) { this.path = []; return 0; }
     const moved = gap(this, next);

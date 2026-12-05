@@ -61,3 +61,26 @@ test('navigation rounds a wall to reach the last sighting without crossing the o
   }
   assert.ok(Math.hypot(rival.x, rival.z - 5) < 0.4);
 });
+
+test('the rival gains on a walking player indoors and outdoors but loses ground to a fresh sprint', () => {
+  for (const [indoors, walk, sprint] of [[false, 5.1, 8.2], [true, 3.8, 5.8]]) {
+    const rival = spawn();
+    const world = { ...floor, indoors };
+    const player = { x: 0, z: 7 };
+    simulate(rival, 0.45, player, false, world);
+    assert.ok(rival.spotted);
+    const distance = () => player.z - rival.z;
+    const flee = (speed, seconds) => {
+      for (let i = 0; i < seconds * 40; i++) {
+        player.z += speed / 40;
+        rival.tick(0.025, player, false, world);
+      }
+    };
+
+    const initialGap = distance();
+    flee(sprint, 1);
+    assert.ok(distance() > initialGap);
+    flee(walk, 7);
+    assert.ok(distance() < 1.6);
+  }
+});

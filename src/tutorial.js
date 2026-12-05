@@ -7,6 +7,7 @@ import { createInventory } from './inventory.js';
 import { createTutorialWorld } from './tutorial-world.js';
 import { createWeaponView } from './weapon-view.js';
 import { rollChestWeapon } from './weapons.js';
+import { SprintMeter } from './sprint.js';
 
 const point = (x, z) => ({ x, z });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -122,9 +123,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   let currentShot = -1;
   let dark = false;
   let health = 100;
-  let stamina = 100;
-  let staminaRecovery = 0;
-  let exhausted = false;
+  const stamina = new SprintMeter();
   let touchSprint = false;
   let invulnerable = 0;
   let comboIndex = 0;
@@ -340,38 +339,25 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   }
 
   function renderStamina(active) {
-    const value = Math.round(stamina);
+    const value = Math.round(stamina.value);
     if (staminaBar.value !== value) {
       staminaBar.value = value;
       staminaText.textContent = `${value}%`;
     }
-    const state = exhausted ? 'exhausted' : active ? 'active' : 'ready';
+    const state = stamina.exhausted ? 'exhausted' : active ? 'active' : 'ready';
     if (sprintVital.dataset.state !== state) sprintVital.dataset.state = state;
   }
 
   function refillStamina() {
-    stamina = 100;
-    staminaRecovery = 0;
-    exhausted = false;
+    stamina.reset();
     cancelTouchSprint();
     renderStamina(false);
   }
 
   function trackSprint(dt, active) {
     if (session !== 'game') return;
-    if (active) {
-      stamina = Math.max(0, stamina - 22 * dt);
-      staminaRecovery = 0.85;
-      if (stamina === 0) {
-        exhausted = true;
-        cancelTouchSprint();
-      }
-    } else if (staminaRecovery > 0) {
-      staminaRecovery = Math.max(0, staminaRecovery - dt);
-    } else if (stamina < 100) {
-      stamina = Math.min(100, stamina + 28 * dt);
-      if (stamina >= 25) exhausted = false;
-    }
+    stamina.update(dt, active);
+    if (active && stamina.exhausted) cancelTouchSprint();
     renderStamina(active);
   }
 
@@ -560,19 +546,21 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     enemy.signal.visible = enemy.windup > 0;
     enemy.left.rotation.x = enemy.windup ? -0.85 : enemy.hit ? 0.42 : 0;
     enemy.right.rotation.x = enemy.windup ? -0.85 : enemy.hit ? 0.42 : 0;
+    if (near > 1.72 && near < 30) {
+      const chasePace = enemy.windup > 0 ? 7.5 : 9.9;
+      const step = Math.min((enemy.hit ? 1 : chasePace) * dt, near - 1.55) / near;
+      moveOnGround(position, (character.x - position.x) * step, (character.z - position.z) * step, map, 0.7);
+    }
     if (enemy.windup > 0) {
       enemy.windup = Math.max(0, enemy.windup - dt);
       if (enemy.windup === 0) {
         enemy.cooldown = 1.48;
-        if (near < 2.55 && character.y < position.y + 2.18 && invulnerable === 0) {
+        if (distance(position, character) < 2.55 && character.y < position.y + 2.18 && invulnerable === 0) {
           invulnerable = 0.52;
           setHealth(health - (19 - inventory.defense() * 3));
           audio.hurt();
         }
       }
-    } else if (near > 1.72 && near < 27) {
-      const speed = (enemy.hit ? 1 : 4.15) * dt / near;
-      moveOnGround(position, (character.x - position.x) * speed, (character.z - position.z) * speed, map, 0.7);
     } else if (near <= 1.72 && enemy.cooldown === 0) {
       enemy.windup = 0.56;
     }
@@ -785,7 +773,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   });
   dodgeButton.addEventListener('click', () => { dodge(); focus(); });
   sprintButton.addEventListener('click', () => {
-    if (exhausted) return;
+    if (stamina.exhausted) return;
     touchSprint = !touchSprint;
     sprintButton.setAttribute('aria-pressed', String(touchSprint));
     focus();
@@ -802,7 +790,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   return {
     update,
-    canSprint: (shiftHeld) => session === 'game' && !exhausted && stamina > 0 && (shiftHeld || touchSprint),
+    canSprint: (shiftHeld) => session === 'game' && !stamina.exhausted && (shiftHeld || touchSprint),
     trackSprint,
     dodgeMovement,
     cancelTouchSprint,

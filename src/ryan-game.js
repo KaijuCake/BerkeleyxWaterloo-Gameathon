@@ -179,7 +179,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       }
       return true;
     }
-    return { height, open, opaque, clearSight, grid: room ? 0.7 : 1.8 };
+    return { height, open, opaque, clearSight, indoors: Boolean(room), grid: room ? 0.7 : 1.8 };
   }
   let world = rivalWorld(null);
   function seedRival(anchor) {
@@ -738,27 +738,31 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
           say('4.0 curse! Troops dispatched. Use the bell pull outside the tower.');
         }
         if (run.cursed && nextPing <= 0) { dispatch(position); nextPing = 5; }
+        const outside = rivalRoom ? rivalWorld(null) : world;
         for (const [index, troop] of troops.entries()) {
           if (!troop.userData.deployed) continue;
           troop.userData.stun = Math.max(0, (troop.userData.stun ?? 0) - dt);
           if (troop.userData.stun) continue;
           const point = troop.position;
-          const destination = target ?? troop.userData.patrol;
-          if (!destination) continue;
-          if (!target && distance(point, position) < 3.1) {
+          const range = distance(point, position);
+          const canTrack = range < (sneaking ? 5 : 15) && outside.clearSight(point, position);
+          if (!target && range < 3.1 && canTrack) {
             dispatch(position, 'noise');
             hearingTime = 6;
             say('A monitor spotted you. Press Q to stun it.');
           }
-          const dx = destination.x - point.x + (target ? index * 2 : 0);
+          const chasing = Boolean(target && canTrack);
+          const destination = chasing ? position : target ?? troop.userData.patrol;
+          if (!destination) continue;
+          const dx = destination.x - point.x + (target && !chasing ? index * 2 : 0);
           const dz = destination.z - point.z;
-          const speed = target ? 6 : 2.6;
-          const proportion = Math.min(1, dt * speed / Math.max(Math.hypot(dx, dz), 0.01));
+          const speed = target ? 6.9 : 2.6;
+          const proportion = Math.min(1, Math.min(elapsed, 0.1) * speed / Math.max(Math.hypot(dx, dz), 0.01));
           if (!map.blocked(point.x + dx * proportion, point.z)) point.x += dx * proportion;
           if (!map.blocked(point.x, point.z + dz * proportion)) point.z += dz * proportion;
           point.y = map.heightAt(point.x, point.z) + 2;
           troop.rotation.y += dt;
-          if (target && hitDelay <= 0 && distance(point, position) < 4) {
+          if (chasing && hitDelay <= 0 && distance(point, position) < 4) {
             run.hp -= run.gear.has('jacket') ? 0.5 : 1;
             sound?.hurt();
             hitDelay = 2;

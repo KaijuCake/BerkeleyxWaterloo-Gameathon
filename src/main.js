@@ -380,7 +380,7 @@ async function start() {
       let moveX = dodgeDelta.x;
       let moveZ = dodgeDelta.z;
       if (motion) {
-        const pace = (sprinting ? 13 : 8) * dt / motion;
+        const pace = (sprinting ? 11.2 : 8) * dt / motion;
         moveX += (Math.cos(yaw) * right - Math.sin(yaw) * forward) * pace;
         moveZ += (-Math.sin(yaw) * right - Math.cos(yaw) * forward) * pace;
       }

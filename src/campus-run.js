@@ -7,6 +7,7 @@ import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './ryan-game.js';
 import { createPlayer } from './player.js';
+import { SprintMeter } from './sprint.js';
 import { createCampusAudio } from './campus-audio.js';
 import './campus-run.css';
 
@@ -108,8 +109,7 @@ async function start() {
     sound.unlock();
   });
   let strideDistance = 0;
-  let stamina = 1;
-  let exhausted = false;
+  const stamina = new SprintMeter();
   let currentEyeHeight = eyeHeight;
   const staminaMeter = get('stamina');
   const mapMode = get('orbit-mode');
@@ -613,14 +613,7 @@ async function start() {
       const oldZ = position.z;
       const wasGrounded = grounded;
       const motion = Math.hypot(right, forward);
-      if (!wantsSprint || stamina > 0.34) exhausted = false;
-      running = Boolean(motion && wantsSprint && !exhausted && stamina > 0.02);
-      if (running) {
-        stamina = Math.max(0, stamina - Math.min(elapsed, 0.27) * 0.25);
-        if (stamina <= 0.02) exhausted = true;
-      } else {
-        stamina = Math.min(1, stamina + Math.min(elapsed, 0.27) * (sneaking ? 0.29 : 0.18));
-      }
+      running = motion > 0 && wantsSprint && !stamina.exhausted;
       if (jumpRequested && grounded) {
         verticalSpeed = 4.7;
         grounded = false;
@@ -669,9 +662,10 @@ async function start() {
         ryan.hear?.({ mode: stepMode, intensity, x: position.x, z: position.z });
       }
       const frameTime = Math.min(elapsed, 0.27);
+      stamina.update(frameTime, running && moved > 0.001, sneaking);
       currentEyeHeight = THREE.MathUtils.damp(currentEyeHeight, sneaking ? 1.29 : eyeHeight, 13, frameTime);
-      staminaMeter.value = Math.round(stamina * 100);
-      staminaMeter.hidden = !wantsSprint && stamina >= 0.99;
+      staminaMeter.value = Math.round(stamina.value);
+      staminaMeter.hidden = !wantsSprint && stamina.value >= 99;
       position.y = feetY;
       const deltaX = position.x - oldX;
       const deltaZ = position.z - oldZ;
