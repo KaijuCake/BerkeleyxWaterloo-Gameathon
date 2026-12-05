@@ -39,7 +39,7 @@ function playButton(entry) {
 function results() {
   const search = $('query').value.trim().toLowerCase();
   const filter = search && selectedGroup === 'featured' ? () => true : groupFilters.get(selectedGroup);
-  const found = data.catalog.filter((entry) => entry.category !== 'Foley comparison' && filter(entry) && [entry.title,entry.scene,entry.category,entry.description].join(' ').toLowerCase().includes(search));
+  const found = data.catalog.filter((entry) => !['Foley comparison','Previous arrangement'].includes(entry.category) && filter(entry) && [entry.title,entry.scene,entry.category,entry.description].join(' ').toLowerCase().includes(search));
   $('results').replaceChildren(...found.map((entry) => {
     const row = make('article', undefined, 'result');
     const about = make('div');
@@ -76,7 +76,10 @@ function select(entry, autoplay = false, changeHash = false, position = 0) {
       audio.currentTime = Math.min(position, entry.seconds);
     }
     audio.loop = $('loop').checked = entry.loop;
-    const base = index.get(entry.fullMixId) ?? entry;
+    const base = index.get(entry.revisedId ?? entry.fullMixId) ?? entry;
+    $('arrangement-switch').hidden = !entry.revisedId;
+    $('arrangement-old').setAttribute('aria-pressed', String(entry.id === entry.previousId));
+    $('arrangement-new').setAttribute('aria-pressed', String(entry.id === entry.revisedId));
     $('category').textContent = base.category === 'Original score' ? 'ORIGINAL SCORE · ' + base.meter + ' · ' + base.bpm + ' BPM' : base.category.toUpperCase();
     $('mix-switch').hidden = !entry.foleyId;
     $('with-score').setAttribute('aria-pressed', String(entry.id === entry.fullMixId));
@@ -133,7 +136,7 @@ function paint() {
   $('compare-a').setAttribute('aria-pressed', String(current?.id === 'bell-original'));
   $('compare-b').setAttribute('aria-pressed', String(current?.id === 'bell-campanile'));
   for (const button of document.querySelectorAll('[data-sound]')) {
-    const active = button.dataset.sound === (current?.fullMixId ?? current?.id);
+    const active = button.dataset.sound === (current?.revisedId ?? current?.fullMixId ?? current?.id);
     button.dataset.selected = String(active);
     button.textContent = active && !audio.paused ? 'Playing' : 'Play';
   }
@@ -175,6 +178,8 @@ function switchMix(id) {
   select(index.get(id),resume,true,audio.currentTime);
   audio.loop = $('loop').checked = loop;
 }
+$('arrangement-old').addEventListener('click', () => switchMix(current.previousId));
+$('arrangement-new').addEventListener('click', () => switchMix(current.revisedId));
 $('with-score').addEventListener('click', () => switchMix(current.fullMixId));
 $('without-score').addEventListener('click', () => switchMix(current.foleyId));
 $('query').addEventListener('input',results);
@@ -186,5 +191,5 @@ for (const event of ['pause','ended','timeupdate','seeked','loadedmetadata']) {
 }
 audio.addEventListener('error',() => status('This file could not load. Keep the clips folder beside index.html.'));
 window.addEventListener('hashchange', () => select(index.get(location.hash.slice(7))));
-select(index.get(location.hash.slice(7)) ?? index.get('scene-campus-reel'));
+select(index.get(location.hash.slice(7)) ?? index.get('bgm-sproul'));
 results();

@@ -2669,180 +2669,760 @@
       "title": "Postcards from Sproul",
       "category": "Original score",
       "scene": "Sproul Plaza",
-      "description": "Nylon guitar anticipates the beat. Upright bass walks under a short clarinet answer.",
+      "description": "Guitar opens a rising phrase. Clarinet takes the falling answer over the same offbeat, with upright bass below.",
       "seconds": 19.2,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Sproul Plaza",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Guitar opens a rising phrase. Clarinet takes the falling answer over the same offbeat, with upright bass below."
+        },
+        {
+          "at": 1.61,
+          "label": "First handoff",
+          "caption": "Hear the clarinet finish the shape the guitar starts."
+        },
+        {
+          "at": 17.64,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 100,
       "meter": "4/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-sproul",
+      "previousId": "bgm-sproul-previous",
+      "comparisonLUFS": -17.15,
       "file": "clips/bgm-sproul.flac",
       "masterFilename": "bgm-sproul.wav"
+    },
+    {
+      "id": "bgm-sproul-previous",
+      "title": "Postcards from Sproul",
+      "category": "Previous arrangement",
+      "scene": "Sproul Plaza",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 19.2,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Sproul Plaza",
+      "previewOnly": true,
+      "bpm": 100,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-sproul",
+      "previousId": "bgm-sproul-previous",
+      "comparisonLUFS": -17.15,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 1.61,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 17.64,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-sproul-previous.flac",
+      "masterFilename": "bgm-sproul-previous.wav"
     },
     {
       "id": "bgm-creek",
       "title": "Water Under Iron",
       "category": "Original score",
       "scene": "Sather Gate",
-      "description": "Harp crosses the stereo field with a breath of flute. The water has a full beat to itself.",
+      "description": "Flute and harp share one arch in three. Bowed thirds move underneath the handoff.",
       "seconds": 21.176,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Sather Gate",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Flute and harp share one arch in three. Bowed thirds move underneath the handoff."
+        },
+        {
+          "at": 4.42,
+          "label": "First handoff",
+          "caption": "Follow the flute up and the harp down, particularly at bars two and three."
+        },
+        {
+          "at": 19.46,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 68,
       "meter": "3/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-creek",
+      "previousId": "bgm-creek-previous",
+      "comparisonLUFS": -17.71,
       "file": "clips/bgm-creek.flac",
       "masterFilename": "bgm-creek.wav"
+    },
+    {
+      "id": "bgm-creek-previous",
+      "title": "Water Under Iron",
+      "category": "Previous arrangement",
+      "scene": "Sather Gate",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 21.176,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Sather Gate",
+      "previewOnly": true,
+      "bpm": 68,
+      "meter": "3/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-creek",
+      "previousId": "bgm-creek-previous",
+      "comparisonLUFS": -17.71,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 4.42,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 19.46,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-creek-previous.flac",
+      "masterFilename": "bgm-creek-previous.wav"
     },
     {
       "id": "bgm-stacks",
       "title": "Marginalia",
       "category": "Original score",
       "scene": "Doe Library",
-      "description": "A soft piano plays a question across two bars. A low viola answers from the far end of the room.",
+      "description": "Soft piano and viola pass a three-note sigh between them. The piano leaves space above its left hand when the bow enters.",
       "seconds": 24.828,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Doe Library",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Soft piano and viola pass a three-note sigh between them. The piano leaves space above its left hand when the bow enters."
+        },
+        {
+          "at": 5.18,
+          "label": "First handoff",
+          "caption": "The viola borrows the piano’s falling three notes."
+        },
+        {
+          "at": 22.81,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 58,
       "meter": "3/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-stacks",
+      "previousId": "bgm-stacks-previous",
+      "comparisonLUFS": -17.49,
       "file": "clips/bgm-stacks.flac",
       "masterFilename": "bgm-stacks.wav"
+    },
+    {
+      "id": "bgm-stacks-previous",
+      "title": "Marginalia",
+      "category": "Previous arrangement",
+      "scene": "Doe Library",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 24.828,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Doe Library",
+      "previewOnly": true,
+      "bpm": 58,
+      "meter": "3/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-stacks",
+      "previousId": "bgm-stacks-previous",
+      "comparisonLUFS": -17.49,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 5.18,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 22.81,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-stacks-previous.flac",
+      "masterFilename": "bgm-stacks-previous.wav"
     },
     {
       "id": "bgm-union",
       "title": "Coffee Between Classes",
       "category": "Original score",
       "scene": "Student Union",
-      "description": "Electric keys, a round bass and clipped vibraphone chords skip across the backbeat.",
+      "description": "Electric piano and bass lean into a shared syncopation. Vibes finish the short answer while the keys thin to two notes.",
       "seconds": 17.297,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Student Union",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Electric piano and bass lean into a shared syncopation. Vibes finish the short answer while the keys thin to two notes."
+        },
+        {
+          "at": 3.61,
+          "label": "First handoff",
+          "caption": "The bass anticipates the same accents as the keys. The vibes take just the answer."
+        },
+        {
+          "at": 15.89,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 111,
       "meter": "4/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-union",
+      "previousId": "bgm-union-previous",
+      "comparisonLUFS": -16.85,
       "file": "clips/bgm-union.flac",
       "masterFilename": "bgm-union.wav"
+    },
+    {
+      "id": "bgm-union-previous",
+      "title": "Coffee Between Classes",
+      "category": "Previous arrangement",
+      "scene": "Student Union",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 17.297,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Student Union",
+      "previewOnly": true,
+      "bpm": 111,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-union",
+      "previousId": "bgm-union-previous",
+      "comparisonLUFS": -16.85,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 3.61,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 15.89,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-union-previous.flac",
+      "masterFilename": "bgm-union-previous.wav"
     },
     {
       "id": "bgm-stage",
       "title": "Before the House Opens",
       "category": "Original score",
       "scene": "Zellerbach / Wheeler",
-      "description": "A single cello pickup opens into a small string ensemble. The phrases rise, hold and fall away.",
+      "description": "The cello carries a long bowed sentence. Upper strings take its cadence while a quiet pizzicato marks the change of harmony.",
       "seconds": 20.0,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Zellerbach / Wheeler",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "The cello carries a long bowed sentence. Upper strings take its cadence while a quiet pizzicato marks the change of harmony."
+        },
+        {
+          "at": 6.67,
+          "label": "First handoff",
+          "caption": "Hear the upper strings take the cello’s cadence at the fourth bar."
+        },
+        {
+          "at": 18.38,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 72,
       "meter": "3/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-stage",
+      "previousId": "bgm-stage-previous",
+      "comparisonLUFS": -18.52,
       "file": "clips/bgm-stage.flac",
       "masterFilename": "bgm-stage.wav"
+    },
+    {
+      "id": "bgm-stage-previous",
+      "title": "Before the House Opens",
+      "category": "Previous arrangement",
+      "scene": "Zellerbach / Wheeler",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 20.0,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Zellerbach / Wheeler",
+      "previewOnly": true,
+      "bpm": 72,
+      "meter": "3/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-stage",
+      "previousId": "bgm-stage-previous",
+      "comparisonLUFS": -18.52,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 6.67,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 18.38,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-stage-previous.flac",
+      "masterFilename": "bgm-stage-previous.wav"
     },
     {
       "id": "bgm-grove",
       "title": "Up the Redwood Path",
       "category": "Original score",
       "scene": "Glades / Foothill",
-      "description": "A wooden mallet phrase leaves a long rest for birds. Clarinet and plucked bass answer on the uphill beat.",
+      "description": "The marimba taps a three-plus-two figure. Clarinet carries it across the long beat, over sparse plucked bass.",
       "seconds": 31.579,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Glades / Foothill",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "The marimba taps a three-plus-two figure. Clarinet carries it across the long beat, over sparse plucked bass."
+        },
+        {
+          "at": 2.64,
+          "label": "First handoff",
+          "caption": "Count three, then two, under both the wooden attacks and the longer reed notes."
+        },
+        {
+          "at": 29.01,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 76,
       "meter": "5/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-grove",
+      "previousId": "bgm-grove-previous",
+      "comparisonLUFS": -18.33,
       "file": "clips/bgm-grove.flac",
       "masterFilename": "bgm-grove.wav"
+    },
+    {
+      "id": "bgm-grove-previous",
+      "title": "Up the Redwood Path",
+      "category": "Previous arrangement",
+      "scene": "Glades / Foothill",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 31.579,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Glades / Foothill",
+      "previewOnly": true,
+      "bpm": 76,
+      "meter": "5/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-grove",
+      "previousId": "bgm-grove-previous",
+      "comparisonLUFS": -18.33,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 2.64,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 29.01,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-grove-previous.flac",
+      "masterFilename": "bgm-grove-previous.wav"
     },
     {
       "id": "bgm-field",
       "title": "Concrete Bleachers",
       "category": "Original score",
       "scene": "Stadium / Haas Pavilion",
-      "description": "Low pizzicato sets a stride. Muted trumpet plays a distant descending call across the concrete.",
+      "description": "Muted trumpet calls across the bleachers. Plucked strings take its descending figure while timpani settle on the harmonic roots.",
       "seconds": 18.462,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Stadium / Haas Pavilion",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Muted trumpet calls across the bleachers. Plucked strings take its descending figure while timpani settle on the harmonic roots."
+        },
+        {
+          "at": 3.85,
+          "label": "First handoff",
+          "caption": "The strings borrow the descending brass call in bars three and seven."
+        },
+        {
+          "at": 16.96,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 104,
       "meter": "4/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-field",
+      "previousId": "bgm-field-previous",
+      "comparisonLUFS": -19.3,
       "file": "clips/bgm-field.flac",
       "masterFilename": "bgm-field.wav"
+    },
+    {
+      "id": "bgm-field-previous",
+      "title": "Concrete Bleachers",
+      "category": "Previous arrangement",
+      "scene": "Stadium / Haas Pavilion",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 18.462,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Stadium / Haas Pavilion",
+      "previewOnly": true,
+      "bpm": 104,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-field",
+      "previousId": "bgm-field-previous",
+      "comparisonLUFS": -19.3,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 3.85,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 16.96,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-field-previous.flac",
+      "masterFilename": "bgm-field-previous.wav"
     },
     {
       "id": "bgm-night",
       "title": "Wrong Side of the Hour",
       "category": "Original score",
       "scene": "Flip Side exterior",
-      "description": "Low bowed strings and swelling metal pull against a five-beat phrase. The last beat often stays empty.",
+      "description": "Bowed bass circles a semitone. The soft pad inherits that turn while the bass holds the floor and a metal overtone fades behind it.",
       "seconds": 38.095,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Flip Side exterior",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Bowed bass circles a semitone. The soft pad inherits that turn while the bass holds the floor and a metal overtone fades behind it."
+        },
+        {
+          "at": 7.95,
+          "label": "First handoff",
+          "caption": "Follow the semitone turn in the written line as it passes from bass to pad."
+        },
+        {
+          "at": 35.0,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 63,
       "meter": "5/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-night",
+      "previousId": "bgm-night-previous",
+      "comparisonLUFS": -16.68,
       "file": "clips/bgm-night.flac",
       "masterFilename": "bgm-night.wav"
+    },
+    {
+      "id": "bgm-night-previous",
+      "title": "Wrong Side of the Hour",
+      "category": "Previous arrangement",
+      "scene": "Flip Side exterior",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 38.095,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Flip Side exterior",
+      "previewOnly": true,
+      "bpm": 63,
+      "meter": "5/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-night",
+      "previousId": "bgm-night-previous",
+      "comparisonLUFS": -16.68,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 7.95,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 35.0,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-night-previous.flac",
+      "masterFilename": "bgm-night-previous.wav"
     },
     {
       "id": "bgm-hunt",
       "title": "One Step Behind",
       "category": "Original score",
       "scene": "Monster pursuit",
-      "description": "Short low strings group seven eighth notes into 3 + 2 + 2. Floor-drum answers move closer as the phrase turns.",
+      "description": "Low strings and timpani share the seven-eighths accents. The cello stretches the same three notes over the quieter plucks.",
       "seconds": 12.174,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Monster pursuit",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Low strings and timpani share the seven-eighths accents. The cello stretches the same three notes over the quieter plucks."
+        },
+        {
+          "at": 2.54,
+          "label": "First handoff",
+          "caption": "Keep counting three, two, two when the cello takes over."
+        },
+        {
+          "at": 11.18,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 138,
       "meter": "7/8",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-hunt",
+      "previousId": "bgm-hunt-previous",
+      "comparisonLUFS": -18.1,
       "file": "clips/bgm-hunt.flac",
       "masterFilename": "bgm-hunt.wav"
+    },
+    {
+      "id": "bgm-hunt-previous",
+      "title": "One Step Behind",
+      "category": "Previous arrangement",
+      "scene": "Monster pursuit",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 12.174,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Monster pursuit",
+      "previewOnly": true,
+      "bpm": 138,
+      "meter": "7/8",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-hunt",
+      "previousId": "bgm-hunt-previous",
+      "comparisonLUFS": -18.1,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 2.54,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 11.18,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-hunt-previous.flac",
+      "masterFilename": "bgm-hunt-previous.wav"
     },
     {
       "id": "bgm-tower",
       "title": "An Hour Borrowed",
       "category": "Original score",
       "scene": "Campanile",
-      "description": "Felt-soft piano and celesta share an open fifth. High strings resolve the phrase after the bronze tail.",
+      "description": "Piano offers three notes to celesta and strings. The celesta enters in the piano’s register and leaves its last note for the bow.",
       "seconds": 31.475,
       "channels": 2,
       "loop": true,
       "trigger": "Music audition for Campanile",
       "previewOnly": false,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Piano offers three notes to celesta and strings. The celesta enters in the piano’s register and leaves its last note for the bow."
+        },
+        {
+          "at": 6.57,
+          "label": "First handoff",
+          "caption": "Listen for one line changing color from piano to celesta to strings."
+        },
+        {
+          "at": 28.92,
+          "label": "Loop turnaround",
+          "caption": "Let the final bar lead back into the opening."
+        }
+      ],
       "bpm": 61,
       "meter": "4/4",
       "bars": 8,
       "beatUnit": "quarter note",
+      "revisedId": "bgm-tower",
+      "previousId": "bgm-tower-previous",
+      "comparisonLUFS": -16.84,
       "file": "clips/bgm-tower.flac",
       "masterFilename": "bgm-tower.wav"
+    },
+    {
+      "id": "bgm-tower-previous",
+      "title": "An Hour Borrowed",
+      "category": "Previous arrangement",
+      "scene": "Campanile",
+      "description": "Earlier arrangement, matched to the revised take for comparison.",
+      "seconds": 31.475,
+      "channels": 2,
+      "loop": true,
+      "trigger": "Music audition for Campanile",
+      "previewOnly": true,
+      "bpm": 61,
+      "meter": "4/4",
+      "bars": 8,
+      "beatUnit": "quarter note",
+      "revisedId": "bgm-tower",
+      "previousId": "bgm-tower-previous",
+      "comparisonLUFS": -16.84,
+      "cues": [
+        {
+          "at": 0,
+          "label": "Opening",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 6.57,
+          "label": "First handoff",
+          "caption": "Previous arrangement at the same bar."
+        },
+        {
+          "at": 28.92,
+          "label": "Loop turnaround",
+          "caption": "Previous arrangement at the same bar."
+        }
+      ],
+      "file": "clips/bgm-tower-previous.flac",
+      "masterFilename": "bgm-tower-previous.wav"
     },
     {
       "id": "site-campanile-foley",
@@ -4503,7 +5083,7 @@
       "scene": "Sproul Plaza",
       "id": "bgm-sproul",
       "source": "bgm-sproul",
-      "trigger": "Nylon guitar anticipates the beat. Upright bass walks under a short clarinet answer.",
+      "trigger": "Guitar opens a rising phrase. Clarinet takes the falling answer over the same offbeat, with upright bass below.",
       "dayNight": "adaptive score"
     },
     {
@@ -4511,7 +5091,7 @@
       "scene": "Sather Gate",
       "id": "bgm-creek",
       "source": "bgm-creek",
-      "trigger": "Harp crosses the stereo field with a breath of flute. The water has a full beat to itself.",
+      "trigger": "Flute and harp share one arch in three. Bowed thirds move underneath the handoff.",
       "dayNight": "adaptive score"
     },
     {
@@ -4519,7 +5099,7 @@
       "scene": "Doe Library",
       "id": "bgm-stacks",
       "source": "bgm-stacks",
-      "trigger": "A soft piano plays a question across two bars. A low viola answers from the far end of the room.",
+      "trigger": "Soft piano and viola pass a three-note sigh between them. The piano leaves space above its left hand when the bow enters.",
       "dayNight": "adaptive score"
     },
     {
@@ -4527,7 +5107,7 @@
       "scene": "Student Union",
       "id": "bgm-union",
       "source": "bgm-union",
-      "trigger": "Electric keys, a round bass and clipped vibraphone chords skip across the backbeat.",
+      "trigger": "Electric piano and bass lean into a shared syncopation. Vibes finish the short answer while the keys thin to two notes.",
       "dayNight": "adaptive score"
     },
     {
@@ -4535,7 +5115,7 @@
       "scene": "Zellerbach / Wheeler",
       "id": "bgm-stage",
       "source": "bgm-stage",
-      "trigger": "A single cello pickup opens into a small string ensemble. The phrases rise, hold and fall away.",
+      "trigger": "The cello carries a long bowed sentence. Upper strings take its cadence while a quiet pizzicato marks the change of harmony.",
       "dayNight": "adaptive score"
     },
     {
@@ -4543,7 +5123,7 @@
       "scene": "Glades / Foothill",
       "id": "bgm-grove",
       "source": "bgm-grove",
-      "trigger": "A wooden mallet phrase leaves a long rest for birds. Clarinet and plucked bass answer on the uphill beat.",
+      "trigger": "The marimba taps a three-plus-two figure. Clarinet carries it across the long beat, over sparse plucked bass.",
       "dayNight": "adaptive score"
     },
     {
@@ -4551,7 +5131,7 @@
       "scene": "Stadium / Haas Pavilion",
       "id": "bgm-field",
       "source": "bgm-field",
-      "trigger": "Low pizzicato sets a stride. Muted trumpet plays a distant descending call across the concrete.",
+      "trigger": "Muted trumpet calls across the bleachers. Plucked strings take its descending figure while timpani settle on the harmonic roots.",
       "dayNight": "adaptive score"
     },
     {
@@ -4559,7 +5139,7 @@
       "scene": "Flip Side exterior",
       "id": "bgm-night",
       "source": "bgm-night",
-      "trigger": "Low bowed strings and swelling metal pull against a five-beat phrase. The last beat often stays empty.",
+      "trigger": "Bowed bass circles a semitone. The soft pad inherits that turn while the bass holds the floor and a metal overtone fades behind it.",
       "dayNight": "adaptive score"
     },
     {
@@ -4567,7 +5147,7 @@
       "scene": "Monster pursuit",
       "id": "bgm-hunt",
       "source": "bgm-hunt",
-      "trigger": "Short low strings group seven eighth notes into 3 + 2 + 2. Floor-drum answers move closer as the phrase turns.",
+      "trigger": "Low strings and timpani share the seven-eighths accents. The cello stretches the same three notes over the quieter plucks.",
       "dayNight": "adaptive score"
     },
     {
@@ -4575,7 +5155,7 @@
       "scene": "Campanile",
       "id": "bgm-tower",
       "source": "bgm-tower",
-      "trigger": "Felt-soft piano and celesta share an open fifth. High strings resolve the phrase after the bronze tail.",
+      "trigger": "Piano offers three notes to celesta and strings. The celesta enters in the piano’s register and leaves its last note for the bow.",
       "dayNight": "adaptive score"
     }
   ]

@@ -1,5 +1,7 @@
 # Berkeley Campus 3D
 
+[Audio handoff, offline listening room and game integration guide](audio/README.md)
+
 A first-person game and navigable Three.js scene of UC Berkeley's main campus for Berkeley × Waterloo Gameathon.
 
 ```sh
