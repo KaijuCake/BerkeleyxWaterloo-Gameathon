@@ -1,0 +1,274 @@
+.review-loading .atlas {
+  display: block;
+  height: 100dvh;
+  background: #181a19;
+}
+.review-loading .atlas > :not(#viewport),
+.review-loading #viewport > :not(#status) {
+  display: none;
+}
+.review-loading #viewport {
+  height: 100%;
+  background: #181a19;
+}
+.review-loading #status {
+  color: #e1d8c4;
+  border: 0;
+  background: transparent;
+}
+body.lighting-review {
+  background: #181a19;
+  color: #f0ede5;
+  height: auto;
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+  font-family: system-ui, sans-serif;
+}
+.lighting-review .review-layout {
+  width: min(1720px, 100%);
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: clamp(15px, 3vw, 50px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(232px, 265px);
+  grid-template-rows: auto 1fr;
+  gap: 22px clamp(18px, 2.5vw, 44px);
+}
+.review-head {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #454944;
+}
+.review-head p {
+  margin: 0 0 5px;
+  color: #c7c1ad;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font: 600 0.72rem/1.2 system-ui;
+}
+.review-head p span {
+  padding: 0 3px;
+  color: #b99866;
+}
+.review-head h1 {
+  font:
+    normal clamp(2.2rem, 4vw, 4rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.052em;
+}
+.review-head a,
+.review-links a,
+.review-links button {
+  color: #e5dfd2;
+  font: 500 0.82rem/1.4 system-ui;
+  text-decoration: none;
+}
+.review-head a {
+  border: 1px solid #64665d;
+  border-radius: 24px;
+  padding: 9px 15px;
+}
+.review-head a span {
+  margin-left: 8px;
+  color: #e2bd7c;
+}
+.review-film {
+  min-width: 0;
+  align-self: start;
+}
+.film-stage {
+  background: #20282a;
+  width: 100%;
+  height: clamp(325px, 64dvh, 800px);
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.film-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.film-caption {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 0;
+}
+.film-caption h2 {
+  font:
+    normal clamp(1.65rem, 2.6vw, 2.6rem) / 1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 0 0 9px;
+}
+.film-caption p,
+.review-status {
+  color: #bfc0b8;
+  font-size: 0.85rem;
+  margin: 0;
+  line-height: 1.5;
+}
+.film-caption output {
+  font:
+    500 0.71rem/1.5 ui-monospace,
+    monospace;
+  white-space: nowrap;
+  color: #ddc091;
+  border-top: 1px solid #736448;
+  padding: 4px 0;
+}
+.review-desk {
+  min-width: 0;
+  align-self: start;
+}
+.review-desk fieldset {
+  padding: 0 0 15px;
+  margin: 0 0 15px;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid #464943;
+}
+.review-desk legend {
+  padding: 0 0 9px;
+  color: #bcbfb4;
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+}
+.review-desk button {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.shot-list {
+  display: grid;
+  gap: 3px;
+}
+.shot-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 9px 10px;
+  border-left: 2px solid transparent;
+  border-radius: 0 2px 2px 0;
+}
+.shot-list button[aria-pressed='true'] {
+  background: #333630;
+  border-left-color: #d9b782;
+}
+.shot-list strong {
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+.shot-list small {
+  color: #b6b8ad;
+  font-size: 0.68rem;
+}
+.review-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #494d45;
+  border-radius: 5px;
+  background: #1d201e;
+}
+.review-switch button {
+  flex: 1;
+  text-align: center;
+  padding: 7px;
+  font-size: 0.85rem;
+  border-radius: 3px;
+}
+.review-switch button[aria-pressed='true'] {
+  background: #e1d8c4;
+  color: #23251e;
+  font-weight: 600;
+}
+.review-desk [data-event] {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 1px;
+  font-size: 0.86rem;
+}
+.review-desk [data-event] span {
+  color: #d4b687;
+  font-size: 1.08rem;
+}
+.review-status:not(:empty) {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: #d4b687;
+}
+.review-links {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.review-links button {
+  padding: 0;
+}
+.review-links a,
+.review-links button {
+  font-size: 0.74rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.review-layout :is(button, a):focus-visible {
+  outline: 2px solid #edce96;
+  outline-offset: 2px;
+}
+.review-desk button:hover {
+  background-color: #45483d;
+}
+.review-switch button[aria-pressed='true']:hover {
+  background: #eee6d4;
+}
+@media (max-width: 750px) {
+  .lighting-review .review-layout {
+    display: block;
+    padding: 14px;
+  }
+  .review-head {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .film-stage {
+    height: clamp(240px, 42dvh, 420px);
+  }
+  .film-caption {
+    padding: 14px 0;
+  }
+  .review-desk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 15px;
+  }
+  .review-desk fieldset:first-of-type,
+  .review-desk fieldset:last-of-type,
+  .review-links {
+    grid-column: 1/-1;
+  }
+  .shot-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shot-list button {
+    display: block;
+    padding: 7px;
+  }
+  .shot-list small {
+    display: block;
+  }
+}

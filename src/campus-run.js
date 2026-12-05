@@ -14,11 +14,17 @@ const get = (id) => document.getElementById(id);
 const viewport = get('viewport');
 const status = get('status');
 const query = new URLSearchParams(window.location.search);
+const reviewMode = query.get('lighting') === 'preview' && query.get('review') === '1';
+if (reviewMode) {
+  document.body.classList.add('review-loading');
+  void import('./lighting/review.css');
+  status.textContent = 'Preparing the campus cameras…';
+}
 const campaignMode = query.get('mode') === 'campaign';
 const initialMascot = query.get('mascot') === 'king-warrior' ? 'king-warrior' : 'oski';
 get('entry-title-main').textContent = campaignMode ? 'BERKELEY AFTER THE BELL' : 'CAMPUS SIMULATOR';
 get('entry-title-mode').textContent = campaignMode ? 'Campaign' : 'Berkeley';
-document.title = campaignMode ? 'Berkeley After the Bell — Campaign' : 'Campus Simulator — Berkeley';
+document.title = reviewMode ? 'Lighting Review · Flip Side: Berkeley' : campaignMode ? 'Berkeley After the Bell — Campaign' : 'Campus Simulator — Berkeley';
 document.querySelector('meta[name="description"]').content = campaignMode
   ? 'A third-person campus campaign through Berkeley after the bell.'
   : 'Explore UC Berkeley in third person, including detailed campus buildings and interiors.';
@@ -107,6 +113,18 @@ async function start() {
     updateMuteButton();
     sound.unlock();
   });
+  let preview;
+  if (query.get('lighting') === 'preview') {
+    const { createLightingPreview } = await import('./lighting/director.js');
+    preview = createLightingPreview({ scene, map, renderer, ...lighting, sound, art, reducedMotion });
+    document.querySelector('.return-to-game').href = '../?lighting=preview';
+    if (reviewMode) {
+      orbit.dispose();
+      const { startReview } = await import('./lighting/review.js');
+      startReview({ viewport, renderer, scene, map, art, lighting, interiors, camera, sound, preview, player });
+      return;
+    }
+  }
   let strideDistance = 0;
   let stamina = 1;
   let exhausted = false;
@@ -229,7 +247,10 @@ async function start() {
       },
       controls: storyControls,
     });
-    get('start-game').addEventListener('click', () => { sound.unlock(); ryan.start(); });
+    get('start-game').addEventListener('click', () => {
+      if (preview) void sound.prepareLamp(); else sound.unlock();
+      ryan.start();
+    });
   } else {
     ryan = {
       active: false, introOpen: false, paused: false, activityOpen: false, pursuing: false,
@@ -696,6 +717,11 @@ async function start() {
     }
     shadowFocus.copy(mode === 'walk' ? player.group.position : orbit.target);
     lighting.update(camera, shadowFocus, mode === 'walk', ryan.active);
+    preview?.update({
+      focus: shadowFocus, room, night: ryan.active, dt: Math.min(elapsed, 0.2),
+      paused: ryan.paused || document.hidden || ryan.activityOpen,
+      loop: ryan.run?.loop, autoFault: ryan.active,
+    });
     renderer.render(scene, camera);
 
     camera.getWorldDirection(heading);

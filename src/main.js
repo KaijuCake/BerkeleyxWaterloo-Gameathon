@@ -323,7 +323,14 @@ async function start() {
   new ResizeObserver(resize).observe(viewport);
   resize();
   resetMap();
+  let preview;
+  if (new URLSearchParams(location.search).get('lighting') === 'preview') {
+    const { createLightingPreview } = await import('./lighting/director.js');
+    preview = createLightingPreview({ scene, map, renderer, ambient, sun: sunlight, detailed: false, reducedMotion });
+    get('menu-campus-run').href = './campus-run/?lighting=preview';
+  }
   const story = createTutorial({
+    preview,
     atlas: document.querySelector('.atlas'), viewport, camera, scene, map, player, ambient, sunlight, reducedMotion,
     walk: () => setMode('walk'),
     teleport,

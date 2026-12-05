@@ -41,7 +41,7 @@ function save(key, value) {
   } catch { return false; }
 }
 
-export function createTutorial({ atlas, viewport, camera, scene, map, player, ambient, sunlight, reducedMotion, walk, teleport, focus, stop, getDodgeDirection }) {
+export function createTutorial({ atlas, viewport, camera, scene, map, player, ambient, sunlight, preview, reducedMotion, walk, teleport, focus, stop, getDodgeDirection }) {
   const tower = map.landmarks.find(({ name }) => name === 'Campanile');
   const gate = map.landmarks.find(({ name }) => name === 'Sather Gate');
   const points = {
@@ -69,7 +69,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   function showContinuation(available) {
     const mascot = menu.querySelector('[data-mascot][aria-pressed="true"]')?.dataset.mascot ?? 'oski';
     for (const link of continuationLinks) {
-      link.href = `./campus-run/?mode=campaign&mascot=${mascot}`;
+      link.href = `./campus-run/?mode=campaign&mascot=${mascot}${preview ? '&lighting=preview' : ''}`;
       link.hidden = !available;
     }
   }
@@ -311,6 +311,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function setDark(value) {
     dark = value;
+    if (preview) {
+      preview.update({ focus: character, night: value });
+      return;
+    }
     scene.background.set(value ? 0x252039 : 0xe8e7dc);
     scene.fog.color.copy(scene.background);
     scene.fog.near = value ? 88 : 520;
@@ -640,6 +644,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function updateRift() {
     const fraction = Math.min(stageTime / 2.55, 1);
+    preview?.update({ focus: character, fraction });
     world.portal.scale.set(0.86 * (0.67 + fraction * 0.33), 0.67 + fraction * 0.33, 1);
     world.swirl.rotation.z = -stageTime * 3.2;
     world.outer.rotation.z = stageTime * 2;
@@ -687,6 +692,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   }
 
   function update(dt) {
+    if (preview && phase !== 'rift') preview.update({ focus: character, night: dark });
     combatEffects.update(dt);
     if (session !== 'game' || inventoryOpen || !result.hidden) return;
     stageTime += dt;

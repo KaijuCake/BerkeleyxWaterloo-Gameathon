@@ -19,6 +19,7 @@ export function createCampusAudio(assetUrl) {
   const loading = new Map();
   const score = { gain: 0.45, wanted: null, active: null, requested: null };
   const ambience = { gain: 0.58, wanted: null, active: null, requested: null };
+  let lampLayer;
   let nextAreaCheck = 0;
   let area = null;
   let pursuitUntil = 0;
@@ -81,7 +82,7 @@ export function createCampusAudio(assetUrl) {
       layer.active.gain.gain.setTargetAtTime(layer.gain, mixer.context.currentTime, 0.25);
     });
   }
-  function syncMusic() { syncLayer(score); syncLayer(ambience); }
+  function syncMusic() { syncLayer(score); syncLayer(ambience); if (lampLayer) syncLayer(lampLayer); }
   function sync() {
     if (mixer.output) mixer.output.gain.setTargetAtTime(mixer.silent ? 0 : 0.45, mixer.context.currentTime, 0.025);
     syncMusic();
@@ -139,6 +140,21 @@ export function createCampusAudio(assetUrl) {
   document.addEventListener('visibilitychange', sync);
   return {
     unlock, update, cue, footstep,
+    prepareLamp() {
+      unlock();
+      if (!mixer.context) return;
+      return Promise.all(['lamp-short', 'lamp-relay'].map(id => load('lighting/' + id + '.m4a')));
+    },
+    setLampHum(level) {
+      if (!lampLayer && !level) return;
+      lampLayer ??= { gain: 0, wanted: null, active: null, requested: null };
+      if (level !== lampLayer.gain && lampLayer.active) {
+        lampLayer.active.gain.gain.setTargetAtTime(level, mixer.context.currentTime, 0.06);
+      }
+      lampLayer.gain = level;
+      lampLayer.wanted = level > 0.001 ? 'lighting/lamp-hum' : null;
+      syncLayer(lampLayer);
+    },
     get muted() { return muted; },
     setMuted(value) {
       muted = value;
