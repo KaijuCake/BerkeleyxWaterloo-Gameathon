@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Rival, audibleStep, canSee } from './rival.js';
+import { makeRivalAvatar } from './rival-avatar.js';
 import { CampusRun } from './run.js';
 import { errands } from './errands.js';
 import { makeStations } from './stations.js';
@@ -7,7 +9,7 @@ import { makeStations } from './stations.js';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clearOffsets = [[0, 0], [0.32, 0], [-0.32, 0], [0, 0.32], [0, -0.32]];
 const colors = { purple: 0x9a65ff, blue: 0x65bbff };
-const hearingRanges = { sneak: 3.8, walk: 13, sprint: 30 };
+
 
 function clock(seconds) {
   const remaining = Math.max(0, Math.ceil(seconds));
@@ -25,22 +27,6 @@ function makeTroops(scene) {
     scene.add(troop);
     return troop;
   });
-}
-
-function makeRival(scene, fur) {
-  const group = new THREE.Group();
-  const coat = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 0.65, 4, 10), new THREE.MeshStandardMaterial({ color: 0x6273af }));
-  coat.position.y = 1;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 8), fur);
-  head.position.y = 1.85;
-  const bag = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.70, 0.32), new THREE.MeshStandardMaterial({ color: 0xd5933e }));
-  bag.position.set(0, 1.1, 0.42);
-  const board = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.35, 0.32), new THREE.MeshStandardMaterial({ color: 0x92769b }));
-  board.position.set(1, 0.77, 0);
-  group.add(coat, head, bag, board);
-  group.visible = false;
-  scene.add(group);
-  return group;
 }
 
 function makePaw(scene, camera, fur) {
@@ -159,7 +145,91 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   ];
   const fur = new THREE.MeshStandardMaterial({ color: 0xc69555 });
   const paw = makePaw(scene, camera, fur);
-  const rival = makeRival(scene, fur);
+  const avatar = makeRivalAvatar(scene, fur);
+  const rival = new Rival();
+  let rivalRoom = null;
+  let passage = null;
+  const returnRoute = [];
+  let stun = 0;
+  const sameFloor = (a, b) => (a?.group ?? null) === (b?.group ?? null);
+  function rivalWorld(room) {
+    const height = room ? (x, z) => room.origin.y + room.at(x - room.origin.x, z - room.origin.z) : map.heightAt;
+    const opaque = room ? (x, z) => !room.open(x - room.origin.x, z - room.origin.z) : map.blocked;
+    const open = room ? (x, z) => !opaque(x, z) : (x, z) => {
+      const [west, north, east, south] = map.bounds;
+      return x > west + 6 && x < east - 6 && z > north + 6 && z < south - 6 &&
+        !map.borderBlocked(x, z, 0.28) && clearOffsets.every(([dx, dz]) => !map.blocked(x + dx, z + dz));
+    };
+    function clearSight(from, to) {
+      const count = Math.ceil(distance(from, to) / 0.38);
+      const eye = height(from.x, from.z) + 1.58;
+      const targetEye = to.y ?? height(to.x, to.z) + 1.3;
+      for (let i = 1; i < count; i++) {
+        const t = i / count;
+        const x = from.x + (to.x - from.x) * t, z = from.z + (to.z - from.z) * t;
+        if (opaque(x, z) || height(x, z) + 0.06 > eye + (targetEye - eye) * t) return false;
+      }
+      return true;
+    }
+    return { height, open, opaque, clearSight, grid: room ? 0.7 : 1.8 };
+  }
+  let world = rivalWorld(null);
+  function seedRival(anchor) {
+    rivalRoom = passage = null;
+    returnRoute.length = 0;
+    stun = 0;
+    world = rivalWorld(null);
+    const start = [anchor, sproul, gate].find(p => world.open(p.x, p.z)) ?? sproul;
+    const patrol = [gate, sproul, start].filter(p => world.open(p.x, p.z) && distance(start, p) > 1);
+    patrol.push(start);
+    rival.reset(start, patrol);
+    avatar.update(rival, world, 0, 0, true, true);
+  }
+  function witnessPassage(fromRoom, fromPoint, intoRoom, arrival) {
+    if (!active || stun || !rival.spotted || !sameFloor(rivalRoom, fromRoom) ||
+        !canSee(rival, fromPoint, false, world)) return;
+    passage = { from: { ...fromPoint }, intoRoom, arrival };
+    rival.remember(fromPoint, 'sight');
+    rival.spotted = false;
+  }
+  function updateRival(elapsed, room, sneaking, walking) {
+    const present = sameFloor(room, rivalRoom);
+    const player = present && walking ? camera.position : null;
+    const dt = Math.min(elapsed, 0.27);
+    let moved = 0;
+    stun = Math.max(0, stun - dt);
+    if (!stun) {
+      const ticks = Math.max(1, Math.ceil(dt / 0.065));
+      for (let i = 0; i < ticks; i++) moved += rival.tick(dt / ticks, player, sneaking, world);
+      if (passage && distance(rival, passage.from) < 0.9) {
+        const back = returnRoute.at(-1);
+        if (back && sameFloor(back.intoRoom, passage.intoRoom)) returnRoute.pop();
+        else if (passage.intoRoom) {
+          returnRoute.push({ from: passage.arrival, intoRoom: rivalRoom, arrival: passage.from });
+        } else returnRoute.length = 0;
+        rivalRoom = passage.intoRoom;
+        world = rivalWorld(rivalRoom);
+        const arrival = passage.arrival;
+        const next = rivalRoom
+          ? [{ x: arrival.x, z: arrival.z - 4 }, arrival].filter(p => world.open(p.x, p.z))
+          : [sproul, gate].filter(p => world.open(p.x, p.z));
+        rival.reset(arrival, next);
+        rival.remember(arrival, 'sight');
+        passage = null;
+      } else if (!rival.clue) {
+        passage = rivalRoom ? returnRoute.at(-1) : null;
+        if (passage) rival.remember(passage.from, 'route');
+      }
+      if (sameFloor(room, rivalRoom) && player && rival.spotted && distance(rival, player) < 1.0 && hitDelay <= 0) {
+        run.hp -= run.gear.has('jacket') ? 0.5 : 1;
+        hitDelay = 2.5;
+        if (run.hp <= 0) { reset('The rival tagged you out. A new loop begins.'); return; }
+        say('The rival tagged you. Break sight or use Q to stun.');
+      }
+    }
+    avatar.update(rival, world, moved, dt, sameFloor(room, rivalRoom), walking && !stun &&
+      distance(rival, camera.position) < 55);
+  }
   const troops = makeTroops(scene);
   const scenery = await makeScenarioProps(scene, map, gate, towerDoor, assetUrl);
 
@@ -247,11 +317,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     run.reset();
     roadblock = routes.find((mark) => !mark.name.startsWith('Doe')) ?? routes[0] ?? null;
     routes.length = 0;
-    rival.visible = Boolean(roadblock);
-    if (roadblock) {
-      const x = roadblock.x + 2.7;
-      rival.position.set(x, map.heightAt(x, roadblock.z), roadblock.z);
-    }
+    seedRival(roadblock ?? sproul);
     clearTemporaryState();
     controls.placeWalker(startDoor.x, startDoor.z);
     seedPatrols();
@@ -297,6 +363,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     controls.placeWalker(startDoor.x, startDoor.z);
     controls.setLook(Math.atan2(startDoor.x - sproul.x, startDoor.z - sproul.z), 0);
     seedPatrols();
+    seedRival(sproul);
     say('Find the club notice on Sproul, the archive shelf in Doe, and the lost-and-found bench on the Glade.');
     controls.captureMouse();
   }
@@ -306,7 +373,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     active = false;
     clearTemporaryState();
     if (controls.getRoom()) controls.leaveRoom();
-    rival.visible = false;
+    avatar.group.visible = avatar.cone.visible = false;
     scenery.group.visible = false;
     paw.group.visible = false;
     for (const station of stations) station.group.visible = false;
@@ -482,31 +549,39 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   }
 
   function hear({ mode = 'walk', intensity = 0.8, x = camera.position.x, z = camera.position.z } = {}) {
-    if (!active || paused || tasks.open || controls.getRoom() || run.cursed || intensity <= 0) return false;
-    const step = { x, z };
-    const loudness = THREE.MathUtils.clamp(intensity, 0, 1);
-    const range = (hearingRanges[mode] ?? hearingRanges.walk) * (0.4 + loudness * 0.6);
-    const listeners = troops.filter((troop) => troop.userData.deployed && !troop.userData.stun).map((troop) => troop.position);
-    if (roadblock) listeners.push(rival.position);
-    const heard = listeners.some((listener) => {
-      const gap = distance(step, listener);
-      if (gap > range) return false;
-      const occluded = [0.25, 0.5, 0.75].some((t) =>
-        map.blocked(THREE.MathUtils.lerp(step.x, listener.x, t), THREE.MathUtils.lerp(step.z, listener.z, t)));
-      return !occluded || gap <= range * 0.52;
+    if (!active || paused || tasks.open || mode === 'sneak' || intensity <= 0) return false;
+    const room = controls.getRoom();
+    const step = { mode, intensity, x, z };
+    const heard = !stun && sameFloor(rivalRoom, room) && rival.hear(step, world);
+    if (heard) passage = null;
+    if (room || run.cursed) return heard;
+    const outside = rivalRoom ? rivalWorld(null) : world;
+    const monitorHeard = troops.some(troop => {
+      if (!troop.userData.deployed || troop.userData.stun) return false;
+      const gap = distance(step, troop.position);
+      return gap <= 30 && audibleStep(mode, intensity, gap, outside.clearSight(troop.position, step));
     });
-    if (!heard) return false;
-    if (target?.source !== 'noise') say('A monitor heard your footsteps. Sneak away to break pursuit.');
-    dispatch(step, 'noise');
-    hearingTime = 6.0;
-    return true;
+    if (monitorHeard) {
+      if (target?.source !== 'noise') say('A monitor heard your footsteps. Hold Shift to move silently.');
+      dispatch(step, 'noise');
+      hearingTime = 6;
+    }
+    return heard || monitorHeard;
   }
 
   function swipe() {
-    if (!active || controls.getRoom() || attackDelay > 0 || paused || tasks.open) return;
+    if (!active || attackDelay > 0 || paused || tasks.open) return;
     attackDelay = 0.55;
+    const room = controls.getRoom();
+    if (sameFloor(room, rivalRoom) && distance(rival, camera.position) < 2.4 && world.clearSight(rival, camera.position)) {
+      stun = 2.6;
+      rival.spotted = false;
+      rival.exposure = 0;
+      say('Rival stunned. Move!');
+      return;
+    }
     const reach = run.gear.has('paw') ? 11 : 7;
-    const troop = troops.find((rival) => rival.visible && distance(rival.position, camera.position) < reach);
+    const troop = !room && troops.find(actor => actor.visible && distance(actor.position, camera.position) < reach);
     if (troop) {
       troop.userData.stun = 3;
       say('Paper monitor stunned. Move!');
@@ -517,7 +592,10 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     const position = camera.position;
     hud.timer.textContent = clock(run.timer);
     hud.location.textContent = room?.entry.plan.name ?? 'Campus · loop ' + run.loop;
-    if (hud.wallet) hud.wallet.textContent = run.wallet + ' tokens · ' + run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '');
+    const nearbyRival = sameFloor(room, rivalRoom) && distance(rival, camera.position) < 45;
+    const tracking = nearbyRival && !stun && (rival.spotted ? ' · RIVAL SEES YOU' :
+      rival.state === 'search' ? ' · RIVAL SEARCHING' : rival.clue?.source === 'sound' ? ' · RIVAL HEARD YOU' : '');
+    if (hud.wallet) hud.wallet.textContent = run.wallet + ' tokens · ' + run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '');
     let objective;
     let destination;
     if (run.finalKey) {
@@ -548,7 +626,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     hud.objective.textContent = objective ?? 'Find the three keys';
   }
 
-  function tick(elapsed, dt, { running = false } = {}) {
+  function tick(elapsed, dt, { running = false, sneaking = false, walking = true } = {}) {
     if (!active) return;
     let room = controls.getRoom();
     if (!paused && !document.hidden) {
@@ -572,6 +650,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         if (spill > 1.6) { run.cups.pop(); spill = 0; say('A cup spilled! Slow down before turning.'); }
       }
       previousYaw = yaw;
+      if (!tasks.open) updateRival(elapsed, room, sneaking, walking);
 
       if (room && run.cursed && nextPing <= 0) {
         dispatch(room.entry.outside);
@@ -617,7 +696,6 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       }
     }
     scenery.group.visible = !room;
-    rival.visible = !room && Boolean(roadblock);
     for (const troop of troops) troop.visible = !room && Boolean(troop.userData.deployed);
     for (const station of stations) {
       station.group.visible = station.area === (room?.entry.plan.name ?? '') &&
@@ -631,7 +709,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   }
 
   return {
-    run, start, action, towerLink, tick, reset, swipe, hear,
+    run, start, action, towerLink, tick, reset, swipe, hear, witnessPassage,
     closeActivity: tasks.close,
     togglePause() {
       if (!active || tasks.open) return;
@@ -640,8 +718,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       say(paused ? 'Paused · P to resume' : 'Resumed');
     },
     blocked(x, z, radius) {
-      return active && Boolean(roadblock) &&
-        Math.abs(x - rival.position.x - 1) < 1.25 + radius && Math.abs(z - rival.position.z) < 0.25 + radius;
+      return active && sameFloor(controls.getRoom(), rivalRoom) && Math.hypot(x - rival.x, z - rival.z) < radius + 0.24;
     },
     get active() { return active; },
     get introOpen() { return introOpen; },

@@ -120,6 +120,11 @@ async function start() {
     orbit.update();
   }
 
+  function lockExploration(locked) {
+    for (const [, button] of [...landmarkButtons, ...pins]) button.disabled = locked;
+    for (const button of [mapMode, get('reset')]) button.disabled = locked;
+  }
+
   const sproul = map.landmarks.find(({ name }) => name === 'Sproul Plaza') ?? map.landmarks[0];
   const campanile = map.landmarks.find(({ name }) => name === 'Campanile') ?? map.landmarks[0];
   const lowerSproul = map.landmarks.find(({ name }) => name === 'Lower Sproul Plaza') ?? sproul;
@@ -137,8 +142,8 @@ async function start() {
       placeWalker, enterRoom: enterInterior, leaveRoom: leaveInterior, beginWalk: () => setMode('walk'),
       clearKeys: () => { keys.clear(); jumpRequested = false; },
       captureMouse,
-      enterNight: () => { art.night.value = 1; lighting.enterNight(); },
-      enterDay: () => { art.night.value = 0; lighting.enterDay(); },
+      enterNight: () => { lockExploration(true); art.night.value = 1; lighting.enterNight(); },
+      enterDay: () => { lockExploration(false); art.night.value = 0; lighting.enterDay(); },
     },
   });
   get('start-game').addEventListener('click', () => { footsteps.unlock(); ryan.start(); });
@@ -151,8 +156,9 @@ async function start() {
   }
 
   function isOpen(x, z, radius = playerRadius) {
+    if (ryan?.blocked(x, z, radius)) return false;
     if (room) return room.open(x - room.origin.x, z - room.origin.z);
-    if (ryan?.blocked(x, z, radius) || map.borderBlocked(x, z, radius)) return false;
+    if (map.borderBlocked(x, z, radius)) return false;
     const [west, northEdge, east, south] = map.bounds;
     return x > west + 6 && x < east - 6 && z > northEdge + 6 && z < south - 6 &&
       [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]].every(([dx, dz]) => !map.blocked(x + dx, z + dz));
@@ -164,23 +170,30 @@ async function start() {
   }
 
   function enterInterior(entry, level = entry.level, throughDoor = true) {
+    const previousRoom = room;
+    const from = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
     room = interiors.enter(entry, level);
     roomTitle.textContent = entry.plan.name + ' / ' + room.spec.label;
     roomTitle.hidden = false;
     const { x, z } = room.origin;
     placeWalker(x, z + (throughDoor ? room.spec.depth / 2 - 2.10 : room.spec.depth / 2 * 0.52));
-    yaw = 0;
-    pitch = 0;
-    camera.rotation.set(0, 0, 0, 'YXZ');
+    ryan?.witnessPassage(previousRoom, from, room, { x: camera.position.x, z: camera.position.z });
+    const sproulLobby = throughDoor && entry.plan.id === 'w24025428' && level === 1;
+    yaw = sproulLobby ? 0.35 : 0;
+    pitch = sproulLobby ? -0.055 : 0;
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
 
   function leaveInterior(destination = null) {
     if (!room) return;
+    const previousRoom = room;
+    const from = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
     const entry = destination ?? room.entry;
     room = null;
     interiors.leave();
     roomTitle.hidden = true;
     placeWalker(entry.outside.x, entry.outside.z);
+    ryan?.witnessPassage(previousRoom, from, null, entry.outside);
     yaw = entry.facing + Math.PI;
     pitch = 0;
   }
@@ -391,6 +404,12 @@ async function start() {
   });
   window.addEventListener('keyup', (event) => keys.delete(event.code));
   window.addEventListener('blur', () => { keys.clear(); mouse = null; jumpRequested = false; });
+  document.addEventListener('visibilitychange', () => {
+    previousTime = 0;
+    keys.clear();
+    mouse = null;
+    jumpRequested = false;
+  });
   document.addEventListener('pointerlockchange', () => { mouse = null; });
   prompt.addEventListener('click', () => { interact(); canvas.focus({ preventScroll: true }); });
   jumpButton.addEventListener('click', () => { jumpRequested = true; canvas.focus({ preventScroll: true }); });
@@ -515,7 +534,7 @@ async function start() {
           (map.footingAt?.(position.x, position.z) ?? 'pavement');
         const intensity = landed ? 0.72 : sneaking ? 0.18 : running ? 0.92 : 0.48;
         footsteps.play({ surface, intensity, landing: landed });
-        ryan.hear?.({ mode: landed ? 'walk' : stepMode, intensity, x: position.x, z: position.z });
+        ryan.hear?.({ mode: stepMode, intensity, x: position.x, z: position.z });
       }
       const frameTime = Math.min(elapsed, 0.27);
       currentEyeHeight = THREE.MathUtils.damp(currentEyeHeight, sneaking ? 1.29 : eyeHeight, 13, frameTime);
@@ -526,7 +545,7 @@ async function start() {
     } else if (mode === 'map') {
       orbit.update(dt);
     }
-    ryan.tick(elapsed, dt, { running });
+    ryan.tick(elapsed, dt, { running, sneaking, walking: mode === 'walk' });
     const action = nearbyAction();
     prompt.hidden = !action;
     if (action) {
