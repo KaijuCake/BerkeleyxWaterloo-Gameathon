@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Rival, audibleStep, canSee } from '../src/rival.js';
+import { makeWalkingDirections } from '../src/walking-directions.js';
 
 const floor = { grid: 0.8, height: () => 0, open: () => true, clearSight: () => true };
 const origin = { x: 0, z: 0 };
@@ -60,4 +61,42 @@ test('navigation rounds a wall to reach the last sighting without crossing the o
     assert.ok(open(rival.x, rival.z));
   }
   assert.ok(Math.hypot(rival.x, rival.z - 5) < 0.4);
+});
+
+test('the rival follows a reported cache around a building and searches the cache after the player leaves', () => {
+  const rival = spawn(), chest = { x: 64, z: 0 };
+  const blocked = (x, z) => x > 8 && x < 48 && Math.abs(z) < 22;
+  const paths = [['footway', [[0, 0], [4, 27], [54, 27], [64, 0]]]];
+  const world = { ...floor, open: (x, z) => !blocked(x, z), clearSight: () => false,
+    waypoint: makeWalkingDirections(paths, blocked) };
+  assert.ok(rival.report(chest, 'cache'));
+  let searched = false;
+  const hiddenPlayer = { x: -14, z: -12 };
+  for (let i = 0; i < 40 * 50; i++) {
+    rival.tick(0.025, hiddenPlayer, true, world);
+    assert.equal(blocked(rival.x, rival.z), false);
+    if (rival.state === 'search') { searched = true; break; }
+  }
+  assert.ok(searched);
+  assert.ok(Math.hypot(rival.x - chest.x, rival.z - chest.z) < 0.35);
+  assert.equal(rival.spotted, false);
+});
+
+test('a remote report cannot divert direct sight or a locally heard footstep', () => {
+  const rival = spawn();
+  simulate(rival, 0.5, { x: 0, z: 8 });
+  assert.equal(rival.report({ x: 60, z: 42 }, 'radio'), false);
+  assert.equal(rival.clue.source, 'sight');
+  simulate(rival, 0.1);
+  assert.ok(rival.hear({ x: 1, z: 8, intensity: 0.8, mode: 'sprint' }, floor));
+  assert.equal(rival.report({ x: 60, z: 42 }, 'cache'), false);
+  assert.equal(rival.clue.source, 'sound');
+});
+
+test('an unreachable patrol stop does not strand the rival', () => {
+  const rival = new Rival();
+  rival.reset(origin, [{ x: 0, z: 8 }, { x: 0, z: -20 }]);
+  simulate(rival, 8, null, false, { ...floor, open: (x, z) => z < 1 });
+  assert.equal(rival.patrolIndex, 1);
+  assert.ok(rival.z < -5);
 });

@@ -186,7 +186,7 @@ async function start() {
     if (document.pointerLockElement === canvas) document.exitPointerLock();
   }
   story = createTutorial({
-    atlas, viewport, camera: followCamera, scene, map, player, reducedMotion, campus: ryan, campusSound: sound,
+    atlas, viewport, camera: followCamera, scene, map, paths: data.paths, isOpen, player, reducedMotion, campus: ryan, campusSound: sound,
     setNight(value) {
       art.night.value = Number(value);
       if (value) lighting.enterNight(); else lighting.enterDay();
@@ -279,23 +279,23 @@ async function start() {
   function enterInterior(entry, level = entry.level, throughDoor = true) {
     const previousRoom = room;
     const from = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-    room = interiors.enter(entry, level);
+    room = interiors.enter(entry, level, throughDoor);
     roomTitle.textContent = entry.plan.name + ' / ' + room.spec.label;
     roomTitle.hidden = false;
     const { x, z } = room.origin;
-    placeWalker(x, z + (throughDoor ? room.spec.depth / 2 - 2.10 : room.spec.depth / 2 * 0.52));
+    placeWalker(x + room.arrival.x, z + room.arrival.z);
     ryan?.witnessPassage(previousRoom, from, room, { x: camera.position.x, z: camera.position.z });
     const sproulLobby = throughDoor && entry.plan.id === 'w24025428' && level === 1;
-    yaw = sproulLobby ? 0.35 : 0;
+    yaw = sproulLobby ? 0.35 : room.arrival.yaw;
     pitch = sproulLobby ? -0.055 : 0;
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
 
-  function leaveInterior(destination = null) {
+  function leaveInterior() {
     if (!room) return;
     const previousRoom = room;
     const from = { x: camera.position.x, y: camera.position.y, z: camera.position.z };
-    const entry = destination ?? room.entry;
+    const entry = room.entry;
     room = null;
     interiors.leave();
     roomTitle.hidden = true;
@@ -318,8 +318,7 @@ async function start() {
     const localX = x - room.origin.x;
     const localZ = z - room.origin.z;
     if (room.hasExit && Math.hypot(localX, localZ - room.spec.depth / 2 + 0.65) < 2.10) {
-      const exit = interiors.entries.find((entry) => entry.plan === room.entry.plan && entry.level === room.level);
-      if (exit) return { label: 'Exit to campus', run: () => { leaveInterior(exit); sound.cue('door-exit'); } };
+      return { label: 'Exit to campus', run: () => { leaveInterior(); sound.cue('door-exit'); } };
     }
     const link = room.links.find((candidate) => Math.hypot(candidate.x - localX, candidate.z - localZ) < 1.30 &&
       (!candidate.stair || Math.abs(feetY - room.origin.y - candidate.rise) < 0.52));

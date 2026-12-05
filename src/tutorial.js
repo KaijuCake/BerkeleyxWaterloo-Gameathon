@@ -6,6 +6,7 @@ import { createGameAudio } from './game-audio.js';
 import { createInventory } from './inventory.js';
 import { createTutorialWorld } from './tutorial-world.js';
 import { clearGroundSight, monitorSees } from './vision-cone.js';
+import { makeWalkingDirections } from './walking-directions.js';
 import { createWeaponView } from './weapon-view.js';
 import { rollChestWeapon } from './weapons.js';
 
@@ -42,7 +43,7 @@ function save(key, value) {
   } catch { return false; }
 }
 
-export function createTutorial({ atlas, viewport, camera, scene, map, player, campus, setNight, campusSound, reducedMotion, walk, explore, teleport, focus, stop, getDodgeDirection }) {
+export function createTutorial({ atlas, viewport, camera, scene, map, paths, isOpen, player, campus, setNight, campusSound, reducedMotion, walk, explore, teleport, focus, stop, getDodgeDirection }) {
   const touch = matchMedia('(pointer: coarse)').matches;
   const tower = map.landmarks.find(({ name }) => name === 'Campanile');
   const gate = map.landmarks.find(({ name }) => name === 'Sather Gate');
@@ -54,7 +55,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, ca
     safe: point(-22, -60),
     enemies: [point(-175, 57), point(-161, 54), point(-150, 58)],
   };
-  const route = [point(-195, 60), point(-195, -45), point(-58, -48), points.safe];
   const world = createTutorialWorld(scene, map, player, points);
   const sightWorld = { height: map.heightAt, opaque: map.blocked,
     clearSight: (from, to) => clearGroundSight(from, to, sightWorld) };
@@ -110,7 +110,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, ca
   let checkpointDurable = Boolean(checkpoint?.worn);
   let stageTime = 0;
   let worldTime = 0;
-  let routeIndex = 0;
+  let checkpointDirections;
   let bellIndex = 0;
   let currentShot = -1;
   let dark = false;
@@ -222,7 +222,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, ca
 
     const remaining = world.enemies.filter((target) => target.hp > 0).length;
     if (remaining === 0) {
-      routeIndex = 0;
       transition('checkpoint', true);
     } else {
       objective.textContent = `Defeat the shadows · ${remaining} left`;
@@ -469,7 +468,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, ca
     setDark(false);
     resetEncounter();
     world.root.visible = true;
-    routeIndex = 0;
     bellIndex = 0;
     currentShot = -1;
     walk();
@@ -493,7 +491,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, ca
     setDark(true);
     world.root.visible = true;
     result.hidden = true;
-    routeIndex = 0;
     walk();
     teleport(points.arrival, points.chest);
     showSession('game');
@@ -790,10 +787,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, ca
       if (!message) message = !inventory.hasWeapon() ? 'Open Inventory to equip a weapon.' : touch
         ? 'Hold Attack to chain four hits. Tap Dodge to evade.' : 'Hold F or left-click for four hits · Q to dodge';
     } else if (phase === 'checkpoint') {
-      while (routeIndex < route.length - 1 && distance(character, route[routeIndex]) < 8) routeIndex++;
       if (distance(character, points.safe) < 5.2) { finish(); return; }
-      target = route[routeIndex];
-      label = routeIndex === route.length - 1 ? 'Campanile safe zone' : 'Campanile trail';
+      checkpointDirections ??= makeWalkingDirections(paths, (x, z) => !isOpen(x, z));
+      target = checkpointDirections(character, points.safe);
+      label = target === points.safe ? 'Campanile safe zone' : 'Campanile trail';
     }
     const messageChanged = prompt.textContent !== message;
     if (messageChanged) prompt.textContent = message;

@@ -6,10 +6,14 @@ export function indoorDirections(room) {
   const cols = Math.ceil(width / spacing), rows = Math.ceil(depth / spacing);
   const points = new Array(cols * rows);
   function clear(a, b) {
-    const count = Math.ceil(gap(a, b) / 0.22);
+    const count = Math.ceil(gap(a, b) / 0.1);
+    let height = room.at(a.x - room.origin.x, a.z - room.origin.z);
     for (let i = 1; i <= count; i++) {
-      const x = a.x + (b.x - a.x) * i / count, z = a.z + (b.z - a.z) * i / count;
-      if (!room.open(x - room.origin.x, z - room.origin.z)) return false;
+      const x = a.x + (b.x - a.x) * i / count - room.origin.x;
+      const z = a.z + (b.z - a.z) * i / count - room.origin.z;
+      const nextHeight = room.at(x, z);
+      if (!room.open(x, z) || Math.abs(nextHeight - height) > 0.42) return false;
+      height = nextHeight;
     }
     return true;
   }
@@ -43,7 +47,7 @@ export function indoorDirections(room) {
     if (!goal || gap(target, goal) > 0.05) {
       goal = { x: target.x, z: target.z }; last = null; next = null;
     }
-    if (last && gap(last, position) < 0.4) return waypoint;
+    if (last && gap(last, position) < 0.4 && gap(position, waypoint) > 0.2) return waypoint;
     last = { x: position.x, z: position.z };
     waypoint = target;
     if (clear(position, target)) return target;

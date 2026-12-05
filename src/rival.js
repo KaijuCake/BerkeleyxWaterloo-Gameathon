@@ -87,13 +87,25 @@ export class Rival {
     this.spotted = false;
     this.path = [];
     this.planIn = 0;
+    this.stalled = 0;
+    this.progressFrom = { x: spawn.x, z: spawn.z };
   }
 
   remember(point, source) {
-    if (!this.clue || gap(point, this.clue) > 2 || source !== this.clue.source) this.planIn = 0;
+    if (!this.clue || gap(point, this.clue) > 2 || source !== this.clue.source) {
+      this.planIn = 0;
+      this.stalled = 0;
+    }
     this.clue = { x: point.x, z: point.z, source };
     this.memory = gap(this, point) / 3.7 + (source === 'sight' ? 8 : 6);
     this.state = source === 'sight' ? 'pursue' : 'investigate';
+  }
+
+  report(point, source) {
+    if (!point || this.spotted || this.clue?.source === 'sound') return false;
+    if (source === 'radio' && this.clue?.source === 'radio' && gap(point, this.clue) < 7) return false;
+    this.remember(point, source);
+    return true;
   }
 
   hear(step, world) {
@@ -124,6 +136,7 @@ export class Rival {
     if (!goal) return 0;
     const remaining = gap(this, goal);
     if (remaining < (this.spotted ? 0.64 : 0.35)) {
+      this.stalled = 0;
       this.path = [];
       this.planIn = 0;
       if (this.clue && !this.spotted) {
@@ -134,9 +147,27 @@ export class Rival {
       }
       return 0;
     }
+    // A blocked patrol stop must not pin the rival there for the rest of the loop.
+    if (gap(this, this.progressFrom) >= 0.65) {
+      this.progressFrom = { x: this.x, z: this.z };
+      this.stalled = 0;
+    } else if (!this.clue && (this.stalled += dt) >= 3) {
+      this.patrolIndex = (this.patrolIndex + 1) % this.patrol.length;
+      this.stalled = 0;
+      this.path = [];
+      this.planIn = 0;
+      return 0;
+    }
     this.planIn -= dt;
     if (this.planIn <= 0 || (!this.path.length && this.planIn < 0.4)) {
-      this.path = route(this, goal, world);
+      const waypoint = world.waypoint && !this.spotted && this.clue?.source !== 'sound' && remaining > 18
+        ? world.waypoint(this, goal) : goal;
+      this.path = route(this, waypoint, world);
+      // A mapped detour can be considerably longer than the straight-line distance to a cache.
+      if (this.clue?.source === 'cache' && Number.isFinite(waypoint.cost) && !this.clue.routed) {
+        this.clue.routed = true;
+        this.memory = Math.max(this.memory, (gap(this, waypoint) + waypoint.cost) / 3.7 + 6);
+      }
       this.planIn = this.path.length ? 1.1 : 1.8;
     }
     const waypoint = this.path[0];
@@ -146,7 +177,7 @@ export class Rival {
     }
     const turn = angleDifference(heading(this, waypoint), this.yaw);
     this.yaw += Math.max(-4.6 * dt, Math.min(4.6 * dt, turn));
-    const speed = this.spotted ? 5.6 : this.clue ? 3.7 : 1.65;
+    const speed = this.spotted ? 5.6 : this.clue ? 3.7 : 2.5;
     const next = advance(this, waypoint, dt * speed * Math.max(0, Math.cos(turn)));
     if (!clearWalk(this, next, world)) { this.path = []; return 0; }
     const moved = gap(this, next);

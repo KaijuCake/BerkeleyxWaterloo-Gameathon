@@ -162,6 +162,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   let passage = null;
   const returnRoute = [];
   let stun = 0;
+  let patrolDirections;
   const sameFloor = (a, b) => (a?.group ?? null) === (b?.group ?? null);
   function rivalWorld(room) {
     const height = room ? (x, z) => room.origin.y + room.at(x - room.origin.x, z - room.origin.z) : map.heightAt;
@@ -182,18 +183,27 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       }
       return true;
     }
-    return { height, open, opaque, clearSight, grid: room ? 0.7 : 1.8 };
+    const waypoint = room ? null : (position, goal) => {
+      patrolDirections ??= makeWalkingDirections(data.paths ?? [], (x, z) => !open(x, z));
+      return patrolDirections(position, goal);
+    };
+    return { height, open, opaque, clearSight, waypoint, grid: room ? 0.7 : 1.8 };
   }
   let world = rivalWorld(null);
+  function outsidePatrol() {
+    return [startDoor, gate, interiors.forBuilding('Doe Library')?.outside,
+      stations.find(station => station.id === 'box-glade'), towerDoor, sproul]
+      .filter(p => p && world.open(p.x, p.z));
+  }
   function seedRival(anchor) {
     for (const foe of fighters) foe.hp = 24;
     rivalRoom = passage = null;
     returnRoute.length = 0;
     stun = 0;
     world = rivalWorld(null);
-    const start = [anchor, sproul, gate].find(p => world.open(p.x, p.z)) ?? sproul;
-    const patrol = [gate, sproul, start].filter(p => world.open(p.x, p.z) && distance(start, p) > 1);
-    patrol.push(start);
+    const patrol = outsidePatrol();
+    const start = [anchor, stations.find(station => station.id === 'box-club'), gate, ...patrol]
+      .find(p => p && world.open(p.x, p.z)) ?? sproul;
     rival.reset(start, patrol);
     avatar.update(rival, world, 0, 0, { present: true, viewer: camera.position });
   }
@@ -214,6 +224,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       if (fighters[0].hp === 0) fighters[0].hp = 24;
       const ticks = Math.max(1, Math.ceil(dt / 0.065));
       for (let i = 0; i < ticks; i++) moved += rival.tick(dt / ticks, player, sneaking, world);
+      // A player may double back through a door before the rival gets there.
+      if (player && rival.spotted) passage = null;
       if (passage && distance(rival, passage.from) < 0.9) {
         const back = returnRoute.at(-1);
         if (back && sameFloor(back.intoRoom, passage.intoRoom)) returnRoute.pop();
@@ -225,7 +237,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         const arrival = passage.arrival;
         const next = rivalRoom
           ? [{ x: arrival.x, z: arrival.z - 4 }, arrival].filter(p => world.open(p.x, p.z))
-          : [sproul, gate].filter(p => world.open(p.x, p.z));
+          : outsidePatrol();
         rival.reset(arrival, next);
         rival.remember(arrival, 'sight');
         passage = null;
@@ -305,6 +317,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
 
   function dispatch(point, source = 'script') {
     target = { x: point.x, z: point.z, source };
+    if (!rivalRoom && !passage) rival.report(point, source === 'noise' ? 'radio' : 'signal');
     for (const [index, troop] of troops.entries()) {
       if (!troop.userData.deployed) {
         let base = index ? glade : sproul;
@@ -495,7 +508,12 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         say('Locked. Find the ' + key + ' key.');
       } else {
         sound?.chest();
-        say(run.lastChest === key ? '+15 tokens. The Return Key is inside. Press E to take it.' : '+15 tokens. Chest opened.');
+        const room = controls.getRoom();
+        // The cache broadcasts its own location. Outside, only its public entrance is known.
+        const clue = sameFloor(rivalRoom, room) ? stationPosition(station, room) : !rivalRoom ? room?.entry.outside : null;
+        const alerted = !passage && rival.report(clue, 'cache');
+        const reward = run.lastChest === key ? '+15 tokens. The Return Key is inside. Press E to take it.' : '+15 tokens. Chest opened.';
+        say(reward + (alerted ? ' The rival picked up the cache signal.' : ''));
       }
       return;
     }
@@ -715,12 +733,15 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     hud.timer.textContent = clock(run.timer);
     hud.timer.classList.toggle('time-low', run.timer <= 30);
     hud.location.textContent = room?.entry.plan.name ?? 'Campus · loop ' + run.loop;
-    const tracking = avatar.identifiable && (stun ? ' · RIVAL STUNNED' : rival.spotted ? ' · RIVAL SEES YOU' :
-      rival.state === 'search' ? ' · RIVAL SEARCHING' : rival.clue?.source === 'sound' ? ' · RIVAL HEARD YOU' : '');
+    const tracking = stun && avatar.identifiable ? 'RIVAL STUNNED' : rival.spotted ? 'RIVAL SEES YOU' :
+      rival.state === 'search' ? 'RIVAL SEARCHING AREA' : rival.clue?.source === 'sound' ? 'RIVAL HEARD YOU' :
+      rival.clue?.source === 'cache' ? 'RIVAL CHECKING CACHE' : rival.clue ? 'RIVAL TRACKING A LEAD' : 'RIVAL ON PATROL';
     hud.updateWallet(run, rewardOrigin);
-    hud.condition.textContent = run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '') + (trap.slow > 0 ? ' · SLOWED ' + Math.ceil(trap.slow) + 's' : '');
+    const condition = run.hp + ' ♥ · ' + tracking + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (trap.slow > 0 ? ' · SLOWED ' + Math.ceil(trap.slow) + 's' : '');
+    if (hud.condition.textContent !== condition) hud.condition.textContent = condition;
     let objective;
     let destination;
+    let destinationFloor = room?.entry.level;
     let localDirection = false;
     if (run.finalKey) {
       destination = towerDoor;
@@ -733,9 +754,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         localDirection = Boolean(room && station.area === room.entry.plan.name && station.level === room.level);
         destination = localDirection ? stationPosition(station, room) :
           station.area ? interiors.forBuilding(station.area)?.outside : station;
-        if (room && !localDirection) {
-          objective += station.area === room.entry.plan.name ? ' · North entrance floor' : ' · Exit to campus';
-        }
+        if (room && station.area === room.entry.plan.name) destinationFloor = station.level;
       }
     }
     if (searching && !room && !run.earbud) {
@@ -744,7 +763,9 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     }
     if (room && !localDirection) {
       const tower = room.entry.plan.name === 'Campanile' && run.finalKey;
-      const link = tower && room.level === 0 ? room.links.find(item => item.target === 1) : null;
+      if (tower) destinationFloor = 3;
+      const nextFloor = room.level + Math.sign(destinationFloor - room.level);
+      const link = room.links.find(item => !item.building && item.target === nextFloor);
       if (tower && room.level === 3) {
         destination = stationPosition(stations.find(item => item.id === 'bell'), room);
         localDirection = true;
@@ -752,7 +773,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         destination = { x: room.origin.x + (link?.x ?? 0),
           z: room.origin.z + (link?.z ?? room.spec.depth / 2 - 0.65) };
         localDirection = true;
-        if (!link && !objective.includes('Exit to campus')) objective += ' · Exit to campus';
+        if (link && !(tower && room.level === 0)) objective += ' · ' + link.label;
+        if (!link) objective += ' · Exit to campus';
       }
     }
     if (destination && (!room || localDirection)) {
@@ -847,6 +869,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
           const spotted = walking && monitorSees(point, troop.rotation.y, position, sneaking, profile, outside);
           if (spotted) {
             if (!state.sawPlayer && !state.sighting) say(troop.name + ' spotted you. Break sight or use V to stun.');
+            if (!state.sawPlayer && !rivalRoom && !passage) rival.report(position, 'radio');
             state.sighting = { x: position.x, z: position.z, remaining: 3.5 };
           } else if (state.sighting) {
             state.sighting.remaining -= elapsed;
