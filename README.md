@@ -11,9 +11,24 @@ npm run build
 npm run preview
 ```
 
+## Chest weapons
+
+The tutorial chest rolls from 20 draft weapons, including the Stop Sign Axe.
+All 20 share the basic attack chain while their silhouettes and names are being playtested.
+
+`npm run assets:weapons` rebuilds the game-ready GLBs from Forma source in
+`scripts/weapon-models.js`. Forma is a development-only dependency. The game
+loads the selected model with Three.js. Each grip uses the same centered
+origin, so the meshes mount directly to either mascot's animated hand.
+The export checks watertight parts, grip alignment, and attachment to the grip.
+
 Choose **Oski** (Berkeley) or **King Warrior** (Waterloo), then select **Play**. The tutorial starts with the Campanile bells, crosses through Sather Gate into a shadow campus, and ends at a Campanile checkpoint. The checkpoint and equipment save in the current browser. The original bell sound is synthesized with Web Audio and can be adjusted in Settings.
 
-Use WASD, arrow keys, or the on-screen directions to move. Hold Shift to sprint while the HUD's sprint meter has charge. On touchscreens, tap Sprint to toggle it. Stamina recovers when you stop sprinting. Press Space to jump, E to interact, F or left-click to attack, and I to open the inventory. Right-drag to look, or drag directly on touchscreens.
+Use WASD, arrow keys, or the on-screen directions to move. Hold Shift to sprint
+while the stamina meter has charge, and press Q to dodge in your movement
+direction. Press Space to jump, E to interact, and I to open the inventory.
+Right-drag to look. Touchscreens have Sprint and Dodge buttons and drag-to-look.
+Time F or left-click after each recovery to complete the four-hit attack chain.
 
 **Explore campus** opens the free-roam map, with landmark shortcuts, drag to orbit, right-drag to pan, and scroll or pinch to zoom. Both mascots follow the terrain and collide with building footprints. Building heights are estimated where source tags are missing.
 

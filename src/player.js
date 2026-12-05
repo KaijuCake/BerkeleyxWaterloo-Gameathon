@@ -103,6 +103,8 @@ export function createPlayer(reducedMotion) {
   let active = mascots.oski;
   mascots['king-warrior'].model.visible = false;
   let phase = 0;
+  let attackPose = null;
+  let dodgePose = null;
   return {
     group,
     shadow,
@@ -110,19 +112,64 @@ export function createPlayer(reducedMotion) {
       active.model.visible = false;
       active = mascots[id];
       active.model.visible = true;
+      attackPose = null;
+      dodgePose = null;
+    },
+    weaponHand() {
+      return active.limbs.find(({ side }) => side > 0).arm;
+    },
+    playAttack(index, duration) {
+      attackPose = { index, elapsed: 0, duration: Math.max(0.2, duration) };
+      dodgePose = null;
+    },
+    playDodge(side, duration) {
+      attackPose = null;
+      dodgePose = { side, elapsed: 0, duration: Math.max(0.16, duration) };
+    },
+    clearCombatPose() {
+      attackPose = null;
+      dodgePose = null;
     },
     update(dx, dz, dt) {
       const distance = Math.hypot(dx, dz);
-      if (distance > 0.0001) {
+      if (distance > 0.0001 && !dodgePose) {
         const target = Math.atan2(-dx, -dz);
         const turn = Math.atan2(Math.sin(target - group.rotation.y), Math.cos(target - group.rotation.y));
         group.rotation.y += turn * (reducedMotion ? 1 : Math.min(1, dt * 16));
       }
+      if (attackPose) {
+        attackPose.elapsed += dt;
+        if (attackPose.elapsed >= attackPose.duration) attackPose = null;
+      }
+      if (dodgePose) {
+        dodgePose.elapsed += dt;
+        if (dodgePose.elapsed >= dodgePose.duration) dodgePose = null;
+      }
       phase = (phase + distance * 5) % (2 * Math.PI);
       const stride = distance > 0.0001 && !reducedMotion ? 0.49 * Math.sin(phase) : 0;
       for (const { arm, leg, side } of active.limbs) {
-        arm.rotation.x = stride * side * 0.8;
-        leg.rotation.x = -stride * side;
+        let armSwing = stride * side * 0.8;
+        let armSplay = 0;
+        let legSwing = -stride * side;
+        if (attackPose) {
+          const progress = attackPose.elapsed / attackPose.duration;
+          const attackingSide = attackPose.index === 2 ? -1 : 1;
+          let punch = 0;
+          if (progress < 0.25) punch = -0.45 * progress / 0.25;
+          else if (progress < 0.45) punch = -0.45 + 1.88 * (progress - 0.25) / 0.2;
+          else punch = 1.43 * Math.max(0, (1 - progress) / 0.55);
+          if (side === attackingSide) armSwing += punch;
+          else if (attackPose.index === 4) armSwing -= 0.34 * Math.sin(progress * Math.PI);
+        }
+        if (dodgePose) {
+          const progress = dodgePose.elapsed / dodgePose.duration;
+          const pulse = Math.sin(progress * Math.PI);
+          armSwing -= 0.58 * pulse;
+          armSplay = side * (0.42 + Math.abs(dodgePose.side) * 0.28) * pulse;
+          legSwing -= (side === (dodgePose.side < 0 ? -1 : 1) ? 1 : -1) * 0.34 * pulse;
+        }
+        arm.rotation.set(armSwing, 0, armSplay);
+        leg.rotation.x = legSwing;
       }
     },
   };

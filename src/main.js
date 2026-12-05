@@ -260,12 +260,18 @@ async function start() {
   window.addEventListener('keyup', (event) => {
     keys.delete(event.code);
     sprintKeys.delete(event.code);
+    if (event.code === 'KeyF') story.releaseAttack();
   });
+  window.addEventListener('pointerup', (event) => {
+    if (event.button === 0) story.releaseAttack();
+  });
+  window.addEventListener('pointercancel', () => story.releaseAttack());
   window.addEventListener('blur', () => {
     keys.clear();
     sprintKeys.clear();
     drag = null;
     jumpRequested = false;
+    story.releaseAttack();
     story.cancelTouchSprint();
   });
   for (const button of walkPad.querySelectorAll('button')) {
@@ -330,12 +336,36 @@ async function start() {
       if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
       drag = null;
     },
+    getDodgeDirection: () => {
+      let right = 0;
+      let forward = 0;
+      for (const key of keys) {
+        const axes = directions.get(key);
+        if (!axes) continue;
+        right += axes[0];
+        forward += axes[1];
+      }
+      const length = Math.hypot(right, forward);
+      if (length > 0) {
+        return new THREE.Vector3(
+          (Math.cos(yaw) * right - Math.sin(yaw) * forward) / length,
+          0,
+          (-Math.sin(yaw) * right - Math.cos(yaw) * forward) / length,
+        );
+      }
+      const facing = camera.getWorldDirection(new THREE.Vector3());
+      facing.y = 0;
+      return facing.lengthSq() > 0.001
+        ? facing.normalize()
+        : new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    },
   });
 
   function draw(time) {
     const dt = Math.min(0.05, (time - (previousTime || time)) / 1000);
     previousTime = time;
     if (mode === 'walk' && !story.blocksMovement()) {
+      const dodgeDelta = story.dodgeMovement(dt);
       let right = 0;
       let forward = 0;
       for (const key of keys) {
@@ -348,14 +378,17 @@ async function start() {
       const previousX = playerPosition.x;
       const previousY = playerPosition.y;
       const previousZ = playerPosition.z;
+      let moveX = dodgeDelta.x;
+      let moveZ = dodgeDelta.z;
       if (motion) {
         const pace = (sprinting ? 13 : 8) * dt / motion;
-        const x = (Math.cos(yaw) * right - Math.sin(yaw) * forward) * pace;
-        const z = (-Math.sin(yaw) * right - Math.cos(yaw) * forward) * pace;
-        moveOnGround(playerPosition, x, z, map);
+        moveX += (Math.cos(yaw) * right - Math.sin(yaw) * forward) * pace;
+        moveZ += (-Math.sin(yaw) * right - Math.cos(yaw) * forward) * pace;
       }
+      const moved = motion > 0 || Math.hypot(dodgeDelta.x, dodgeDelta.z) > 0;
+      if (moved) moveOnGround(playerPosition, moveX, moveZ, map);
       story.trackSprint(dt, sprinting && Math.hypot(playerPosition.x - previousX, playerPosition.z - previousZ) > 0.001);
-      const ground = motion ? playerPosition.y : map.heightAt(playerPosition.x, playerPosition.z);
+      const ground = moved ? playerPosition.y : map.heightAt(playerPosition.x, playerPosition.z);
       if (jumpRequested && grounded) {
         verticalSpeed = JUMP_SPEED;
         grounded = false;

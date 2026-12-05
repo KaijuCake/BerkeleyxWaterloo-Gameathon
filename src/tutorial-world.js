@@ -142,7 +142,7 @@ export function createTutorialWorld(scene, map, player, points) {
     group.add(signal);
     group.visible = false;
     signal.visible = false;
-    return { group, body, eyes, torso, left, right, signal, origin: point, hp: 2, cooldown: 0, hit: 0 };
+    return { group, body, eyes, torso, left, right, signal, origin: point, hp: 24, cooldown: 0, hit: 0, hitColor: 0xb0699e };
   });
 
   return { root, portal, outer, swirl, chest, lid, chestLight, safe, beacon, crystal, weapon, dust, enemies };

@@ -1,3 +1,5 @@
+import { chestWeapons } from './weapons.js';
+
 const slots = [
   ['weapon', 'Weapon'], ['helmet', 'Helmet'], ['torso', 'Torso'], ['leggings', 'Leggings'],
   ['boots', 'Boots'], ['accessory1', 'Accessory 1'], ['accessory2', 'Accessory 2'], ['accessory3', 'Accessory 3'],
@@ -7,6 +9,7 @@ const items = {
   hood: { name: 'Scout hood', slot: 'helmet' },
   boots: { name: 'Trail boots', slot: 'boots' },
   charm: { name: 'Bell charm', slot: 'accessory' },
+  ...Object.fromEntries(chestWeapons.map((weapon) => [weapon.id, weapon])),
 };
 
 export function createInventory(equipment, backpack, onChange) {
@@ -18,10 +21,11 @@ export function createInventory(equipment, backpack, onChange) {
     button.textContent = label;
     button.disabled = !item;
     const caption = document.createElement('span');
-    caption.textContent = item ?? 'Empty';
+    caption.textContent = item?.name ?? 'Empty';
     button.append(caption);
     if (item) {
       button.setAttribute('aria-label', description);
+      if (item.quip) button.title = item.quip;
       button.addEventListener('click', action);
     }
     container.append(button);
@@ -44,18 +48,18 @@ export function createInventory(equipment, backpack, onChange) {
     backpack.replaceChildren();
     for (const [key, label] of slots) {
       const id = worn.get(key);
-      const item = items[id]?.name;
+      const item = items[id];
       tile(equipment, label, item, () => {
         worn.delete(key);
         bag.add(id);
         refresh();
-      }, `Unequip ${item}`);
+      }, `Unequip ${item?.name}`);
     }
     const packed = [...bag];
     for (let i = 0; i < 4; i++) {
       const id = packed[i];
       const item = items[id];
-      tile(backpack, 'Backpack', item?.name, () => equip(id), `Equip ${item?.name}`);
+      tile(backpack, 'Backpack', item, () => equip(id), `Equip ${item?.name}`);
     }
     if (!focused?.isConnected) {
       (backpack.querySelector('button:enabled') ?? equipment.querySelector('button:enabled'))?.focus();
@@ -64,7 +68,8 @@ export function createInventory(equipment, backpack, onChange) {
   }
 
   return {
-    hasWeapon: () => worn.get('weapon') === 'blade',
+    hasWeapon: () => worn.has('weapon'),
+    weapon: () => worn.get('weapon'),
     defense: () => Number(worn.has('helmet')) + Number(worn.has('boots')),
     snapshot: () => ({ worn: [...worn], bag: [...bag] }),
     reset(saved) {
