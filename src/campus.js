@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildMlkApproach } from './mlk-approach.js';
 import { makeTrees } from './campus-trees.js';
 import { addTelegraphSidewalks, makeTelegraphSidewalks } from './street-collision.js';
 import { addSproulStructures, makeGround, makeSproulSurface } from './sproul.js';
@@ -100,7 +101,10 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
   const datum = 8 - lowest;
   const terrain = makeSproulSurface(sproul, baseHeightAt, datum, campusTerrain);
   const sidewalk = makeTelegraphSidewalks(data.paths ?? [], terrain.terrainAt);
+  const approach = buildMlkApproach(group, terrain.heightAt, art);
   const heightAt = (x, z) => {
+    const entry = approach.heightAt(x, z);
+    if (entry !== null) return entry;
     const ground = terrain.heightAt(x, z);
     const paving = sidewalk.heightAt(x, z);
     return paving === null ? ground : Math.max(ground, paving);
@@ -112,7 +116,8 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
   backing.receiveShadow = true;
   group.add(backing, groundMesh);
   addTelegraphSidewalks(group, sidewalk.panels, art);
-  const borderBlocked = addSproulStructures(group, terrain, art);
+  const sproulBorder = addSproulStructures(group, terrain, art);
+  const borderBlocked = (x, z, radius) => approach.blocked(x, z, radius) || sproulBorder(x, z, radius);
 
   const buildings = data.buildings.map((building) => {
     const [rim] = building.rings;
@@ -298,5 +303,5 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
       !holes.some((hole) => contains(hole, x, z)));
     return grass ? 'grass' : 'pavement';
   }
-  return { group, heightAt, buildings, landmarks, blocked, borderBlocked, footingAt, bounds: data.bounds };
+  return { group, heightAt, buildings, landmarks, blocked, borderBlocked, footingAt, mlkEntryFloor: approach.floor, bounds: data.bounds };
 }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mlkEastDoor } from './mlk-approach.js';
 import { assetUrl } from './campus-materials.js';
 
 export async function loadLandmarkModel(file = 'landmarks.glb') {
@@ -58,7 +59,9 @@ export function addPlazaLandmarks(map, model, art, layout) {
   const { portico, fountain, mlk, planter, roof, signal, seat, backrest } =
     batchParts(model, art, ['portico', 'fountain', 'mlk', 'planter', 'roof', 'signal', 'seat', 'backrest']);
   place(map, portico, 'Sproul Hall portico', -120.5, 192.19, -1.397);
-  place(map, mlk, 'MLK Student Union canopy', -157.3, 236.95, 1.725, map.heightAt(-151, 236.95));
+  place(map, mlk, 'MLK east entrance and arcade', mlkEastDoor.x, mlkEastDoor.z, mlkEastDoor.facing, map.mlkEntryFloor);
+  map.hasMlkArcade = true;
+  map.entryGlass = art.masonry.entry_glass;
   place(map, fountain, "Ludwig's Fountain", ...layout.fountain, 0);
 
   const sproulHall = map.buildings.find(({ id }) => id === 'w24025028');
@@ -115,7 +118,7 @@ export async function loadDaySky() {
   }
 }
 
-export function makeLighting(scene, sky, renderer) {
+export function makeLighting(scene, sky, renderer, map) {
   const day = new THREE.Color(0xc6dceb);
   const night = new THREE.Color(0x374461);
   scene.background = sky ?? day;
@@ -138,6 +141,26 @@ export function makeLighting(scene, sky, renderer) {
 
   const shadowCenter = new THREE.Vector3(Infinity, Infinity, Infinity);
   let lastExtent = 0;
+  const entryReflections = new Map();
+  function reflectPlaza(nightView) {
+    if (!entryReflections.has(nightView)) {
+      const target = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType });
+      const probe = new THREE.CubeCamera(0.15, 170, target);
+      const outward = 2.10;
+      probe.position.set(mlkEastDoor.x + Math.sin(mlkEastDoor.facing) * outward, map.mlkEntryFloor + 2.0,
+        mlkEastDoor.z + Math.cos(mlkEastDoor.facing) * outward);
+      map.entryGlass.visible = false;
+      try {
+        probe.update(renderer, scene);
+      } finally {
+        map.entryGlass.visible = true;
+      }
+      entryReflections.set(nightView, target);
+    }
+    map.entryGlass.envMap = entryReflections.get(nightView).texture;
+    map.entryGlass.envMapIntensity = 1.65;
+    map.entryGlass.needsUpdate = true;
+  }
   function update(camera, focus, walking, playing) {
     scene.fog.density = playing ? (walking ? 0.0021 : 0.00075) : (walking ? 0.00075 : 0.00033);
     const extent = walking ? 117 : 335;
@@ -149,6 +172,11 @@ export function makeLighting(scene, sky, renderer) {
       Object.assign(sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent });
       sun.shadow.camera.updateProjectionMatrix();
       renderer.shadowMap.needsUpdate = true;
+    }
+    if (map?.entryGlass && map.group.visible && walking &&
+      Math.hypot(focus.x - mlkEastDoor.x, focus.z - mlkEastDoor.z) < 42 &&
+      (!entryReflections.has(playing) || map.entryGlass.envMap !== entryReflections.get(playing).texture)) {
+      reflectPlaza(playing);
     }
     if (playing) {
       beam.position.copy(camera.position);

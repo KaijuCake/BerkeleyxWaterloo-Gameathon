@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clearMlkLanding } from './mlk-approach.js';
 import { assetUrl } from './campus-materials.js';
 import { boundaryLine, makeBoundaryCollision } from './street-collision.js';
 
@@ -28,7 +29,7 @@ export async function loadSproul() {
     // Keep both mapped rows and open the inner pedestrian avenue between them.
     const clearance = Math.max(0, axis.width / 2 - Math.abs(offset));
     const adjustment = Math.min(clearance, 2.45) * (offset < 0 ? -1 : 1);
-    return [x + adjustment * axis.dz, z - adjustment * axis.dx];
+    return clearMlkLanding(x + adjustment * axis.dz, z - adjustment * axis.dx);
   });
   return { ...layout, planes };
 }

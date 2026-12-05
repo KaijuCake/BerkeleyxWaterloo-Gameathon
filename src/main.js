@@ -55,7 +55,7 @@ async function start() {
   addArchitecturalFacades(map, facadeModel, art);
   const scene = new THREE.Scene();
   scene.add(map.group);
-  const lighting = makeLighting(scene, sky, renderer);
+  const lighting = makeLighting(scene, sky, renderer, map);
   const interiors = configureInteriors(map, scene, interiorModel, art);
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
@@ -234,7 +234,7 @@ async function start() {
   }
 
   function captureMouse() {
-    if (!canvas.requestPointerLock || document.pointerLockElement === canvas) return;
+    if (matchMedia('(pointer: coarse)').matches || !canvas.requestPointerLock || document.pointerLockElement === canvas) return;
     try {
       canvas.requestPointerLock()?.catch(() => {});
     } catch {

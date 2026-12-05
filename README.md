@@ -45,6 +45,8 @@ forma eval --strict --scene --out public/models/facades.glb assets/facades.forma
 
 ### Interior references
 
+The Sproul-side MLK model uses the published east entrance and upper atrium photographs for its approach, stair proportions, window mullions and furniture. The atrium photograph is taken from the upper overlook. Camera stations and unstated dimensions are estimated. [UC Berkeley east entrance photograph](https://odac.berkeley.edu/sites/default/files/buildings-2/buildings-2/MLK-Entrance-Sproul-Side.jpg) · [Alan Karchmer's atrium photograph](https://www.moorerubleyudell.com/wp-content/uploads/2025/01/385-UCB_0071.jpg) · [In-game entrance](docs/review/sproul-approach.jpg) · [In-game atrium](docs/review/atrium-overlook.jpg)
+
 - [MLK and Eshleman public floor maps](https://creativelab.berkeley.edu/wp-content/uploads/2023/02/Monitors-Map-MLK-Eshleman.pdf) · [MLK main floor and Pauley Ballroom](https://ctml.berkeley.edu/sites/default/files/pauley_navigation_map.pdf)
 - [MLK interior photography](https://eventservices.berkeley.edu/gallery/) · [Lower Sproul architect's interior photographs](https://www.moorerubleyudell.com/project/lower-sproul-redevelopment-mlk-building/) · [Pauley Ballroom interiors](https://eventservices.berkeley.edu/venues/indoor-venues/mlk-building/pauley-ballroom/)
 - [Doe North Entrance, Morrison and Reference Hall](https://guides.lib.berkeley.edu/subject-guide/english/tour) · [Wheeler lobby and auditorium](https://dac.berkeley.edu/wayfinding/campus-buildings/wheeler-hall) · [Dwinelle entries and levels](https://dac.berkeley.edu/wayfinding/campus-buildings/dwinelle-hall)

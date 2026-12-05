@@ -329,8 +329,8 @@ export async function loadCampusArt(renderer, data, sproul) {
   function material(type, maps, options, code, normalStrength) {
     const terrain = type === 'terrain';
     const building = type === 'facade';
-    const uv = type === 'stone' || building ? 'masonryCoords()' : 'vCampusWorld.xz';
-    const tileMeters = { terrain: 2.6, stone: 3.6, facade: 4.4 }[type];
+    const uv = terrain ? 'vCampusWorld.xz' : 'masonryCoords()';
+    const tileMeters = { terrain: 2.6, stone: 3.6, facade: 4.4, brick: 1.2, concrete: 1.65 }[type];
     const result = new THREE.MeshStandardMaterial(options);
     result.customProgramCacheKey = () => 'campus-' + type;
     result.onBeforeCompile = (shader) => {
@@ -445,6 +445,29 @@ export async function loadCampusArt(renderer, data, sproul) {
   `, 0.55);
 
   const masonry = { granite: makeMasonry(0xcac1b1), marble: makeMasonry(0xe4ded3) };
+  masonry.entry_glass = new THREE.MeshPhysicalMaterial({
+    color: 0xa2b7be, metalness: 0.38, roughness: 0.10,
+    clearcoat: 1.0, clearcoatRoughness: 0.06, reflectivity: 0.95,
+    transparent: true, opacity: 0.48, depthWrite: false,
+  });
+  masonry.arcade_concrete = material('concrete', stone, { color: 0xbcb8ab, roughness: 0.86 }, /* glsl */`
+    vec2 shutter = masonryCoords() / vec2(2.44, 1.22);
+    vec2 cell = fract(shutter);
+    vec2 edge = min(cell, 1.0 - cell);
+    vec2 joint = smoothstep(vec2(0.001), vec2(0.003) + fwidth(shutter), edge);
+    float value = dot(photoDetail, vec3(0.21,0.72,0.07));
+    diffuseColor.rgb *= (0.73 + value * 0.65) * mix(0.83,1.0,min(joint.x,joint.y));
+    vec2 tie = (fract(shutter * 2.0) - 0.5) * vec2(1.22,0.61);
+    diffuseColor.rgb *= 1.0 - 0.24 * (1.0 - smoothstep(0.011, 0.019 + length(fwidth(tie)), length(tie)));
+  `, 0.22);
+  masonry.mlk_brick = material('brick', stone, { color: 0x785449, roughness: 0.90 }, /* glsl */`
+    vec2 course = masonryCoords() / vec2(0.238, 0.078);
+    course.x += mod(floor(course.y), 2.0) * 0.5;
+    vec2 joint = min(fract(course), 1.0 - fract(course));
+    vec2 face = smoothstep(vec2(0.015, 0.038), vec2(0.025, 0.056) + fwidth(course), joint);
+    vec3 clay = diffuseColor.rgb * (0.83 + 0.23 * noiseCell(floor(course))) * (0.78 + photoDetail * 0.8);
+    diffuseColor.rgb = mix(vec3(0.160, 0.113, 0.095), clay, min(face.x, face.y));
+  `, 0.32);
   let canopyAt = null;
   if (aerial) {
     const { width, height } = aerial.image;
