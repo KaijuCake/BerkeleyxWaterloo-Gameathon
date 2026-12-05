@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local audio review for the playable Flip Side: Berkeley prototype.">
+  <title>Flip Side: Berkeley — Audio Review</title>
+  <link rel="stylesheet" href="review.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="#top">FLIP SIDE <span>BERKELEY</span></a>
+    <nav aria-label="Page sections"><a href="#features">Scene mixes</a><a href="#library">Sound library</a><a href="cue-sheet.csv" download>Cue sheet</a></nav>
+  </header>
+  <main class="wrap" id="top">
+    <div class="layout">
+      <div class="stage">
+        <section class="intro">
+          <p class="caps">UC BERKELEY / AUDIO REVIEW</p>
+          <h1>Hear the<br><i>Flip Side.</i></h1>
+          <p>Start in daylight. Hear what changes when the Campanile rings.</p>
+        </section>
+        <section id="features" aria-labelledby="features-title" class="section">
+          <div class="sep"><h2 id="features-title">Scene mixes</h2><p>Start here</p></div>
+          <div id="featured" class="featured"></div>
+        </section>
+        <section id="library" aria-labelledby="library-title" class="section">
+          <div class="sep"><h2 id="library-title">Sound library</h2><p id="result-count" aria-live="polite"></p></div>
+          <div id="groups" class="groups" role="group" aria-label="Sound categories"></div>
+          <label class="search">Search sounds<input type="search" id="query" placeholder="Doe, stairs, key, monster…" autocomplete="off"></label>
+          <div id="results" class="results"></div>
+          <p id="empty" hidden>No sounds match these filters.</p>
+        </section>
+      </div>
+      <aside class="player" aria-label="Audio player">
+        <div class="player-art" aria-hidden="true">
+          <span class="orb"></span><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+          <span class="ground"></span><span class="artinset"></span>
+          <span class="locator" id="art-title">CAMPANILE</span>
+        </div>
+        <div class="player-main">
+          <div class="player-heading">
+            <div><p id="category" class="caps">BELL A/B</p><h2 id="selected-title">Campanile Bell</h2></div>
+            <button id="play" class="play-main" type="button">Play</button>
+          </div>
+          <p id="selected-description" class="description"></p>
+          <audio id="audio" preload="none" controls aria-label="Selected sound playback"></audio>
+          <div class="controls">
+            <button id="stop" type="button">Stop</button>
+            <label><input id="loop" type="checkbox"> Loop</label>
+            <a id="download" download>Download clip</a>
+          </div>
+          <div class="comparison" role="group" aria-label="Campanile bell comparison">
+            <button type="button" id="compare-a" aria-pressed="false">A · Previous</button>
+            <button type="button" id="compare-b" aria-pressed="true">B · Recorded bronze</button>
+          </div>
+          <div id="timeline" class="timeline" aria-label="Scene cue timeline"></div>
+          <p id="caption" class="caption" hidden></p>
+          <p id="notice" class="notice" role="status" hidden></p>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <p>Playable baseline <strong>sritej · 37053426</strong></p>
+      <p><a href="cue-sheet.json" download>JSON cue sheet</a><a href="credits.html">Credits and audio sources</a></p>
+    </footer>
+  </main>
+</body>
+</html>
