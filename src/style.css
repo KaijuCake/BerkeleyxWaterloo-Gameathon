@@ -26,6 +26,7 @@ h2 { margin: 0 0 12px; font-size: 1rem; }
 .viewport { position: relative; min-width: 0; min-height: 0; background: var(--canvas); isolation: isolate; overflow: clip; }
 .viewport canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .viewport canvas:active { cursor: grabbing; }
+.viewport[data-mode="walk"] canvas { cursor: default; }
 .sidebar { display: flex; flex-direction: column; min-height: 0; padding: 20px 16px 12px; border-left: 1px solid var(--edge); background: var(--paper); }
 .characters { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; margin: 0 0 16px; }
 .characters button { min-height: 52px; padding: 4px 8px; background: transparent; border: 1px solid var(--edge); border-radius: var(--radius); text-align: left; font-size: .875rem; font-weight: 650; }

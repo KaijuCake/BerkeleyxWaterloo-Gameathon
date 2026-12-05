@@ -11,7 +11,7 @@ npm run build
 npm run preview
 ```
 
-Map mode supports dragging to orbit, right-dragging to pan, scroll or pinch to zoom, and landmark shortcuts. Choose **Oski** (Berkeley) or **King Warrior** (Waterloo) to enter Walk mode. You can switch characters mid-walk without changing position. Use WASD, arrow keys, or the on-screen directions to move and drag to rotate the camera. Both mascots follow the terrain and collide with building footprints. Building heights are estimated where source tags are missing.
+Map mode supports dragging to orbit, right-dragging to pan, scroll or pinch to zoom, and landmark shortcuts. Choose **Oski** (Berkeley) or **King Warrior** (Waterloo) to enter Walk mode. You can switch characters mid-walk without changing position. Use WASD, arrow keys, or the on-screen directions to move and press Space to jump. Hold the right mouse button and drag to look, or drag directly on a touchscreen. Both mascots follow the terrain and collide with building footprints. Building heights are estimated where source tags are missing.
 
 ## Model placement
 

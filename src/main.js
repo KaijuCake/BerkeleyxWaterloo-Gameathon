@@ -8,6 +8,8 @@ import './style.css';
 const get = (id) => document.getElementById(id);
 const viewport = get('viewport');
 const status = get('status');
+const JUMP_SPEED = 6.6;
+const GRAVITY = 19.6;
 const directions = new Map([
   ['KeyW', [0, 1]], ['ArrowUp', [0, 1]], ['KeyS', [0, -1]], ['ArrowDown', [0, -1]],
   ['KeyA', [-1, 0]], ['ArrowLeft', [-1, 0]], ['KeyD', [1, 0]], ['ArrowRight', [1, 0]],
@@ -22,9 +24,10 @@ async function start() {
   const player = createPlayer(reducedMotion);
   const playerPosition = player.group.position;
   player.group.visible = false;
+  player.shadow.visible = false;
   scene.background = new THREE.Color(0xe8e7dc);
   scene.fog = new THREE.Fog(0xe8e7dc, 520, 1800);
-  scene.add(map.group, player.group, new THREE.HemisphereLight(0xfffcf2, 0x797e68, 2));
+  scene.add(map.group, player.group, player.shadow, new THREE.HemisphereLight(0xfffcf2, 0x797e68, 2));
   const sunlight = new THREE.DirectionalLight(0xfff1d7, 2.1);
   sunlight.position.set(-530, 720, -260);
   scene.add(sunlight);
@@ -69,6 +72,9 @@ async function start() {
   let drag = null;
   let frame = 0;
   let previousTime = 0;
+  let verticalSpeed = 0;
+  let grounded = true;
+  let jumpRequested = false;
 
   function resetMap() {
     const target = map.landmarks[0] ?? { x: 0, z: 0 };
@@ -91,6 +97,9 @@ async function start() {
     let fallback = null;
     function place(x, z) {
       playerPosition.set(x, map.heightAt(x, z), z);
+      verticalSpeed = 0;
+      grounded = true;
+      jumpRequested = false;
       yaw = Math.atan2(x - target.x, z - target.z);
       pitch = -0.16;
       player.group.rotation.y = yaw;
@@ -169,12 +178,13 @@ async function start() {
     zoomIn.disabled = walking;
     zoomOut.disabled = walking;
     walkPad.hidden = !walking;
-    get('instructions').innerHTML = walking ? 'WASD or arrow keys to move<br>Drag to look' : 'Drag to rotate · Scroll to zoom<br>Right-drag to pan';
+    get('instructions').innerHTML = walking ? 'WASD or arrows to move<br>Space to jump<br>Right-drag to look' : 'Drag to rotate · Scroll to zoom<br>Right-drag to pan';
     if (walking) {
       walkTo(selected);
       canvas.focus({ preventScroll: true });
     } else {
       player.group.visible = false;
+      player.shadow.visible = false;
       if (selected) focus(selected);
       else resetMap();
     }
@@ -209,6 +219,7 @@ async function start() {
       player.select(button.dataset.mascot);
       for (const choice of characterButtons) choice.setAttribute('aria-pressed', String(choice === button));
       setMode('walk');
+      canvas.focus({ preventScroll: true });
     });
   }
   zoomIn.addEventListener('click', () => zoom(0.79));
@@ -219,12 +230,18 @@ async function start() {
   });
 
   window.addEventListener('keydown', (event) => {
-    if (mode !== 'walk' || !directions.has(event.code) || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (mode !== 'walk' || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.code === 'Space' && !event.target.closest?.('button, a')) {
+      event.preventDefault();
+      if (!event.repeat && grounded) jumpRequested = true;
+      return;
+    }
+    if (!directions.has(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
   });
   window.addEventListener('keyup', (event) => keys.delete(event.code));
-  window.addEventListener('blur', () => { keys.clear(); drag = null; });
+  window.addEventListener('blur', () => { keys.clear(); drag = null; jumpRequested = false; });
   for (const button of walkPad.querySelectorAll('button')) {
     const { key } = button.dataset;
     button.addEventListener('pointerdown', (event) => {
@@ -239,12 +256,18 @@ async function start() {
     button.addEventListener('blur', () => keys.delete(key));
   }
   canvas.addEventListener('pointerdown', (event) => {
-    if (mode !== 'walk' || event.button !== 0 || drag) return;
+    const lookButton = event.pointerType === 'mouse' ? 2 : 0;
+    if (mode !== 'walk' || event.button !== lookButton || drag) return;
     canvas.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
   canvas.addEventListener('pointermove', (event) => {
     if (drag?.id !== event.pointerId) return;
+    if (event.pointerType === 'mouse' && (event.buttons & 2) === 0) {
+      drag = null;
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      return;
+    }
     yaw -= (event.clientX - drag.x) * 0.004;
     pitch = THREE.MathUtils.clamp(pitch - (event.clientY - drag.y) * 0.004, -1.15, 0.3);
     drag.x = event.clientX;
@@ -252,6 +275,9 @@ async function start() {
   });
   canvas.addEventListener('lostpointercapture', (event) => {
     if (drag?.id === event.pointerId) drag = null;
+  });
+  canvas.addEventListener('contextmenu', (event) => {
+    if (mode === 'walk') event.preventDefault();
   });
 
   const resize = () => {
@@ -278,6 +304,7 @@ async function start() {
       }
       const motion = Math.hypot(right, forward);
       const previousX = playerPosition.x;
+      const previousY = playerPosition.y;
       const previousZ = playerPosition.z;
       if (motion) {
         const pace = 8 * dt / motion;
@@ -285,8 +312,24 @@ async function start() {
         const z = (-Math.sin(yaw) * right - Math.cos(yaw) * forward) * pace;
         moveOnGround(playerPosition, x, z, map);
       }
+      const ground = motion ? playerPosition.y : map.heightAt(playerPosition.x, playerPosition.z);
+      if (jumpRequested && grounded) {
+        verticalSpeed = JUMP_SPEED;
+        grounded = false;
+      }
+      jumpRequested = false;
+      if (!grounded) {
+        verticalSpeed -= GRAVITY * dt;
+        playerPosition.y = Math.max(ground, previousY + verticalSpeed * dt);
+        if (playerPosition.y === ground && verticalSpeed <= 0) {
+          grounded = true;
+          verticalSpeed = 0;
+        }
+      }
       player.update(playerPosition.x - previousX, playerPosition.z - previousZ, dt);
       updateWalkCamera();
+      player.shadow.visible = player.group.visible;
+      player.shadow.position.set(playerPosition.x, ground + 0.13, playerPosition.z);
     } else {
       orbit.update(dt);
     }

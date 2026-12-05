@@ -63,8 +63,6 @@ export function createPlayer(reducedMotion) {
     new THREE.MeshBasicMaterial({ color: 0x383326, transparent: true, opacity: 0.23, depthWrite: false }),
   );
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.13;
-  group.add(shadow);
 
   function createMascot(name, outfit, buildHead) {
     const model = new THREE.Group();
@@ -107,6 +105,7 @@ export function createPlayer(reducedMotion) {
   let phase = 0;
   return {
     group,
+    shadow,
     select(id) {
       active.model.visible = false;
       active = mascots[id];
