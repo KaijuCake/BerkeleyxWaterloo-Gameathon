@@ -670,8 +670,9 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     audio.rift();
   }
 
+  const riftProgress = () => Math.min(stageTime / 2.55, 1);
   function updateRift() {
-    const fraction = Math.min(stageTime / 2.55, 1);
+    const fraction = riftProgress();
     world.portal.scale.set(0.86 * (0.67 + fraction * 0.33), 0.67 + fraction * 0.33, 1);
     world.swirl.rotation.z = -stageTime * 3.2;
     world.outer.rotation.z = stageTime * 2;
@@ -853,6 +854,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     get invulnerable() { return invulnerable > 0; },
     get defense() { return inventory.defense(); },
     get night() { return dark; },
+    get riftProgress() { return session === 'game' && phase === 'rift' ? riftProgress() : null; },
     syncMute() { sound.checked = !campusSound.muted; audio.setVolume(); },
     canSprint: (shiftHeld) => session === 'game' && !exhausted && stamina > 0 && (shiftHeld || touchSprint),
     trackSprint,

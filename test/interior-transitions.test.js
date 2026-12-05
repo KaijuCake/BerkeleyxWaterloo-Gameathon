@@ -19,7 +19,7 @@ test('exterior doors, floor changes and skybridges land on the correct walkable 
   const art = { indoor: { wood: null, tile: null }, masonry: {}, bark: null, leaves: null };
   const data = JSON.parse(readFileSync(new URL('../public/campus.json', import.meta.url)));
   const map = makeCampus(data, art, true, null, {});
-  const interiors = configureInteriors(map, new Scene(), null, art);
+  const interiors = configureInteriors(map, new Scene(), null, art, 0.28);
 
   for (const plan of INTERIOR_PLANS) {
     const doors = interiors.entries.filter(entry => entry.plan === plan);

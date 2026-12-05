@@ -20,6 +20,7 @@ export function createCampusAudio(assetUrl) {
   const loading = new Map();
   const score = { gain: 0.45, wanted: null, active: null, requested: null };
   const ambience = { gain: 0.58, wanted: null, active: null, requested: null };
+  const lamp = { gain: 0, wanted: null, active: null, requested: null };
   let nextAreaCheck = 0;
   let area = null;
   let pursuitUntil = 0;
@@ -82,7 +83,7 @@ export function createCampusAudio(assetUrl) {
       layer.active.gain.gain.setTargetAtTime(layer.gain, mixer.context.currentTime, 0.25);
     });
   }
-  function syncMusic() { syncLayer(score); syncLayer(ambience); }
+  function syncMusic() { syncLayer(score); syncLayer(ambience); syncLayer(lamp); }
   function sync() {
     if (mixer.output) mixer.output.gain.setTargetAtTime(mixer.silent ? 0 : 0.45 * volume, mixer.context.currentTime, 0.025);
     syncMusic();
@@ -96,7 +97,8 @@ export function createCampusAudio(assetUrl) {
         mixer.output = mixer.context.createGain();
         mixer.output.gain.value = 0.45 * volume;
         mixer.output.connect(mixer.context.destination);
-        for (const clip of ['flip-side-entry', 'chest-key', 'key-gain', 'paving-walk-01', 'bell-campanile']) {
+        for (const clip of ['flip-side-entry', 'chest-key', 'key-gain', 'paving-walk-01', 'bell-campanile',
+          'lighting/lamp-short', 'lighting/lamp-relay']) {
           void load(clip + '.m4a');
         }
       } catch { return; }
@@ -140,6 +142,13 @@ export function createCampusAudio(assetUrl) {
   document.addEventListener('visibilitychange', sync);
   return {
     unlock, update, cue, footstep,
+    setLampHum(level) {
+      if (level === lamp.gain) return;
+      if (lamp.active) lamp.active.gain.gain.setTargetAtTime(level, mixer.context.currentTime, 0.06);
+      lamp.gain = level;
+      lamp.wanted = level > 0.001 ? 'lighting/lamp-hum' : null;
+      syncLayer(lamp);
+    },
     get muted() { return muted; },
     setMuted(value) {
       muted = value;

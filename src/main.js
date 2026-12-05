@@ -7,6 +7,7 @@ import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './ryan-game.js';
 import { createCampusAudio } from './campus-audio.js';
+import { createCampusLighting } from './lighting/director.js';
 import { createPlayer } from './player.js';
 import { createTutorial } from './tutorial.js';
 import { createTokenWallet } from './token-wallet.js';
@@ -60,7 +61,7 @@ async function start() {
   const scene = new THREE.Scene();
   scene.add(map.group);
   const lighting = makeLighting(scene, sky, renderer, map);
-  const interiors = configureInteriors(map, scene, interiorModel, art);
+  const interiors = configureInteriors(map, scene, interiorModel, art, playerRadius);
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', '3D campus view');
@@ -87,6 +88,7 @@ async function start() {
 
   const keys = new Set();
   const sound = createCampusAudio(assetUrl);
+  const campusLighting = createCampusLighting({ scene, map, renderer, ...lighting, sound, art, reducedMotion });
   const mute = get('mute-sound');
   mute.setAttribute('aria-pressed', String(sound.muted));
   mute.addEventListener('click', () => {
@@ -715,7 +717,13 @@ async function start() {
       if (prompt.textContent !== text) prompt.textContent = text;
     }
     shadowFocus.copy(mode === 'walk' ? camera.position : orbit.target);
-    lighting.update(camera, shadowFocus, mode === 'walk', ryan.active || story.night);
+    const night = ryan.active || story.night;
+    lighting.update(camera, shadowFocus, mode === 'walk', night);
+    campusLighting.update({
+      focus: shadowFocus, room, night, fraction: story.riftProgress,
+      dt: Math.min(elapsed, 0.2), paused: frozen || document.hidden || ryan.activityOpen,
+      loop: ryan.active ? ryan.run.loop : null, autoFault: ryan.active,
+    });
     renderer.render(scene, mode === 'walk' ? followCamera : camera);
     viewport.classList.toggle('rival-tag', ryan.drawTagScare(renderer, time, followCamera.aspect));
 
@@ -752,6 +760,7 @@ async function start() {
     frame = requestAnimationFrame(draw);
   });
   lighting.update(camera, orbit.target, false, false);
+  campusLighting.update({ focus: orbit.target });
   renderer.render(scene, camera);
   status.hidden = true;
   for (const button of [mapMode, walkMode, zoomIn, zoomOut, get('reset')]) button.disabled = false;
