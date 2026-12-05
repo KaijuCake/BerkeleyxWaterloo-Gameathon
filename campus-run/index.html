@@ -23,17 +23,28 @@
           <div class="hud-row"><span>Location</span><strong id="hud-location">SPROUL</strong></div>
           <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">03:00</strong></div>
           <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the three campus caches</strong></div>
-          <div class="hud-row"><span>Inventory</span><strong id="wallet">0 tokens / 3 health</strong></div>
+          <div class="hud-row"><span>Inventory</span><strong id="wallet">0 tokens</strong></div>
           <div id="hud-message" class="hud-message">The bell is your only safe anchor.</div>
         </div>
         <div id="game-start" class="game-start" hidden>
           <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
           <h2>The bell rings. Berkeley turns inside out.</h2>
           <p id="intro-copy">Find three caches across campus. Unlock the Campanile, take the elevator, and ring the summit bell to escape.</p>
-          <label id="choose">Mascot <select id="avatar"><option value="Oski">Oski</option><option value="King Warrior">King Warrior</option></select></label>
-          <button id="start-game" type="button">Start at Sproul Hall</button>
+          <div id="choose">
+            <label>Mascot <select id="avatar"><option value="Oski">Oski</option><option value="King Warrior">King Warrior</option></select></label>
+            <fieldset id="loadout" class="loadout" disabled>
+              <legend>Pack up to three weapons</legend>
+              <div class="loadout-fields">
+                <label>Slot 1<select aria-label="Weapon slot 1" aria-describedby="slot-1-stun"></select><small id="slot-1-stun"></small></label>
+                <label>Slot 2<select aria-label="Weapon slot 2" aria-describedby="slot-2-stun"></select><small id="slot-2-stun"></small></label>
+                <label>Slot 3<select aria-label="Weapon slot 3" aria-describedby="slot-3-stun"></select><small id="slot-3-stun"></small></label>
+              </div>
+            </fieldset>
+          </div>
+          <button id="start-game" type="button" disabled>Start at Sproul Hall</button>
         </div>
         <div id="activity" class="game-start" role="dialog" aria-label="Campus activity" hidden></div>
+        <span id="aim-reticle" class="aim-reticle" aria-hidden="true" hidden></span>
         <progress id="stamina" class="stamina" max="100" value="100" aria-label="Sprint stamina" hidden></progress>
         <div id="interior-location" class="interior-location" hidden></div>
         <button id="interaction" class="interaction" type="button" hidden></button>
@@ -58,9 +69,23 @@
           <button id="jump" type="button" aria-label="Jump">Jump</button>
         </div>
       </section>
-      <aside class="sidebar" aria-label="Campus landmarks">
+      <aside class="sidebar" aria-label="Campus controls">
         <h2>Landmarks</h2>
         <div id="landmarks" class="landmarks"></div>
+        <section class="combat-panel" aria-label="Player combat status">
+          <div class="health-label"><label for="health">Health</label><strong id="health-value">100 / 100</strong></div>
+          <progress id="health" max="100" value="100"></progress>
+          <div class="threat-line"><span>Nearby</span><strong id="threat">Clear</strong></div>
+          <div id="weapon-slots" class="weapon-slots" role="group" aria-label="Weapon slots, use keys 1 to 3"></div>
+        </section>
+        <div class="walking-controls">
+          <button id="view-toggle" type="button" aria-pressed="false" aria-keyshortcuts="C" title="Switch camera view (C)">First person <kbd>C</kbd></button>
+          <div class="look-sensitivity">
+            <label for="look-sensitivity">Look sensitivity</label>
+            <output id="look-sensitivity-value" for="look-sensitivity" aria-hidden="true">100%</output>
+            <input id="look-sensitivity" type="range" min="25" max="200" step="5" value="100" aria-valuetext="100%">
+          </div>
+        </div>
         <p id="instructions" class="instructions">Drag to rotate · Scroll to zoom<br>Right-drag to pan</p>
       </aside>
       <footer class="credits">

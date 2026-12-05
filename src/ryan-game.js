@@ -4,6 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Rival, audibleStep, canSee } from './rival.js';
 import { makeRivalAvatar } from './rival-avatar.js';
 import { CampusRun } from './run.js';
+import { ENEMIES, MAX_HEALTH, STUN_RESISTANCE, SWING_CONTACT, WEAPONS } from './combat.js';
+import { makeHeldItems } from './held-items.js';
 import { errands } from './errands.js';
 import { makeStations } from './stations.js';
 
@@ -18,50 +20,57 @@ function clock(seconds) {
 }
 
 function makeTroops(scene) {
-  return [0, 1].map(() => {
+  return ['scout', 'prefect'].map((kind) => {
     const troop = new THREE.Group();
-    troop.name = 'Paper monitor';
+    troop.userData.kind = kind;
+    troop.name = ENEMIES[kind].name;
+    const color = kind === 'scout' ? 0xb248ff : 0xffa94d;
+    troop.userData.color = color;
     const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 1),
-      new THREE.MeshBasicMaterial({ color: 0x6a289d, wireframe: true }));
-    troop.add(core, new THREE.PointLight(0xb248ff, 9, 40));
+      new THREE.MeshBasicMaterial({ color, wireframe: true }));
+    troop.add(core, new THREE.PointLight(color, 9, 40));
     troop.visible = false;
     scene.add(troop);
     return troop;
   });
 }
 
-function makeSwipeGear() {
+function makePaw(scene, camera, fur) {
   const group = new THREE.Group();
-  group.name = 'Campaign weapon grip';
-  const rally = new THREE.Group();
-  rally.name = 'Foam rally paw';
-  const foam = new THREE.MeshStandardMaterial({ color: 0xffc949, roughness: 0.84 });
-  const grip = new THREE.MeshStandardMaterial({ color: 0x124980, roughness: 0.78 });
-  for (const [x, y, radius] of [[0, 0.41, 0.23], [-0.17, 0.62, 0.095], [0, 0.68, 0.12], [0.17, 0.62, 0.095]]) {
-    const part = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), foam);
+  for (const [x, y, size] of [[0, 0, 0.16], [-0.10, 0.12, 0.065], [0, 0.16, 0.073], [0.10, 0.12, 0.065]]) {
+    const part = new THREE.Mesh(new THREE.SphereGeometry(size, 12, 8), fur);
     part.position.set(x, y, 0);
-    part.scale.z = 0.32;
-    rally.add(part);
+    group.add(part);
   }
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.43, 10), grip);
-  handle.position.y = 0.14;
-  rally.add(handle);
-
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.14, 0.18, 14), new THREE.MeshStandardMaterial({ color: 0x124980 }));
+  cuff.position.y = -0.15;
+  group.add(cuff);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffc949, roughness: 0.74 });
+  const glove = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 8, 22), gold);
+  glove.position.set(0, -0.095, 0.019);
+  glove.rotation.x = Math.PI / 2;
+  group.add(glove);
   const pennant = new THREE.Group();
-  pennant.name = 'Echo pennant';
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.04, 8), foam);
-  rod.position.y = 0.44;
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.48, 7), gold);
   const triangle = new THREE.Shape();
-  triangle.moveTo(0, 0.93);
-  triangle.lineTo(0.55, 0.74);
-  triangle.lineTo(0, 0.55);
+  triangle.moveTo(0, 0);
+  triangle.lineTo(-0.34, 0.065);
+  triangle.lineTo(0, 0.16);
   triangle.closePath();
   const flag = new THREE.Mesh(new THREE.ShapeGeometry(triangle),
-    new THREE.MeshStandardMaterial({ color: 0x997dff, emissive: 0x322362, side: THREE.DoubleSide }));
+    new THREE.MeshStandardMaterial({ color: 0x8a70e8, side: THREE.DoubleSide }));
+  flag.position.y = 0.08;
   pennant.add(rod, flag);
-  group.add(rally, pennant);
+  pennant.position.set(-0.1, 0.17, -0.08);
+  pennant.rotation.z = 0.18;
+  group.add(pennant);
+  glove.visible = pennant.visible = false;
+  group.scale.setScalar(0.57);
+  group.position.set(0.29, -0.23, -0.60);
   group.visible = false;
-  return { group, rally, pennant };
+  camera.add(group);
+  if (!camera.parent) scene.add(camera);
+  return { group, cuff, glove, pennant };
 }
 
 async function makeScenarioProps(scene, map, gate, towerDoor, assetUrl) {
@@ -117,7 +126,7 @@ function walkableStation(room, x, z, chest = false) {
   return { x, z };
 }
 
-export async function createRyanGame({ scene, map, data, camera, interiors, assetUrl, hud, controls, sound, player, combatEffects, reducedMotion }) {
+export async function createRyanGame({ scene, map, data, camera, interiors, assetUrl, hud, controls, sound, combatEffects, reducedMotion }) {
   const run = new CampusRun();
   const startEntry = interiors.forBuilding('Sproul Hall');
   const towerEntry = interiors.forBuilding('Campanile');
@@ -148,16 +157,16 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     }),
   ];
   const fur = new THREE.MeshStandardMaterial({ color: 0xc69555 });
-  const gearView = makeSwipeGear();
-  const swipeTip = new THREE.Vector3();
-  const rivalImpact = new THREE.Vector3();
+  const paw = makePaw(scene, camera, fur);
+  const held = makeHeldItems(paw.group);
+  const impactPosition = new THREE.Vector3();
+  let rivalRecoil = 0;
   const avatar = makeRivalAvatar(scene, fur);
   const rival = new Rival();
   let rivalRoom = null;
   let passage = null;
   const returnRoute = [];
-  let stun = 0;
-  let recoil = 0;
+  rival.kind = 'hunter';
   const sameFloor = (a, b) => (a?.group ?? null) === (b?.group ?? null);
   function rivalWorld(room) {
     const height = room ? (x, z) => room.origin.y + room.at(x - room.origin.x, z - room.origin.z) : map.heightAt;
@@ -184,8 +193,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   function seedRival(anchor) {
     rivalRoom = passage = null;
     returnRoute.length = 0;
-    stun = 0;
-    recoil = 0;
+    rival.stunUntil = -Infinity;
+    rivalRecoil = 0;
     world = rivalWorld(null);
     const start = [anchor, sproul, gate].find(p => world.open(p.x, p.z)) ?? sproul;
     const patrol = [gate, sproul, start].filter(p => world.open(p.x, p.z) && distance(start, p) > 1);
@@ -194,7 +203,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     avatar.update(rival, world, 0, 0, { present: true, viewer: camera.position });
   }
   function witnessPassage(fromRoom, fromPoint, intoRoom, arrival) {
-    if (!active || stun || !rival.spotted || !sameFloor(rivalRoom, fromRoom) ||
+    if (!active || stunned(rival) || !rival.spotted || !sameFloor(rivalRoom, fromRoom) ||
         !canSee(rival, fromPoint, false, world)) return;
     passage = { from: { ...fromPoint }, intoRoom, arrival };
     rival.remember(fromPoint, 'sight');
@@ -205,9 +214,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     const player = present && walking ? camera.position : null;
     const dt = Math.min(elapsed, 0.27);
     let moved = 0;
-    stun = Math.max(0, stun - dt);
-    recoil = Math.max(0, recoil - dt);
-    if (!stun) {
+    rivalRecoil = Math.max(0, rivalRecoil - dt);
+    if (!stunned(rival)) {
       const ticks = Math.max(1, Math.ceil(dt / 0.065));
       for (let i = 0; i < ticks; i++) moved += rival.tick(dt / ticks, player, sneaking, world);
       if (passage && distance(rival, passage.from) < 0.9) {
@@ -229,16 +237,13 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         passage = rivalRoom ? returnRoute.at(-1) : null;
         if (passage) rival.remember(passage.from, 'route');
       }
-      if (sameFloor(room, rivalRoom) && player && rival.spotted && distance(rival, player) < 1.0 && hitDelay <= 0) {
-        run.hp -= run.gear.has('jacket') ? 0.5 : 1;
-        sound?.hurt();
-        hitDelay = 2.5;
-        if (run.hp <= 0) { reset('The rival tagged you out. A new loop begins.', 'monster-caught'); return; }
-        say('The rival tagged you. Break sight or use Q to stun.');
+      if (player && sameFloor(room, rivalRoom) && rival.spotted && hitDelay <= 0 &&
+          distance(rival, player) < 1 && world.clearSight(rival, player) && hitPlayer(rival.kind, 2.5)) {
+        return true;
       }
     }
     avatar.update(rival, world, moved, dt, {
-      present: sameFloor(room, rivalRoom), viewer: walking ? camera.position : null, stunned: stun > 0, recoil, reducedMotion, sneaking,
+      present: sameFloor(room, rivalRoom), viewer: walking ? camera.position : null, stunned: stunned(rival), recoil: rivalRecoil, reducedMotion, sneaking,
     });
   }
   const troops = makeTroops(scene);
@@ -260,8 +265,12 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   let previousYaw = 0;
   let spill = 0;
   let nextPing = 0;
-  let attackDelay = 0;
-  let pendingSwipe = null;
+  let combatTime = 0;
+  let swing = null;
+  let hitMarkUntil = 0;
+  const aim = new THREE.Vector3();
+  const toTarget = new THREE.Vector3();
+  const stunned = actor => combatTime < actor.stunUntil;
   let hitDelay = 0;
   let hearingTime = 0;
 
@@ -279,6 +288,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
           break;
         }
       }
+      troop.userData.stunUntil = -Infinity;
       troop.userData.patrol = anchor;
       troop.userData.deployed = true;
       troop.position.set(anchor.x, map.heightAt(anchor.x, anchor.z) + 2, anchor.z);
@@ -309,16 +319,15 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     searching = false;
     examPending = false;
     nextPing = 0;
-    attackDelay = 0;
-    pendingSwipe = null;
-    player.clearCombatPose();
+    combatTime = 0;
     combatEffects.clear();
+    cancelSwing();
     hitDelay = 0;
     spill = 0;
     hearingTime = 0;
     for (const troop of troops) {
       troop.userData.deployed = false;
-      troop.userData.stun = 0;
+      troop.userData.stunUntil = -Infinity;
       troop.visible = false;
     }
     controls.clearKeys();
@@ -364,6 +373,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       controls.placeWalker(spawn.x, spawn.z);
       controls.setLook(Math.atan2(spawn.x - startDoor.x, spawn.z - startDoor.z), 0);
       introRing.visible = true;
+      paw.cuff.visible = hud.avatar.value === 'Oski';
       controls.captureMouse();
       return;
     }
@@ -390,7 +400,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     if (controls.getRoom()) controls.leaveRoom();
     avatar.group.visible = avatar.cone.visible = false;
     scenery.group.visible = false;
-    gearView.group.visible = false;
+    paw.group.visible = false;
     combatEffects.setVisible(false);
     for (const station of stations) station.group.visible = false;
     document.body.classList.remove('flip-side');
@@ -589,12 +599,12 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     if (!active || paused || tasks.open || mode === 'sneak' || intensity <= 0) return false;
     const room = controls.getRoom();
     const step = { mode, intensity, x, z };
-    const heard = !stun && sameFloor(rivalRoom, room) && rival.hear(step, world);
+    const heard = !stunned(rival) && sameFloor(rivalRoom, room) && rival.hear(step, world);
     if (heard) passage = null;
     if (room || run.cursed) return heard;
     const outside = rivalRoom ? rivalWorld(null) : world;
     const monitorHeard = troops.some(troop => {
-      if (!troop.userData.deployed || troop.userData.stun) return false;
+      if (!troop.userData.deployed || stunned(troop.userData)) return false;
       const gap = distance(step, troop.position);
       return gap <= 30 && audibleStep(mode, intensity, gap, outside.clearSight(troop.position, step));
     });
@@ -606,43 +616,132 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     return heard || monitorHeard;
   }
 
-  function swipe() {
-    if (!active || attackDelay > 0 || paused || tasks.open) return;
-    const weapon = run.swipe;
-    const impact = weapon.sweep ? 0.30 : 0.17;
-    attackDelay = weapon.cooldown;
-    pendingSwipe = { weapon, room: controls.getRoom(), time: impact };
-    player.group.rotation.y = controls.getYaw();
-    player.playAttack(weapon.pose, weapon.cooldown, impact);
-    sound?.swing(weapon.sweep);
+  // All attackers share the short grace period after a tag.
+  function hitPlayer(kind, delay) {
+    const damage = run.takeHit(kind);
+    sound?.hurt();
+    hitDelay = delay;
+    if (run.hp === 0) {
+      reset(ENEMIES[kind].name + ' tagged you out. A new loop begins.', 'monster-caught');
+      return true;
+    }
+    say(ENEMIES[kind].name + ' hit you for ' + damage + ' HP.');
+    return false;
   }
 
-  function resolveSwipe(weapon, room) {
-    let hits = 0;
-    if (sameFloor(room, rivalRoom) && distance(rival, camera.position) < weapon.rivalReach && world.clearSight(rival, camera.position)) {
-      stun = weapon.rivalStun;
-      recoil = 0.32;
-      rivalImpact.set(rival.x, world.height(rival.x, rival.z), rival.z);
-      combatEffects.showStun(rivalImpact, 1.38);
-      sound?.hit(weapon.sweep);
-      rival.spotted = false;
-      rival.exposure = 0;
-      if (!weapon.sweep) return say('Rival stunned. Move!');
-      hits++;
-    }
+  function targetsOnFloor(room) {
+    const targets = [];
+    if (sameFloor(room, rivalRoom)) targets.push({ actor: rival, point: rival });
     if (!room) {
-      const outside = rivalRoom ? rivalWorld(null) : world;
       for (const troop of troops) {
-        if (!troop.visible || distance(troop.position, camera.position) >= weapon.monitorReach ||
-            !outside.clearSight(troop.position, camera.position)) continue;
-        troop.userData.stun = weapon.monitorStun;
-        combatEffects.showStun(troop.position, 0.28);
-        if (hits === 0) sound?.hit(weapon.sweep);
-        if (!weapon.sweep) return say('Paper monitor stunned. Move!');
-        hits++;
+        if (troop.userData.deployed) targets.push({ actor: troop.userData, point: troop.position });
       }
     }
-    say(hits ? 'Echo pennant stunned ' + hits + (hits === 1 ? ' pursuer.' : ' pursuers.') : 'Swipe missed.');
+    return targets;
+  }
+
+  function cancelSwing() {
+    swing = null;
+    hitMarkUntil = 0;
+    held.pose(0);
+    controls.cancelAttack();
+    hud.reticle.dataset.hit = 'false';
+  }
+
+  function visibleItem(id) {
+    if (id || controls.isFirstPerson()) return id;
+    return run.gear.has('pennant') ? 'pennant' : run.gear.has('paw') ? 'paw' : null;
+  }
+
+  function startSwing() {
+    const id = run.slots[run.activeSlot];
+    const pawSwipe = run.swipe;
+    const duration = Math.max(WEAPONS[id]?.cooldown ?? pawSwipe.cooldown,
+      run.gear.has('paw') ? pawSwipe.cooldown : 0);
+    const pose = WEAPONS[id]?.pose ?? pawSwipe.pose;
+    swing = { id, pose, room: controls.getRoom(), start: combatTime, duration, contacted: false, queued: false };
+    held.show(visibleItem(id));
+    controls.playAttack(pose, duration, SWING_CONTACT * duration);
+    sound?.swing(pose === 4);
+  }
+
+  function swipe() {
+    if (!active || paused || tasks.open || document.hidden) return;
+    if (!swing) startSwing();
+    else if (swing.start + swing.duration - combatTime <= 0.14) swing.queued = true;
+  }
+
+  function applyStun(actor, duration) {
+    if (combatTime < actor.stunUntil + STUN_RESISTANCE) return false;
+    actor.stunUntil = combatTime + duration;
+    if (actor === rival) {
+      rival.spotted = false;
+      rival.exposure = 0;
+    }
+    return true;
+  }
+
+  function resolveSwing(id, room) {
+    const weapon = WEAPONS[id];
+    const pawSwipe = run.swipe;
+    const upgraded = run.gear.has('paw');
+    const terrain = sameFloor(room, rivalRoom) ? world : rivalWorld(room);
+    camera.getWorldDirection(aim);
+    const candidates = [];
+    for (const { actor, point } of targetsOnFloor(room)) {
+      const hunter = actor === rival;
+      // Aim at the body. Nearby characters fill more of the view than distant ones.
+      toTarget.set(point.x, hunter ? terrain.height(point.x, point.z) + 1.4 : point.y, point.z).sub(camera.position);
+      const gap = toTarget.length();
+      const alignment = gap > 0.01 ? toTarget.dot(aim) / gap : 1;
+      const pawRange = hunter ? pawSwipe.rivalReach : pawSwipe.monitorReach;
+      const pawHit = (!weapon || upgraded) && gap <= pawRange;
+      const reach = weapon ? weapon.reach + (!hunter && upgraded ? 4 : 0) : 0;
+      const itemHit = weapon && gap <= reach && alignment >= (gap < 1.4 ? 0.4 : 0.7);
+      if ((!pawHit && !itemHit) || !terrain.clearSight(point, camera.position)) continue;
+      const duration = Math.max(itemHit ? weapon.stun : 0, pawHit ? (hunter ? pawSwipe.rivalStun : pawSwipe.monitorStun) : 0);
+      candidates.push({ actor, point, duration, sweep: pawSwipe.sweep && pawHit, score: 1 - alignment + 0.025 * gap });
+    }
+    const name = weapon?.name ?? pawSwipe.label;
+    if (!candidates.length) return say(name + ' missed.');
+    candidates.sort((a, b) => a.score - b.score);
+    const landed = candidates.filter(({ actor, duration, sweep }, index) =>
+      (index === 0 || sweep) && applyStun(actor, duration));
+    if (!landed.length) {
+      const { actor } = candidates[0];
+      return say(ENEMIES[actor.kind].name + (stunned(actor) ? ' is already stunned.' : ' is recovering.'));
+    }
+    hitMarkUntil = combatTime + 0.18;
+    for (const { actor, point } of landed) {
+      const hunter = actor === rival;
+      if (hunter) rivalRecoil = 0.32;
+      impactPosition.set(point.x, hunter ? terrain.height(point.x, point.z) : point.y, point.z);
+      combatEffects.showStun(impactPosition, hunter ? 1.38 : 0.28);
+    }
+    sound?.hit(swing.pose === 4);
+    if (landed.length > 1) return say('Echo pennant stunned ' + landed.length + ' pursuers.');
+    const { actor, duration } = landed[0];
+    say(ENEMIES[actor.kind].name + ' stunned for ' + duration + ' s.');
+  }
+
+  function updateSwing() {
+    if (swing && !sameFloor(swing.room, controls.getRoom())) cancelSwing();
+    if (swing) {
+      const progress = Math.min(1, (combatTime - swing.start) / swing.duration);
+      if (!swing.contacted && progress >= SWING_CONTACT) {
+        swing.contacted = true;
+        resolveSwing(swing.id, swing.room);
+      }
+      held.pose(progress, visibleItem(swing.id));
+      if (progress === 1) {
+        const queued = swing.queued;
+        swing = null;
+        if (queued) startSwing();
+      }
+    }
+    if (!swing) held.show(visibleItem(run.slots[run.activeSlot]));
+    const hit = String(combatTime < hitMarkUntil);
+    if (hud.reticle.dataset.hit !== hit) hud.reticle.dataset.hit = hit;
   }
 
   function cacheObjective() {
@@ -656,9 +755,18 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     const position = camera.position;
     hud.timer.textContent = clock(run.timer);
     hud.location.textContent = room?.entry.plan.name ?? 'Campus · loop ' + run.loop;
-    const tracking = avatar.identifiable && (stun ? ' · RIVAL STUNNED' : rival.spotted ? ' · RIVAL SEES YOU' :
+    const tracking = avatar.identifiable && (stunned(rival) ? ' · RIVAL STUNNED' : rival.spotted ? ' · RIVAL SEES YOU' :
       rival.state === 'search' ? ' · RIVAL SEARCHING' : rival.clue?.source === 'sound' ? ' · RIVAL HEARD YOU' : '');
-    if (hud.wallet) hud.wallet.textContent = run.wallet + ' tokens · ' + run.hp + ' ♥' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '');
+    if (hud.wallet) hud.wallet.textContent = run.wallet + ' tokens' + (run.cursed ? ' · TRACKED' : target?.source === 'noise' ? ' · HEARD' : '') + (tracking || '');
+    if (hud.health.value !== run.hp) hud.health.value = run.hp;
+    const healthLabel = run.hp + ' / ' + MAX_HEALTH;
+    if (hud.healthValue.textContent !== healthLabel) hud.healthValue.textContent = healthLabel;
+    const nearby = targetsOnFloor(room).filter(({ point }) => distance(point, position) <= 20);
+    nearby.sort((a, b) => distance(a.point, position) - distance(b.point, position));
+    const enemy = nearby.length ? ENEMIES[nearby[0].actor.kind] : null;
+    const threat = enemy ? enemy.name + (stunned(nearby[0].actor) ? ' · Stunned' : ' · ' + enemy.damage + ' base damage') +
+      (nearby.length > 1 ? ' · +' + (nearby.length - 1) + ' more' : '') : 'Clear';
+    if (hud.threat.textContent !== threat) hud.threat.textContent = threat;
     let objective;
     let destination;
     let localDirection = false;
@@ -712,7 +820,14 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   }
 
   function tick(elapsed, dt, { running = false, sneaking = false, walking = true } = {}) {
+    const carrying = walking && introOpen && !run.won;
+    const firstPerson = controls.isFirstPerson();
+    paw.group.visible = carrying && firstPerson;
+    held.mount(carrying && !firstPerson ? controls.getWeaponHand() : null);
+    if (carrying) held.show(visibleItem(swing ? swing.id : run.slots[run.activeSlot]));
+    hud.reticle.hidden = !active || paused || tasks.open || !walking;
     if (!active) return;
+    if ((tasks.open || document.hidden || !walking) && swing) cancelSwing();
     let room = controls.getRoom();
     if (!paused && !document.hidden) {
       run.timer -= elapsed;
@@ -721,16 +836,11 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         room = controls.getRoom();
       }
       if (!tasks.open && walking) {
-        attackDelay = Math.max(0, attackDelay - dt);
-        if (pendingSwipe) {
-          pendingSwipe.time -= dt;
-          if (pendingSwipe.time <= 0) {
-            const swing = pendingSwipe;
-            pendingSwipe = null;
-            if (sameFloor(swing.room, room)) resolveSwipe(swing.weapon, room);
-          }
-        }
+        combatTime += Math.min(elapsed, 0.27);
+        updateSwing();
       }
+      combatEffects.traceSwing(swing && controls.swinging && walking && !tasks.open ? held.tip() : null, swing?.pose === 4);
+      combatEffects.update(dt);
       hitDelay = Math.max(0, hitDelay - dt);
       nextPing -= elapsed;
       hearingTime = Math.max(0, hearingTime - elapsed);
@@ -738,23 +848,18 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         target = null;
         say('The monitors lost your trail.');
       }
-      const heavy = run.gear.has('pennant');
-      gearView.pennant.visible = heavy;
-      gearView.rally.visible = !heavy && run.gear.has('paw');
-      gearView.group.visible = gearView.pennant.visible || gearView.rally.visible;
-      const hand = player.weaponHand();
-      if (gearView.group.parent !== hand) hand.add(gearView.group);
-      combatEffects.traceSwing(player.swinging && walking && !tasks.open
-        ? hand.localToWorld(swipeTip.set(0, heavy ? 0.95 : gearView.rally.visible ? 0.78 : 0.10, 0))
-        : null, heavy);
-      combatEffects.update(dt);
+      paw.glove.visible = run.gear.has('paw');
+      paw.pennant.visible = run.gear.has('pennant');
       const yaw = controls.getYaw();
       if (!room && run.cups?.length && running) {
         spill += Math.abs(Math.atan2(Math.sin(yaw - previousYaw), Math.cos(yaw - previousYaw)));
         if (spill > 1.6) { run.cups.pop(); spill = 0; say('A cup spilled! Slow down before turning.'); }
       }
       previousYaw = yaw;
-      if (!tasks.open) updateRival(elapsed, room, sneaking, walking);
+      if (!tasks.open && updateRival(elapsed, room, sneaking, walking)) {
+        updateObjective(controls.getRoom());
+        return;
+      }
 
       if (room && run.cursed && nextPing <= 0) {
         dispatch(room.entry.outside);
@@ -773,19 +878,19 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         if (run.cursed && nextPing <= 0) { dispatch(position); nextPing = 5; }
         const outside = rivalRoom ? rivalWorld(null) : world;
         for (const [index, troop] of troops.entries()) {
-          if (!troop.userData.deployed) continue;
-          troop.userData.stun = Math.max(0, (troop.userData.stun ?? 0) - dt);
-          const stunned = troop.userData.stun > 0;
-          troop.children[0].material.color.setHex(stunned ? 0x8fffee : 0x6a289d);
-          troop.children[1].intensity = stunned ? 4 : 9;
-          if (stunned) continue;
+          if (!troop.userData.deployed || !walking) continue;
+          const immobilized = stunned(troop.userData);
+          // The monitor tips sideways while its patrol is suspended.
+          troop.rotation.z = THREE.MathUtils.damp(troop.rotation.z, immobilized ? 0.6 : 0, 12, dt);
+          troop.children[0].material.color.setHex(immobilized ? 0x8fffee : troop.userData.color);
+          if (immobilized) continue;
           const point = troop.position;
           const range = distance(point, position);
           const canTrack = range < (sneaking ? 5 : 15) && outside.clearSight(point, position);
           if (!target && range < 3.1 && canTrack) {
             dispatch(position, 'noise');
             hearingTime = 6;
-            say('A monitor spotted you. Press Q to stun it.');
+            say('A monitor spotted you. Press Q to attack.');
           }
           const chasing = Boolean(target && canTrack);
           const destination = chasing ? position : target ?? troop.userData.patrol;
@@ -798,13 +903,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
           if (!map.blocked(point.x, point.z + dz * proportion)) point.z += dz * proportion;
           point.y = map.heightAt(point.x, point.z) + 2;
           troop.rotation.y += dt;
-          if (chasing && hitDelay <= 0 && distance(point, position) < 4) {
-            run.hp -= run.gear.has('jacket') ? 0.5 : 1;
-            sound?.hurt();
-            hitDelay = 2;
-            if (run.hp <= 0) { reset('Tagged out. A new loop begins.', 'monster-caught'); break; }
-            say('Tagged LATE! Press Q to stun a nearby monitor.');
-          }
+          if (chasing && hitDelay <= 0 && distance(point, position) < 4 && hitPlayer(troop.userData.kind, 2)) break;
         }
       }
     }
@@ -834,6 +933,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     togglePause() {
       if (!active || tasks.open) return;
       paused = !paused;
+      if (paused) cancelSwing();
       sound?.setPaused(paused);
       controls.clearKeys();
       say(paused ? 'Paused · P to resume' : 'Resumed');
@@ -842,7 +942,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       return active && sameFloor(controls.getRoom(), rivalRoom) && Math.hypot(x - rival.x, z - rival.z) < radius + 0.24;
     },
     get active() { return active; },
-    get pursuing() { return active && !stun && rival.spotted && sameFloor(controls.getRoom(), rivalRoom); },
+    get pursuing() { return active && !stunned(rival) && rival.spotted && sameFloor(controls.getRoom(), rivalRoom); },
     get introOpen() { return introOpen; },
     get won() { return run.won; },
     get paused() { return paused; },

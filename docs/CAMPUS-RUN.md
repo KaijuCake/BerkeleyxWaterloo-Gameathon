@@ -9,7 +9,11 @@ npm run build
 npm run preview
 ```
 
-In Map mode, drag to orbit, right-drag to pan, and scroll or pinch to zoom. In Walk mode, use WASD or the arrow keys and right-drag to look. Hold X to sprint, hold Shift to sneak, and press Space to jump. E interacts, Q swipes, R resets the current loop, and P pauses. Touch controls include movement, drag-to-look, sneak, sprint, and jump.
+In Map mode, drag to orbit, right-drag to pan, and scroll or pinch to zoom. In Walk mode, use WASD or the arrow keys to move. Click the campus view to capture the mouse and turn freely. Escape releases it. Drag-to-look also works on touchscreens. Press C to switch between the chase camera and first person. Hold X to sprint, hold Shift to sneak, and press Space to jump. E interacts, R resets the current loop, and P pauses.
+
+Before starting the timed run, pack up to three campus items. Use **1–3** or tap a slot to equip one. Aim at a pursuer and left-click with the mouse captured, press **Q**, or tap **Attack**. The ruler recovers fastest, the textbook stuns longest, and the water bottle has the longest reach. An empty loadout gives you a paw swipe. A gold reticle marks a successful stun. The pursuer can chase again when the stun wears off and resists another stun for 0.8 seconds.
+
+Each loop starts with **100 HP**. Scout monitors deal 10 damage per tag, prefect monitors deal 18, and the rival hunter deals 28. The padded jacket halves that damage. If your health reaches zero, the next loop starts with your loadout, gear, and cache progress.
 
 Start at Sproul Hall and enter the portal. Ryan's `ryan/logic-testing` branch supplies the three-minute loop, three campus caches, resident activities, tokens and gear, and the summit bell objective. Cache progress and earned equipment persist when a loop resets. The rival patrols Sproul from the first loop. Its ground cone shows where it is looking. It follows footsteps or the last place it saw you, checks a doorway if it saw you enter, and searches there until the trail goes cold. Hold Shift to move silently and reduce visual detection range. Sprinting carries farther. Q briefly stuns a rival within arm’s reach. Use the Campanile elevator and stairs to reach the bell after collecting the return key.
 
