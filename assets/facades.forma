@@ -1,0 +1,39 @@
+units("m")
+
+def granite(p) = p | mat("granite",color=(0.75,0.70,0.62),roughness=0.83)
+def marble(p) = p | mat("marble",color=(0.86,0.81,0.73),roughness=0.72)
+def metal(p) = p | mat("aluminum",color=(0.35,0.38,0.39),metallic=0.62,roughness=0.54)
+def dark(p) = p | mat("recess",color=(0.17,0.21,0.21),metallic=0.05,roughness=0.61)
+
+_doe_column = marble(revolve([(0.62,0),(0.62,0.24),(0.48,0.43),(0.44,0.72),(0.37,10.38),(0.51,10.55),(0.69,10.71),(0.69,10.96)],segs=18))
+inst(_doe_column,at=[(i*4.55,-0.59,0.07) for i in range(-4,5)],name="doe_engaged_column")
+doe_cornice = marble(box(42.8,1.72,0.57,at=(0,-0.18,0),z0=11.04) | bevel(all,0.11))
+doe_frieze = granite(box(42.6,1.51,1.22,at=(0,-0.12,0),z0=11.53) | bevel(all,0.085))
+doe_roof_trim = marble(box(43.1,1.84,0.34,at=(0,-0.21,0),z0=12.72) | bevel(all,0.068))
+
+def arch(w, h, z=0) = [(-w/2,z),(w/2,z),(w/2,z+h),(0.462*w,z+h+0.191*w),(0.354*w,z+h+0.354*w),(0.191*w,z+h+0.462*w),(0,z+h+0.5*w),(-0.191*w,z+h+0.462*w),(-0.354*w,z+h+0.354*w),(-0.462*w,z+h+0.191*w),(-w/2,z+h)]
+_wheeler_arch = marble(extrude2d([(-1.72,0),(1.72,0),(1.72,4.70),(-1.72,4.70)],0,0.42,holes=[arch(2.69,2.83,0.12)]) | rot(90,0,0))
+_wheeler_opening = dark(extrude2d(arch(2.72,2.85,0.11),0,0.06) | rot(90,0,0))
+inst(_wheeler_arch,at=[(-4.24,-0.32,0),(0,-0.32,0),(4.24,-0.32,0)],name="wheeler_arch")
+inst(_wheeler_opening,at=[(-4.24,-0.39,0),(0,-0.39,0),(4.24,-0.39,0)],name="wheeler_opening")
+_wheeler_column = marble(revolve([(0.42,5.35),(0.42,5.52),(0.29,5.72),(0.25,11.71),(0.35,11.83),(0.44,11.96),(0.44,12.18)],segs=14))
+inst(_wheeler_column,at=[(i*2.22,-0.43,0) for i in range(-4,5)],name="wheeler_upper_column")
+wheeler_band = marble(box(20.6,1.19,0.41,at=(0,-0.13,0),z0=5.02) | bevel(all,0.065))
+wheeler_cornice = marble(box(20.8,1.43,0.55,at=(0,-0.19,0),z0=12.17) | bevel(all,0.08))
+
+dwinelle_canopy = granite(box(10.7,3.6,0.27,at=(0,-1.38,0),z0=3.12) | bevel(all,0.04))
+_dwinelle_column = metal(box(0.17,0.19,3.23,z0=0))
+inst(_dwinelle_column,at=[(-4.83,-2.45,0),(4.83,-2.45,0)],name="dwinelle_column")
+
+zellerbach_marquee = dark(box(19.1,3.0,0.55,at=(0,-1.18,0),z0=3.12) | bevel(all,0.04))
+_zeller_panel = granite(box(0.29,0.80,6.8,z0=4.2) | bevel(vertical,0.042))
+inst(_zeller_panel,at=[(i*2.2,-0.68,0) for i in range(-5,6)],name="zellerbach_concrete_fin")
+
+skybridge_slab = granite(box(19.9,3.62,0.25,z0=-0.24) | bevel(all,0.045))
+skybridge_roof = metal(box(19.9,3.65,0.22,z0=3.06) | bevel(all,0.034))
+_skybridge_glass = box(19.65,0.065,2.90,z0=0.07)
+  | mat("blue_glazing",color=(0.58,0.72,0.75),roughness=0.20,alpha=0.67)
+inst(_skybridge_glass,at=[(0,-1.72,0),(0,1.72,0)],name="skybridge_glass")
+_skybridge_mullion = metal(box(0.082,0.12,3.03,z0=0.03))
+inst(_skybridge_mullion,at=[(i*1.64,-1.72,0) for i in range(-6,7)],name="skybridge_south_mullion")
+inst(_skybridge_mullion,at=[(i*1.64,1.72,0) for i in range(-6,7)],name="skybridge_north_mullion")
