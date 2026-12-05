@@ -9,6 +9,7 @@ import { clearGroundSight, monitorSees } from './vision-cone.js';
 import { makeWalkingDirections } from './walking-directions.js';
 import { createWeaponView } from './weapon-view.js';
 import { rollChestWeapon } from './weapons.js';
+import { SprintMeter } from './sprint.js';
 
 const point = (x, z) => ({ x, z });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -115,9 +116,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
   let currentShot = -1;
   let dark = false;
   let health = 100;
-  let stamina = 100;
-  let staminaRecovery = 0;
-  let exhausted = false;
+  const stamina = new SprintMeter();
   let touchSprint = false;
   let invulnerable = 0;
   let comboIndex = 0;
@@ -326,38 +325,25 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
   }
 
   function renderStamina(active) {
-    const value = Math.round(stamina);
+    const value = Math.round(stamina.value);
     if (staminaBar.value !== value) {
       staminaBar.value = value;
       staminaText.textContent = `${value}%`;
     }
-    const state = exhausted ? 'exhausted' : active ? 'active' : 'ready';
+    const state = stamina.exhausted ? 'exhausted' : active ? 'active' : 'ready';
     if (sprintVital.dataset.state !== state) sprintVital.dataset.state = state;
   }
 
   function refillStamina() {
-    stamina = 100;
-    staminaRecovery = 0;
-    exhausted = false;
+    stamina.reset();
     cancelTouchSprint();
     renderStamina(false);
   }
 
   function trackSprint(dt, active) {
     if (session !== 'game') return;
-    if (active) {
-      stamina = Math.max(0, stamina - 22 * dt);
-      staminaRecovery = 0.85;
-      if (stamina === 0) {
-        exhausted = true;
-        cancelTouchSprint();
-      }
-    } else if (staminaRecovery > 0) {
-      staminaRecovery = Math.max(0, staminaRecovery - dt);
-    } else if (stamina < 100) {
-      stamina = Math.min(100, stamina + 28 * dt);
-      if (stamina >= 25) exhausted = false;
-    }
+    stamina.update(dt, active);
+    if (active && stamina.exhausted) cancelTouchSprint();
     renderStamina(active);
   }
 
@@ -590,6 +576,11 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     enemy.signal.visible = enemy.windup > 0;
     enemy.left.rotation.x = enemy.windup ? -0.85 : enemy.hit ? 0.42 : 0;
     enemy.right.rotation.x = enemy.windup ? -0.85 : enemy.hit ? 0.42 : 0;
+    if (near > 1.72 && near < 30) {
+      const chasePace = enemy.windup > 0 ? 7.5 : 9.9;
+      const step = Math.min((enemy.hit ? 1 : chasePace) * dt, near - 1.55) / near;
+      moveOnGround(position, (character.x - position.x) * step, (character.z - position.z) * step, map, 0.7);
+    }
     if (enemy.windup > 0) {
       enemy.windup = Math.max(0, enemy.windup - dt);
       if (enemy.windup === 0) {
@@ -829,7 +820,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
   });
   dodgeButton.addEventListener('click', () => { dodge(); focus(); });
   sprintButton.addEventListener('click', () => {
-    if (exhausted) return;
+    if (stamina.exhausted) return;
     touchSprint = !touchSprint;
     sprintButton.setAttribute('aria-pressed', String(touchSprint));
     focus();
@@ -856,7 +847,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     get night() { return dark; },
     get riftProgress() { return session === 'game' && phase === 'rift' ? riftProgress() : null; },
     syncMute() { sound.checked = !campusSound.muted; audio.setVolume(); },
-    canSprint: (shiftHeld) => session === 'game' && !exhausted && stamina > 0 && (shiftHeld || touchSprint),
+    canSprint: (shiftHeld) => session === 'game' && !stamina.exhausted && (shiftHeld || touchSprint),
     trackSprint,
     dodgeMovement,
     cancelTouchSprint,

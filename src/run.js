@@ -1,3 +1,7 @@
+import { ENEMIES, WEAPONS } from './combat.js';
+
+const validSlot = (index) => Number.isInteger(index) && index >= 0 && index < 3;
+
 export const equipment = {
   jacket: { label: 'Padded jacket', cost: 8, detail: 'Take half damage when tagged.' },
   paw: { label: 'Foam rally paw', cost: 12, detail: 'Reach farther with V and stun a pursuer for 4 seconds.' },
@@ -13,11 +17,14 @@ const swipes = {
 
 // A run spans multiple three-minute loops. Only temporary hazards and movement reset.
 export class CampusRun {
-  constructor() {
+  constructor(maxHealth = 3) {
+    this.maxHealth = maxHealth;
     this.keys = new Set();
     this.open = new Set();
     this.paid = new Set();
     this.gear = new Set();
+    this.slots = ['ruler', 'textbook', 'bottle'];
+    this.activeSlot = 0;
     this.wallet = 0;
     this.spent = 0;
     this.loop = 0;
@@ -33,11 +40,34 @@ export class CampusRun {
     this.trail = [];
     this.loop++;
     this.timer = 180;
-    this.hp = 3;
+    this.hp = this.maxHealth;
     this.cursed = false;
     this.tower = 'locked';
     this.cups = null;
     this.earbud = false;
+  }
+  takeHit(enemyId) {
+    if (this.won || this.hp === 0 || typeof enemyId !== 'string' || !Object.hasOwn(ENEMIES, enemyId)) return 0;
+    const base = ENEMIES[enemyId].damage;
+    const damage = Math.min(this.hp, this.gear.has('jacket') ? Math.ceil(base / 2) : base);
+    this.hp -= damage;
+    return damage;
+  }
+  equip(index, weapon) {
+    if (this.won || !validSlot(index)) return false;
+    if (weapon !== null) {
+      if (typeof weapon !== 'string' || !Object.hasOwn(WEAPONS, weapon)) return false;
+      const previous = this.slots.indexOf(weapon);
+      if (previous !== -1 && previous !== index) return false;
+    }
+    this.slots[index] = weapon;
+    if (!this.slots[this.activeSlot]) this.activeSlot = this.slots.findIndex((item) => item !== null);
+    return true;
+  }
+  selectSlot(index) {
+    if (this.won || !validSlot(index) || !this.slots[index]) return false;
+    this.activeSlot = index;
+    return true;
   }
   pay(id, amount) {
     if (this.won || this.paid.has(id)) return 0;

@@ -26,6 +26,8 @@ Choose **Oski** or **King Warrior** and select **Play campaign** for the cinemat
 
 The campaign begins in third person. WASD or the arrow keys move, X sprints, Shift sneaks, and Space jumps. Right-drag to look. Hold F or left-click to chain attacks, Q to dodge, V for the campus stun, E to interact, and I for inventory. C switches between first and third person. The chest weapons can break a rival or paper monitor’s guard. Escape opens the menu and pauses play.
 
+The **Campus loadout challenge** opens the standalone three-slot combat mode with its original health and nonlethal stun system.
+
 ## Rival and bell cycles
 
 Each bell gives you three minutes of active simulation. A tag-out teaches the rival which routes you took and where you walked, sprinted, or crouched. An amber trap can appear on a repeated route or where the rival lost sight of you. Jump over it or go around. Ground contact slows you for 2.8 seconds.
