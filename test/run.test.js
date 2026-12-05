@@ -47,3 +47,24 @@ test('Partial rewards and equipment persist; tracking and deadlines reset', () =
   assert.equal(run.buy('jacket'), false);
   assert.equal(run.buy('paw'), false);
 });
+
+test('shop upgrades apply in order, spend once, and survive a bell reset', () => {
+  const run = new CampusRun();
+  const basic = run.swipe;
+  run.pay('side-jobs', 28);
+  assert.equal(run.buy('pennant'), false);
+  assert.equal(run.buy('constructor'), false);
+  assert.equal(run.wallet, 28);
+  assert.ok(run.buy('paw'));
+  assert.ok(run.swipe.rivalReach > basic.rivalReach);
+  assert.equal(run.buy('paw'), false);
+  assert.equal(run.wallet, 16);
+  run.reset();
+  assert.ok(run.buy('pennant'));
+  assert.ok(run.swipe.sweep);
+  assert.equal(run.wallet, 0);
+  assert.equal(run.spent, 28);
+  run.reset();
+  assert.ok(run.swipe.sweep);
+  assert.equal(run.pay('side-jobs', 28), 0);
+});

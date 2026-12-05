@@ -15,6 +15,8 @@ Start at Sproul Hall and enter the portal. Ryan's `ryan/logic-testing` branch su
 
 Press E near an entrance to enter a modeled building. Inside, follow signs to the stairs, exterior doors, or the Student Union skybridge. MLK, Eshleman, Doe, Wheeler, Dwinelle, Sproul, Zellerbach, the Chávez Student Center, and the Campanile have playable public-facing spaces. Floor plans are adapted for navigation in the game and omit areas outside the modeled public routes.
 
+The campus soundtrack changes with location and rival pursuit. Use Mute in the header to silence it. [Recording credits](../public/audio/credits.html)
+
 ## Model placement
 
 `public/campus.json` contains building footprints with stable OpenStreetMap IDs. A way uses `w<ID>` and a multipolygon outer ring uses `r<ID>-<index>`. Coordinates are local meters with X east and Z south. Use the `x`, `z` and `roof` values computed in `makeCampus` to place replacements. Omit the matching block from the geometry batch when replacing it with a model. Keep the footprint for outdoor collision unless the model needs different collision.

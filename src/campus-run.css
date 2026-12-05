@@ -67,7 +67,7 @@ h2 { margin: 0 0 12px; font-size: 1rem; }
 .walk-pad button:active, .map-tools button:active { background: var(--hover); }
 @media (max-width: 720px) {
   .atlas { grid-template: auto minmax(0, 1fr) auto auto / minmax(0,1fr); }
-  .masthead { min-height: 64px; padding: 8px 12px; }
+  .masthead { min-height: 64px; padding: 8px 12px; flex-wrap: wrap; }
   .sidebar { border-left: 0; border-top: 1px solid var(--edge); padding: 4px 12px; }
   .sidebar h2 { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); }
   .landmarks { display: flex; gap: 4px; }
@@ -98,8 +98,22 @@ body:not(.flip-side) .game-hud { display: none; }
 .interaction { bottom: 25px; cursor: pointer; white-space: pre-wrap; }
 .interior-location { top: 17px; pointer-events: none; }
 
-#activity button { margin: 5px 5px 0 0; }
-#activity button:first-of-type { background: transparent; color: #e2d2ff; border: 1px solid #796990; }
+#activity { overscroll-behavior: contain; }
+#activity button { margin: 0; min-height: 42px; }
+#activity .activity-back { margin-top: 10px; background: transparent; color: #e2d2ff; border: 1px solid #796990; }
+.activity-board { margin: 14px 0; padding: 12px; background: #201d38; border-left: 3px solid #f5c759; }
+.activity-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.activity-status:empty { display: none; }
+#activity .activity-status { color: #fbd789; }
+.flyer-slot { display: block; padding: 4px 0; }
+.robot-grid { display: grid; grid-template-columns: repeat(4, 2.35em); gap: 3px; color: #f9d583; }
+.robot-grid span { padding: 5px; border: 1px solid #736b93; text-align: center; font-weight: 700; }
+.equipment-row { display: grid; width: 100%; gap: 4px; padding: 8px 0; border-bottom: 1px solid #443d5a; }
+.equipment-row small { color: #c7c2d6; }
+.equipment-row button { justify-self: start; }
+.focus-track { position: relative; height: 24px; margin-bottom: 10px; background: #0d0b17; overflow: hidden; }
+.focus-zone { position: absolute; inset-block: 2px; background: #8d6a22; border-inline: 2px solid #ffd573; }
+.focus-mark { position: absolute; top: 0; bottom: 0; width: 4px; background: #fff; }
 #swipe, #restart-loop { grid-column: 1 / -1; width: auto; min-height: 29px; font-size: .8rem; }
 body:not(.flip-side) :is(#swipe, #restart-loop) { display: none; }
 body.flip-side .orientation { display: none; }

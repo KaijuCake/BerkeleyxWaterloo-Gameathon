@@ -7,7 +7,7 @@ import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './ryan-game.js';
 import { createPlayer } from './player.js';
-import { makeFootsteps } from './footsteps.js';
+import { createCampusAudio } from './campus-audio.js';
 import './campus-run.css';
 
 const get = (id) => document.getElementById(id);
@@ -94,7 +94,19 @@ async function start() {
   orbit.listenToKeyEvents(canvas);
 
   const keys = new Set();
-  const footsteps = makeFootsteps();
+  const sound = createCampusAudio(assetUrl);
+  const mute = get('mute-sound');
+  function updateMuteButton() {
+    mute.textContent = sound.muted ? 'Unmute' : 'Mute';
+    mute.setAttribute('aria-label', sound.muted ? 'Unmute game audio' : 'Mute game audio');
+    mute.setAttribute('aria-pressed', String(sound.muted));
+  }
+  updateMuteButton();
+  mute.addEventListener('click', () => {
+    sound.setMuted(!sound.muted);
+    updateMuteButton();
+    sound.unlock();
+  });
   let strideDistance = 0;
   let stamina = 1;
   let exhausted = false;
@@ -209,7 +221,7 @@ async function start() {
   };
   if (campaignMode) {
     ryan = await createRyanGame({
-      scene, map, data, camera: playerAnchor, interiors, assetUrl,
+      scene, map, data, camera: playerAnchor, interiors, assetUrl, sound,
       hud: {
         timer: get('hud-timer'), location: get('hud-location'), objective: get('hud-objective'),
         message: get('hud-message'), wallet: get('wallet'), activity: get('activity'),
@@ -217,10 +229,10 @@ async function start() {
       },
       controls: storyControls,
     });
-    get('start-game').addEventListener('click', () => { footsteps.unlock(); ryan.start(); });
+    get('start-game').addEventListener('click', () => { sound.unlock(); ryan.start(); });
   } else {
     ryan = {
-      active: false, introOpen: false, paused: false, activityOpen: false,
+      active: false, introOpen: false, paused: false, activityOpen: false, pursuing: false,
       blocked: () => false, action: () => null, towerLink: () => null, tick: () => {}, hear: () => {},
       start: () => {}, swipe: () => {}, reset: () => {}, togglePause: () => {}, closeActivity: () => {},
       witnessPassage: () => {},
@@ -300,14 +312,20 @@ async function start() {
     const { x, z } = player.group.position;
     if (!room) {
       const entrance = interiors.nearest(x, z);
-      return entrance ? { label: 'Enter ' + entrance.plan.name, run: () => enterInterior(entrance) } : null;
+      return entrance ? { label: 'Enter ' + entrance.plan.name, run: () => {
+        enterInterior(entrance);
+        sound.cue('door-open');
+      } } : null;
     }
 
     const localX = x - room.origin.x;
     const localZ = z - room.origin.z;
     if (room.hasExit && Math.hypot(localX, localZ - room.spec.depth / 2 + 0.65) < 2.10) {
       const exit = interiors.entries.find((entry) => entry.plan === room.entry.plan && entry.level === room.level);
-      if (exit) return { label: 'Exit to campus', run: () => leaveInterior(exit) };
+      if (exit) return { label: 'Exit to campus', run: () => {
+        leaveInterior(exit);
+        sound.cue('door-exit');
+      } };
     }
     const link = room.links.find((candidate) => Math.hypot(candidate.x - localX, candidate.z - localZ) < 1.30 &&
       (!candidate.stair || Math.abs(feetY - room.origin.y - candidate.rise) < 0.52));
@@ -315,7 +333,10 @@ async function start() {
     const storyLink = ryan?.towerLink(room, link);
     if (storyLink) return storyLink;
     const entry = link.building ? interiors.entries.find(({ plan }) => plan.id === link.building) : room.entry;
-    return entry ? { label: link.label, run: () => enterInterior(entry, link.target, false) } : null;
+    return entry ? { label: link.label, run: () => {
+      enterInterior(entry, link.target, false);
+      sound.cue(link.building ? 'skybridge-link' : link.stair ? 'stairs-link' : 'tower-elevator');
+    } } : null;
   }
 
   function placeWalker(x, z) {
@@ -475,7 +496,7 @@ async function start() {
   };
   mapMode.addEventListener('click', () => setMode('map'));
   walkMode.addEventListener('click', () => {
-    footsteps.unlock();
+    sound.unlock();
     setMode('walk');
     captureMouse();
   });
@@ -488,7 +509,7 @@ async function start() {
 
   window.addEventListener('keydown', (event) => {
     if (mode !== 'walk' || event.altKey || event.ctrlKey || event.metaKey) return;
-    footsteps.unlock();
+    sound.unlock();
     if (event.code === 'Escape' && ryan.activityOpen) { ryan.closeActivity(); return; }
     if (event.code === 'KeyP') { event.preventDefault(); if (!event.repeat) ryan.togglePause(); return; }
     if (ryan.activityOpen || ryan.paused) return;
@@ -512,13 +533,13 @@ async function start() {
     mouse = null;
     jumpRequested = false;
   });
-  prompt.addEventListener('click', () => { interact(); canvas.focus({ preventScroll: true }); });
+  prompt.addEventListener('click', () => { sound.unlock(); interact(); canvas.focus({ preventScroll: true }); });
   jumpButton.addEventListener('click', () => { jumpRequested = true; canvas.focus({ preventScroll: true }); });
   for (const button of walkPad.querySelectorAll('[data-key], [data-modifier]')) {
     const key = button.dataset.key ?? button.dataset.modifier;
     button.addEventListener('pointerdown', (event) => {
       button.setPointerCapture(event.pointerId);
-      footsteps.unlock();
+      sound.unlock();
       keys.add(key);
     });
     button.addEventListener('lostpointercapture', () => keys.delete(key));
@@ -644,7 +665,7 @@ async function start() {
         const surface = room ? (['library', 'theater', 'hall'].includes(room.spec.finish) ? 'wood' : 'tile') :
           (map.footingAt?.(position.x, position.z) ?? 'pavement');
         const intensity = landed ? 0.72 : sneaking ? 0.18 : running ? 0.92 : 0.48;
-        footsteps.play({ surface, intensity, landing: landed });
+        sound.footstep({ surface, mode: stepMode, intensity, landing: landed });
         ryan.hear?.({ mode: stepMode, intensity, x: position.x, z: position.z });
       }
       const frameTime = Math.min(elapsed, 0.27);
@@ -665,6 +686,7 @@ async function start() {
       syncPlayerAnchor();
     }
     ryan.tick(elapsed, dt, { running, sneaking, walking: mode === 'walk' });
+    sound.update(time, mode === 'walk', ryan.active, ryan.pursuing, room, playerAnchor.position, map.landmarks);
     if (mode === 'walk') updateChaseCamera(dt);
     const action = nearbyAction();
     prompt.hidden = !action;

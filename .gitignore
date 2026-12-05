@@ -3,3 +3,6 @@ dist/
 .harness/
 .hallmark/
 .openai/*.local.*
+.env
+.env.*
+!.env.example
