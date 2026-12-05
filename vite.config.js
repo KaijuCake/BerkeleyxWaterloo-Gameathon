@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import { rivalPlan } from './server/rival-plan.js';
@@ -12,5 +13,11 @@ export default defineConfig(({ mode }) => {
     }
     server.middlewares.use(rivalPlan);
   }
-  return { plugins: [{ name: 'campus-rival-planner', configureServer: install, configurePreviewServer: install }] };
+  return {
+    plugins: [{ name: 'campus-rival-planner', configureServer: install, configurePreviewServer: install }],
+    build: { rolldownOptions: { input: {
+      game: fileURLToPath(new URL('./index.html', import.meta.url)),
+      campusRun: fileURLToPath(new URL('./campus-run/index.html', import.meta.url)),
+    } } },
+  };
 });

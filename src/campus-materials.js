@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const assetUrl = (path) => new URL(path, document.baseURI).href;
+export const assetUrl = (path) => new URL(path, new URL(import.meta.env.BASE_URL, document.baseURI)).href;
 
 const projection = /* glsl */`
   varying vec3 vCampusWorld;
