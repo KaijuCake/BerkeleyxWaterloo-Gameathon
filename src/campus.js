@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeTrees } from './campus-trees.js';
+import { addTelegraphSidewalks, makeTelegraphSidewalks } from './street-collision.js';
 import { addSproulStructures, makeGround, makeSproulSurface } from './sproul.js';
 
 const CAMPANILE_ID = 'w24024507';
@@ -68,6 +69,12 @@ const landmarkNames = [
   ['Mining Circle', /hearst mining circle/i, 37.874029, -122.256328, 0],
   ['Foothill', /^foothill$/i, 37.875185, -122.254417, 0],
   ['Faculty Glade', /^faculty glade$/i, 37.871119, -122.255910, 0],
+  ['Downtown Berkeley BART', /^shattuck square & center street \(downtown berkeley bart\)$/i, 37.870128, -122.267778, 0],
+  ['Telegraph Southside', /^telegraph southside$/i, 37.865386, -122.256049, 0],
+  ['Northside', /^northside$/i, 37.876326, -122.261648, 0],
+  ['Clark Kerr Campus', /^clark kerr campus$/i, 37.86423, -122.24935, 0],
+  ['Strawberry Canyon', /^strawberry canyon recreational area$/i, 37.872591, -122.246373, 0],
+  ['Big C', /^the big c$/i, 37.874579, -122.249617, 0],
   ['North Gate', /north gate/i, 37.875015, -122.260333, 0],
 ];
 
@@ -92,14 +99,20 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
 
   const datum = 8 - lowest;
   const terrain = makeSproulSurface(sproul, baseHeightAt, datum, campusTerrain);
-  const { heightAt } = terrain;
+  const sidewalk = makeTelegraphSidewalks(data.paths ?? [], terrain.terrainAt);
+  const heightAt = (x, z) => {
+    const ground = terrain.heightAt(x, z);
+    const paving = sidewalk.heightAt(x, z);
+    return paving === null ? ground : Math.max(ground, paving);
+  };
   const groundMesh = buildTerrain(data, terrain.terrainAt, art.terrain, sproul, campusTerrain);
   const backing = new THREE.Mesh(groundMesh.geometry, art.terrainBacking);
   backing.position.y = -0.065;
   backing.renderOrder = -1;
   backing.receiveShadow = true;
   group.add(backing, groundMesh);
-  addSproulStructures(group, terrain, art, sproul);
+  addTelegraphSidewalks(group, sidewalk.panels, art);
+  const borderBlocked = addSproulStructures(group, terrain, art);
 
   const buildings = data.buildings.map((building) => {
     const [rim] = building.rings;
@@ -126,7 +139,8 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
     const floor = Math.min(ground, ...rimHeights) - 0.45;
     return { ...building, height: roof - streetLevel, x, z, bounds, floor, roof };
   });
-  const blocks = buildings.filter(({ id }) => !hasTower || id !== CAMPANILE_ID).map((building) => {
+  const blockBatches = new Map();
+  buildings.filter(({ id }) => !hasTower || id !== CAMPANILE_ID).forEach((building) => {
     const { rings, roof, floor, id, x, z, height, name } = building;
     const geometry = new THREE.ExtrudeGeometry(shapeFor(rings), {
       depth: roof - floor,
@@ -167,13 +181,15 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
     geometry.deleteAttribute('uv');
     geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
     geometry.setAttribute('facadeCoords', new THREE.BufferAttribute(facade, 4));
-    return geometry;
+    const key = Math.floor(x / 190) + ',' + Math.floor(z / 190);
+    if (!blockBatches.has(key)) blockBatches.set(key, []);
+    blockBatches.get(key).push(geometry);
   });
-  const built = asMesh(blocks, art.building);
-  if (built) {
-    built.castShadow = true;
-    built.receiveShadow = true;
-    group.add(built);
+  for (const geometries of blockBatches.values()) {
+    const buildingMesh = asMesh(geometries, art.building);
+    buildingMesh.castShadow = true;
+    buildingMesh.receiveShadow = true;
+    group.add(buildingMesh);
   }
 
   const landmarks = landmarkNames.map(([name, match, lat, lon, fallback = 13]) => {
@@ -187,9 +203,24 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
     const footprint = building ? Math.hypot(building.bounds[2] - building.bounds[0], building.bounds[3] - building.bounds[1]) : 0;
     return { name, x, z, y: (building?.roof ?? heightAt(x, z) + fallback) + 4, footprint };
   }).filter(({ x, z }) => x >= west && x <= east && z >= north && z <= south);
-  const solidBuilding = (x, z) => buildings.some(({ bounds: [left, top, right, bottom], rings }) =>
-    x > left && x < right && z > top && z < bottom &&
-    contains(rings[0], x, z) && !rings.slice(1).some((hole) => contains(hole, x, z)));
+  const collisionSize = 38;
+  const collisionBins = new Map();
+  for (const building of buildings) {
+    const [x0, z0, x1, z1] = building.bounds.map((value) => Math.floor(value / collisionSize));
+    for (let x = x0; x <= x1; x++) {
+      for (let z = z0; z <= z1; z++) {
+        const key = x + ',' + z;
+        if (!collisionBins.has(key)) collisionBins.set(key, []);
+        collisionBins.get(key).push(building);
+      }
+    }
+  }
+  const solidBuilding = (x, z) => {
+    const key = Math.floor(x / collisionSize) + ',' + Math.floor(z / collisionSize);
+    return (collisionBins.get(key) ?? []).some(({ bounds: [left, top, right, bottom], rings }) =>
+      x > left && x < right && z > top && z < bottom &&
+      contains(rings[0], x, z) && !rings.slice(1).some((hole) => contains(hole, x, z)));
+  };
   const blocked = (x, z) => solidBuilding(x, z) || Boolean(sproul &&
     (Math.hypot(x - sproul.fountain[0], z - sproul.fountain[1]) < 3.52 ||
       sproul.planes.some(([px, pz]) => Math.hypot(x - px, z - pz) < 0.36) ||
@@ -250,7 +281,22 @@ export function makeCampus(data, art, hasTower, sproul, measuredRoofs, campusTer
   }
   const trees = treePoints.sort(([ax, az], [bx, bz]) => Math.hypot(ax + 90, az + 25) - Math.hypot(bx + 90, bz + 25));
   const planes = (sproul?.planes ?? []).map(([x, z]) => [x, z, 0.85, true]);
-  group.add(makeTrees([...planes, ...trees.slice(0, 380)], heightAt, art));
+  group.add(makeTrees([...planes, ...trees.slice(0, 370)], heightAt, art));
+  const outskirts = trees.filter(([x, z]) => x > 470 || x < -610 || z < -470 || z > 430);
+  group.add(makeTrees(outskirts.filter(([x]) => x > 465).slice(0, 100), heightAt, art));
+  group.add(makeTrees(outskirts.filter(([x]) => x <= 465).slice(0, 75), heightAt, art));
 
-  return { group, heightAt, buildings, landmarks, blocked, bounds: data.bounds };
+  const naturalGround = data.greens.filter(([kind]) => kind === 'field' || kind === 'woods').map(([, rings]) => {
+    const [rim] = rings;
+    const xs = rim.map(([x]) => x);
+    const zs = rim.map(([, z]) => z);
+    return { rings, bounds: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
+  });
+  function footingAt(x, z) {
+    const grass = naturalGround.some(({ rings: [rim, ...holes], bounds: [x0, z0, x1, z1] }) =>
+      x > x0 && x < x1 && z > z0 && z < z1 && contains(rim, x, z) &&
+      !holes.some((hole) => contains(hole, x, z)));
+    return grass ? 'grass' : 'pavement';
+  }
+  return { group, heightAt, buildings, landmarks, blocked, borderBlocked, footingAt, bounds: data.bounds };
 }

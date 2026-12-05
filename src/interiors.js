@@ -12,8 +12,29 @@ const finish = {
 const sizes = {
   table: [1.93, 0.94], shelf: [1.85, 0.4], counter: [2.97, 0.9],
   chair: [0.45, 0.45], column: [0.86, 0.86], audseat: [0.51, 0.55],
+  couch: [2.32, 0.86], coffee: [1.18, 0.60], display: [1.78, 0.64],
+  lectern: [0.7, 0.57], case: [1.61, 0.45],
 };
 const box = new THREE.BoxGeometry(1, 1, 1);
+const footprint = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+let contactMaterial;
+
+function contactShadowMaterial() {
+  if (!contactMaterial) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+    const context = canvas.getContext('2d');
+    const falloff = context.createRadialGradient(32, 32, 0, 32, 32, 31);
+    falloff.addColorStop(0, 'rgba(31,22,15,0.46)');
+    falloff.addColorStop(0.63, 'rgba(31,22,15,0.28)');
+    falloff.addColorStop(1, 'rgba(31,22,15,0)');
+    context.fillStyle = falloff;
+    context.fillRect(0, 0, 64, 64);
+    contactMaterial = new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false, toneMapped: false,
+    });
+  }
+  return contactMaterial;
+}
 const directions = [
   [0, 0], [-0.2, 0], [0.2, 0], [0, -0.2], [0, 0.2],
 ];
@@ -113,7 +134,9 @@ function roomGroup(plan, level, templates, art) {
   const trim = solid(molding);
   const concrete = solid(0x9d998d, 0.94);
   const rail = solid(0x353a3a, 0.54);
-  const lit = new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffe7b5, emissiveIntensity: 0.80 });
+  const lit = new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffe7b5, emissiveIntensity: 1.1 });
+  const lining = solid(spec.finish === 'theater' ? 0x685547 : spec.finish === 'library' ? 0x825c3d : 0xc2b7a4, 0.81);
+  const ceilingTrim = solid(spec.finish === 'theater' ? 0x48362e : 0xc2b5a3, 0.82);
   const links = floorLinks(plan, level, spec);
   const stairs = links.filter((link) => link.stair);
   const slope = (z) => auditorium ? 1.4 * (z + depth / 2) / depth : 0;
@@ -123,6 +146,9 @@ function roomGroup(plan, level, templates, art) {
   roof.material.side = THREE.BackSide;
   group.add(floor, roof);
   const colliders = [];
+  const wallDetails = !auditorium && plan.name !== 'Campanile';
+  const paneled = ['library', 'hall'].includes(spec.finish);
+  const wallLining = wallDetails ? paneled ? 1.03 : 0.88 : 0;
   const putWall = (axis, fixed, min, max) => {
     const length = max - min;
     if (length <= 0.08) return;
@@ -134,6 +160,13 @@ function roomGroup(plan, level, templates, art) {
     const wz = cross ? 0.22 : length;
     block(group, wall, wx, ceiling + 0.28, wz, x, (ceiling - 0.28) / 2, z);
     block(group, trim, wx + 0.031, 0.12, wz + 0.031, x, 0.065 + slope(z), z);
+    if (wallLining && length > 0.7) {
+      block(group, lining, wx + 0.038, wallLining - 0.14, wz + 0.038, x, (wallLining + 0.13) / 2, z);
+      block(group, trim, wx + 0.068, 0.056, wz + 0.068, x, wallLining, z);
+    }
+    if (paneled && length > 1.5) {
+      block(group, ceilingTrim, wx + 0.14, 0.19, wz + 0.14, x, ceiling - 0.15, z);
+    }
     colliders.push([x, z, wx / 2, wz / 2]);
   };
   function partition(axis, fixed, start, end, doorway, gap) {
@@ -169,7 +202,17 @@ function roomGroup(plan, level, templates, art) {
     }
     fixture(group, 'Outside', 0, 2.89 + slope(z), z - 0.09, Math.PI);
   }
-  for (const [text, x, z] of spec.signs) fixture(group, text, x, 2.5 + slope(z), z);
+  for (const [text, x, z] of spec.signs) {
+    const signY = 2.57 + slope(z);
+    fixture(group, text, x, signY, z);
+    const length = Math.max(0, ceiling - signY - 0.15);
+    if (length > 0.15) {
+      const halfSpacing = Math.min(1.48, 0.032 * text.length);
+      for (const offset of [-halfSpacing, halfSpacing]) {
+        block(group, rail, 0.025, length, 0.025, x + offset, signY + 0.15 + length / 2, z - 0.03);
+      }
+    }
+  }
 
   function stairHeight(stair, z) {
     const ratio = THREE.MathUtils.clamp((stair.start - z) / (stair.start - stair.end), 0, 1);
@@ -205,28 +248,57 @@ function roomGroup(plan, level, templates, art) {
   }
 
   const furniture = new Map();
-  function furnish(kind, x, z, rotation = 0) {
-    if (kind === 'dining') {
-      furnish('table', x, z, rotation);
-      furnish('chair', x, z - 0.83, Math.PI);
-      furnish('chair', x, z + 0.83);
+  const contacts = [];
+  function furnish(kind, x, z, rotation = 0, elevation = 0) {
+    if (kind === 'dining' || kind === 'study' || kind === 'lounge') {
+      const lounge = kind === 'lounge';
+      const offsets = kind === 'study' ? [-0.58, 0.58] : [0];
+      const distance = lounge ? 1.42 : 0.87;
+      const sine = Math.sin(rotation);
+      const cosine = Math.cos(rotation);
+      furnish(lounge ? 'coffee' : 'table', x, z, rotation);
+      for (const offset of offsets) {
+        for (const side of [-1, 1]) {
+          const dz = side * distance;
+          furnish(lounge ? 'couch' : 'chair', x + offset * cosine + dz * sine,
+            z - offset * sine + dz * cosine, rotation + (side === 1 ? Math.PI : 0));
+        }
+      }
       return;
     }
     if (!furniture.has(kind)) furniture.set(kind, []);
-    furniture.get(kind).push([x, z, rotation]);
+    furniture.get(kind).push([x, z, rotation, elevation]);
     const [w, d] = sizes[kind];
-    const angle = Math.abs(Math.sin(rotation));
-    const depth = d + (w - d) * angle;
-    const width = w + (d - w) * angle;
-    colliders.push([x, z, width / 2, depth / 2]);
+    const cosine = Math.abs(Math.cos(rotation));
+    const sine = Math.abs(Math.sin(rotation));
+    colliders.push([x, z, (w * cosine + d * sine) / 2, (d * cosine + w * sine) / 2]);
+    if (w > 0.70 && !elevation) contacts.push([x, z, rotation, w, d]);
   }
   for (const prop of spec.props) furnish(...prop);
   if (auditorium) {
-    block(group, trim, auditorium.width + 1, 0.42, 4.2, 0, slope(auditorium.front) + 0.11, auditorium.front - 2.9);
+    const stageZ = auditorium.front - 2.9;
+    const stageTop = slope(auditorium.front) + 0.32;
+    block(group, trim, auditorium.width + 1, 0.42, 4.2, 0, stageTop - 0.21, stageZ);
+    furnish('lectern', -auditorium.width * 0.24, stageZ + 0.45, Math.PI,
+      stageTop - slope(stageZ + 0.45));
+    const proscenium = solid(0x2b2520);
+    const drape = solid(0x522d30, 0.98);
+    const archHeight = Math.min(ceiling - 0.4, 6.1);
+    for (const side of [-1, 1]) {
+      const x = side * (auditorium.width / 2 - 0.55);
+      block(group, proscenium, 0.42, archHeight, 0.40, x, stageTop + archHeight / 2, stageZ - 1.86);
+      for (let i = 1; i <= 7; i++) {
+        block(group, drape, 0.31, archHeight, 0.16 + i % 2 * 0.12, x - side * i * 0.24,
+          stageTop + archHeight / 2, stageZ - 1.96);
+      }
+    }
+    block(group, proscenium, auditorium.width - 0.72, 0.32, 0.42, 0, stageTop + archHeight, stageZ - 1.86);
     for (let row = 0; row < auditorium.rows; row++) {
       const z = THREE.MathUtils.lerp(auditorium.front, auditorium.back, row / (auditorium.rows - 1));
       for (let x = -auditorium.width / 2 + 0.45; x < auditorium.width / 2; x += 0.70) {
-        if (Math.abs(x) > 0.95 && Math.abs(Math.abs(x) - auditorium.width * 0.278) > 0.72) furnish('audseat', x, z);
+        if (Math.abs(x) > 0.95 && Math.abs(Math.abs(x) - auditorium.width * 0.278) > 0.72) {
+          furnish('audseat', x, z, Math.PI);
+        }
       }
     }
   }
@@ -235,16 +307,16 @@ function roomGroup(plan, level, templates, art) {
   for (const [kind, placements] of furniture) {
     const parts = templates[kind]?.children;
     if (!parts?.length) {
-      for (const [x, z] of placements) {
+      for (const [x, z, yaw, elevation] of placements) {
         const [w, d] = sizes[kind];
-        block(group, trim, w, 0.52, d, x, slope(z) + 0.26, z);
+        block(group, trim, w, 0.52, d, x, slope(z) + elevation + 0.26, z).rotation.y = yaw;
       }
       continue;
     }
     for (const part of parts) {
       const instances = new THREE.InstancedMesh(part.geometry, part.material, placements.length);
-      for (const [i, [x, z, yaw]] of placements.entries()) {
-        transform.position.set(x, slope(z), z);
+      for (const [i, [x, z, yaw, elevation]] of placements.entries()) {
+        transform.position.set(x, slope(z) + elevation, z);
         transform.rotation.y = yaw;
         transform.scale.set(1, kind === 'column' ? Math.min(1.3, (ceiling - 0.05) / 4.93) : 1, 1);
         transform.updateMatrix();
@@ -253,7 +325,26 @@ function roomGroup(plan, level, templates, art) {
       group.add(instances);
     }
   }
+  if (contacts.length) {
+    const shadows = new THREE.InstancedMesh(footprint, contactShadowMaterial(), contacts.length);
+    for (const [i, [x, z, rotation, w, d]] of contacts.entries()) {
+      transform.position.set(x, slope(z) + 0.018, z);
+      transform.rotation.set(auditorium ? -Math.atan2(1.4, depth) : 0, rotation, 0);
+      transform.scale.set(w + 0.46, 1, d + 0.40);
+      transform.updateMatrix();
+      shadows.setMatrixAt(i, transform.matrix);
+    }
+    group.add(shadows);
+  }
 
+  if (!auditorium && plan.name !== 'Campanile' && width > 26) {
+    for (const x of [-width * 0.18, width * 0.18]) {
+      for (const z of [-depth * 0.31, -depth * 0.06, depth * 0.19, depth * 0.37]) {
+        block(group, ceilingTrim, 0.32, 0.075, 3.1, x, ceiling - 0.06, z);
+        block(group, lit, 0.24, 0.035, 2.97, x, ceiling - 0.108, z);
+      }
+    }
+  }
   const overhead = new THREE.AmbientLight(0xffe7d4, 1.16);
   group.add(overhead);
   for (const x of [-width * 0.24, width * 0.24]) {

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { makeCampus } from './campus.js';
 import { assetUrl, loadCampusArt } from './campus-materials.js';
 import { addArchitecturalFacades, addLandmarks, addPlazaLandmarks, loadDaySky, loadLandmarkModel, makeLighting } from './campus-scene.js';
 import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
+import { createRyanGame } from './ryan-game.js';
+import { makeFootsteps } from './footsteps.js';
 import './style.css';
 
 const get = (id) => document.getElementById(id);
@@ -61,17 +62,23 @@ async function start() {
   canvas.setAttribute('aria-label', '3D campus view');
   viewport.prepend(canvas);
 
-  const camera = new THREE.PerspectiveCamera(48, 1, 0.25, 3600);
+  const camera = new THREE.PerspectiveCamera(48, 1, 0.25, 5400);
   camera.rotation.order = 'YXZ';
   const orbit = new OrbitControls(camera, canvas);
   orbit.maxPolarAngle = Math.PI * 0.47;
   orbit.minDistance = 45;
-  orbit.maxDistance = 2100;
+  orbit.maxDistance = Math.max(2100, (map.bounds[2] - map.bounds[0]) * 0.99);
   orbit.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   orbit.dampingFactor = 0.13;
   orbit.listenToKeyEvents(canvas);
 
   const keys = new Set();
+  const footsteps = makeFootsteps();
+  let strideDistance = 0;
+  let stamina = 1;
+  let exhausted = false;
+  let currentEyeHeight = eyeHeight;
+  const staminaMeter = get('stamina');
   const mapMode = get('orbit-mode');
   const walkMode = get('walk-mode');
   const walkPad = get('walk-pad');
@@ -97,30 +104,19 @@ async function start() {
   let frame = 0;
   let previousTime = 0;
   const shadowFocus = new THREE.Vector3();
-  const hudLocation = get('hud-location');
-  const hudTimer = get('hud-timer');
-  const hudObjective = get('hud-objective');
-  const hudMessage = get('hud-message');
   const gameStart = get('game-start');
   const jumpButton = get('jump');
-  const game = {
-    active: false,
-    flipped: false,
-    hasKey: false,
-    saved: false,
-    timer: 1200,
-    route: [],
-    routeMemory: [],
-    lastMemory: 0,
-    monsterAlert: false,
-    respawn: null,
-  };
+  let ryan = null;
 
   function resetMap() {
-    const target = map.landmarks[0] ?? { x: 0, z: 0 };
-    orbit.target.set(target.x - 40, map.heightAt(target.x, target.z), target.z + 35);
+    const [west, northEdge, east, south] = map.bounds;
+    const span = east - west;
+    const x = (west + east) / 2;
+    const z = (northEdge + south) / 2;
+    orbit.target.set(x, map.heightAt(x, z), z);
     const wide = camera.aspect >= 1;
-    camera.position.copy(orbit.target).add(new THREE.Vector3(wide ? 275 : 202, wide ? 530 : 560, wide ? 415 : 495));
+    camera.position.copy(orbit.target).add(new THREE.Vector3(span * 0.18,
+      span * (wide ? 0.43 : 0.55), span * (wide ? 0.33 : 0.41)));
     orbit.update();
   }
 
@@ -128,157 +124,35 @@ async function start() {
   const campanile = map.landmarks.find(({ name }) => name === 'Campanile') ?? map.landmarks[0];
   const lowerSproul = map.landmarks.find(({ name }) => name === 'Lower Sproul Plaza') ?? sproul;
   const telegraph = map.landmarks.find(({ name }) => name === 'Telegraph at Bancroft') ?? sproul;
-  const chestSpots = [
-    [sproul.x + 44, sproul.z - 28], [sproul.x - 105, sproul.z - 74],
-    [sproul.x + 165, sproul.z - 120], [campanile.x - 100, campanile.z + 96],
-    [campanile.x + 122, campanile.z + 55], [campanile.x - 180, campanile.z - 66],
-  ].filter(([x, z]) => Number.isFinite(x) && Number.isFinite(z))
-    .map(([x, z]) => {
-      if (isOpen(x, z, 1.6)) return [x, z];
-      for (let radius = 4; radius <= 28; radius += 4) {
-        for (let i = 0; i < 12; i++) {
-          const nx = x + Math.cos(i * Math.PI / 6) * radius;
-          const nz = z + Math.sin(i * Math.PI / 6) * radius;
-          if (isOpen(nx, nz, 1.6)) return [nx, nz];
-        }
-      }
-      return [x, z];
-    });
-  const propGroup = new THREE.Group();
-  propGroup.visible = false;
-  const chestMeshes = [];
-  const sealMeshes = [];
-  const monster = new THREE.Group();
-  const chestMaterial = new THREE.MeshStandardMaterial({ color: 0x7d4a24, roughness: 0.48, metalness: 0.12 });
-  const sealMaterial = new THREE.MeshBasicMaterial({ color: 0xc26cff, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
-  let formaScene = null;
-  try {
-    formaScene = (await new GLTFLoader().loadAsync(assetUrl('models/flip-side.glb'))).scene;
-  } catch (error) {
-    console.warn('Forma assets unavailable; using runtime fallback props.', error);
-  }
-  const formaParts = (names) => {
-    const group = new THREE.Group();
-    if (!formaScene) return group;
-    formaScene.traverse((object) => {
-      if (names.includes(object.name)) group.add(object.clone(true));
-    });
-    return group;
-  };
-  for (const [x, z] of chestSpots) {
-    const chest = new THREE.Group();
-    const formaChest = formaParts(['chest_body', 'chest_band']);
-    if (formaChest.children.length) {
-      chest.add(formaChest);
-    } else {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 4), chestMaterial);
-      body.position.y = 1.5;
-      const lid = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.8, 4.2), chestMaterial);
-      lid.position.y = 3.4;
-      chest.add(body, lid);
-    }
-    chest.position.set(x, map.heightAt(x, z), z);
-    chest.traverse((object) => {
-      if (object.isMesh) object.castShadow = object.receiveShadow = true;
-    });
-    propGroup.add(chest);
-    chestMeshes.push({ group: chest, opened: false, key: chestMeshes.length === 2 });
-  }
-  const sealSpots = [[sproul.x + 92, sproul.z - 12], [sproul.x - 40, sproul.z - 125], [campanile.x - 50, campanile.z + 42]];
-  for (const [x, z] of sealSpots) {
-    const formaSeal = formaParts(['seal']);
-    const seal = formaSeal.children.length ? formaSeal : new THREE.Mesh(new THREE.RingGeometry(5, 6.2, 32), sealMaterial);
-    if (!formaSeal.children.length) seal.rotation.x = -Math.PI / 2;
-    seal.scale.setScalar(0.85);
-    seal.position.set(x, map.heightAt(x, z) + 0.12, z);
-    propGroup.add(seal);
-    sealMeshes.push(seal);
-  }
-  const beacon = formaParts(['beacon_base', 'beacon_core']);
-  if (beacon.children.length) {
-    beacon.position.set(campanile.x, map.heightAt(campanile.x, campanile.z), campanile.z);
-    beacon.scale.setScalar(1.4);
-    propGroup.add(beacon);
-  }
-  const monsterCore = new THREE.Mesh(new THREE.IcosahedronGeometry(5, 2), new THREE.MeshBasicMaterial({ color: 0x45166e, wireframe: true }));
-  const monsterLight = new THREE.PointLight(0xb248ff, 9, 80);
-  monster.add(monsterCore, monsterLight);
-  monster.visible = false;
-  scene.add(propGroup, monster);
-  function say(message) { hudMessage.textContent = message; }
-  function formatTime(seconds) {
-    const whole = Math.max(0, Math.ceil(seconds));
-    return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
-  }
-  function distanceTo(x, z, point) { return Math.hypot(x - point.x, z - point.z); }
-  function respawnPlayer(message) {
-    const point = game.respawn ?? sproul;
-    let x = point.x;
-    let z = point.z + 10;
-    if (!isOpen(x, z)) {
-      for (let i = 0; i < 16; i++) {
-        const angle = i * Math.PI / 8;
-        const nx = point.x + Math.sin(angle) * 14;
-        const nz = point.z + Math.cos(angle) * 14;
-        if (isOpen(nx, nz)) { x = nx; z = nz; break; }
-      }
-    }
-    placeWalker(x, z);
-    game.hasKey = false;
-    for (const chest of chestMeshes) chest.opened = false;
-    hudObjective.textContent = 'Find the key in a chest';
-    say(message);
-    game.monsterAlert = false;
-    monster.visible = false;
-  }
-  function enterFlipSide() {
-    if (room) leaveInterior();
-    game.active = true;
-    game.flipped = true;
-    document.body.classList.add('flip-side');
-    art.night.value = 1;
-    lighting.enterNight();
-    propGroup.visible = true;
-    gameStart.hidden = true;
-    focus(telegraph);
-    setMode('walk');
-    placeWalker(telegraph.x, telegraph.z);
-    say('The map remembers every footstep. Move.');
-    const gate = map.landmarks.find(({ name }) => name === 'Sather Gate');
-    if (gate) yaw = Math.atan2(camera.position.x - gate.x, camera.position.z - gate.z);
-    pitch = 0.03;
-    captureMouse();
-  }
-  get('start-game').addEventListener('click', enterFlipSide);
+  ryan = await createRyanGame({
+    scene, map, data, camera, interiors, assetUrl,
+    hud: {
+      timer: get('hud-timer'), location: get('hud-location'), objective: get('hud-objective'),
+      message: get('hud-message'), wallet: get('wallet'), activity: get('activity'),
+      start: gameStart, avatar: get('avatar'),
+    },
+    controls: {
+      getRoom: () => room, getYaw: () => yaw,
+      setLook: (y, p) => { yaw = y; pitch = p; camera.rotation.set(p, y, 0, 'YXZ'); },
+      placeWalker, enterRoom: enterInterior, leaveRoom: leaveInterior, beginWalk: () => setMode('walk'),
+      clearKeys: () => { keys.clear(); jumpRequested = false; },
+      captureMouse,
+      enterNight: () => { art.night.value = 1; lighting.enterNight(); },
+      enterDay: () => { art.night.value = 0; lighting.enterDay(); },
+    },
+  });
+  get('start-game').addEventListener('click', () => { footsteps.unlock(); ryan.start(); });
+  get('swipe').addEventListener('click', () => ryan.swipe());
+  get('restart-loop').addEventListener('click', () => ryan.reset());
+
   function interact() {
     const action = nearbyAction();
-    if (action) { action.run(); return; }
-    if (!game.active || room) return;
-    const { x, z } = camera.position;
-    const chest = chestMeshes.find((candidate) => !candidate.opened && distanceTo(x, z, candidate.group.position) < 10);
-    if (chest) {
-      chest.opened = true;
-      chest.group.rotation.y = 0.12;
-      if (chest.key) {
-        game.hasKey = true;
-        hudObjective.textContent = 'Return to the Campanile and ring the bell';
-        say('The key is warm. Something heard the chest open.');
-      } else say('Empty. The thing below is learning your search pattern.');
-      return;
-    }
-    if (distanceTo(x, z, campanile) < 22) {
-      if (!game.hasKey) { say('The Campanile is quiet. Find the key first.'); return; }
-      game.saved = true;
-      game.respawn = campanile;
-      game.timer = 1200;
-      game.hasKey = false;
-      hudObjective.textContent = 'Find the key in a chest';
-      say('The bell answers. Your position is hidden for another hour.');
-    }
+    action?.run();
   }
 
   function isOpen(x, z, radius = playerRadius) {
     if (room) return room.open(x - room.origin.x, z - room.origin.z);
+    if (ryan?.blocked(x, z, radius) || map.borderBlocked(x, z, radius)) return false;
     const [west, northEdge, east, south] = map.bounds;
     return x > west + 6 && x < east - 6 && z > northEdge + 6 && z < south - 6 &&
       [[0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius]].every(([dx, dz]) => !map.blocked(x + dx, z + dz));
@@ -291,8 +165,6 @@ async function start() {
 
   function enterInterior(entry, level = entry.level, throughDoor = true) {
     room = interiors.enter(entry, level);
-    propGroup.visible = false;
-    monster.visible = false;
     roomTitle.textContent = entry.plan.name + ' / ' + room.spec.label;
     roomTitle.hidden = false;
     const { x, z } = room.origin;
@@ -308,15 +180,15 @@ async function start() {
     room = null;
     interiors.leave();
     roomTitle.hidden = true;
-    propGroup.visible = game.active;
-    monster.visible = game.monsterAlert;
     placeWalker(entry.outside.x, entry.outside.z);
     yaw = entry.facing + Math.PI;
     pitch = 0;
   }
 
   function nearbyAction() {
-    if (mode !== 'walk') return null;
+    if (mode !== 'walk' || ryan?.paused || ryan?.activityOpen) return null;
+    const storyAction = ryan?.action();
+    if (storyAction || (ryan?.introOpen && !ryan.active)) return storyAction;
     const { x, z } = camera.position;
     if (!room) {
       const entrance = interiors.nearest(x, z);
@@ -332,6 +204,8 @@ async function start() {
     const link = room.links.find((candidate) => Math.hypot(candidate.x - localX, candidate.z - localZ) < 1.30 &&
       (!candidate.stair || Math.abs(feetY - room.origin.y - candidate.rise) < 0.52));
     if (!link) return null;
+    const storyLink = ryan?.towerLink(room, link);
+    if (storyLink) return storyLink;
     const entry = link.building ? interiors.entries.find(({ plan }) => plan.id === link.building) : room.entry;
     return entry ? { label: link.label, run: () => enterInterior(entry, link.target, false) } : null;
   }
@@ -341,6 +215,8 @@ async function start() {
     verticalSpeed = 0;
     grounded = true;
     jumpRequested = false;
+    strideDistance = 0;
+    currentEyeHeight = eyeHeight;
     camera.position.set(x, feetY + eyeHeight, z);
   }
 
@@ -356,7 +232,9 @@ async function start() {
   function walkTo(landmark) {
     const target = landmark ?? map.landmarks[0] ?? { x: 0, z: 0 };
     if (target.name === 'MLK stairs and ramp') {
-      placeWalker(target.x + 2.1, target.z + 0.35);
+      const landing = sproulDetail?.mlkRamp?.[1] ?? [target.x, target.z];
+      const [startX, startZ] = isOpen(target.x, target.z) ? [target.x, target.z] : landing;
+      placeWalker(startX, startZ);
       const next = sproulDetail?.mlkRamp?.[2] ?? [target.x - 3, target.z];
       yaw = Math.atan2(camera.position.x - next[0], camera.position.z - next[1]);
       pitch = -0.15;
@@ -443,11 +321,12 @@ async function start() {
     zoomOut.disabled = walking;
     walkPad.hidden = !walking;
     if (!walking) {
+      staminaMeter.hidden = true;
       if (room) leaveInterior();
       if (document.pointerLockElement === canvas) document.exitPointerLock();
     }
-    if (!game.active) gameStart.hidden = walking;
-    get('instructions').innerHTML = walking ? 'WASD or arrows to move · Shift to run<br>Move mouse to look · Space to jump<br>Esc releases mouse · F recaptures it' : 'Drag to rotate · Scroll to zoom<br>Right-drag to pan';
+    if (!ryan?.active) gameStart.hidden = walking || Boolean(ryan?.introOpen);
+    get('instructions').innerHTML = walking ? 'WASD or arrows to move · X to sprint<br>Hold Shift to sneak<br>Move mouse to look · Space to jump<br>Esc releases mouse · F recaptures it' : 'Drag to rotate · Scroll to zoom<br>Right-drag to pan';
     if (walking) {
       walkTo(selected);
       canvas.focus({ preventScroll: true });
@@ -462,7 +341,8 @@ async function start() {
     button.addEventListener('click', () => focus(landmark));
     get('landmarks').append(button);
     landmarkButtons.push([landmark, button]);
-    if (!['Campanile', 'Sather Gate', 'Doe Library', 'Memorial Stadium'].includes(landmark.name)) continue;
+    if (!['Campanile', 'Sather Gate', 'Doe Library', 'Memorial Stadium', 'Downtown Berkeley BART',
+      'Telegraph Southside', 'Strawberry Canyon', 'Big C'].includes(landmark.name)) continue;
     const pin = button.cloneNode(true);
     pin.className = 'pin';
     pin.hidden = true;
@@ -479,6 +359,7 @@ async function start() {
   };
   mapMode.addEventListener('click', () => setMode('map'));
   walkMode.addEventListener('click', () => {
+    footsteps.unlock();
     setMode('walk');
     captureMouse();
   });
@@ -491,6 +372,12 @@ async function start() {
 
   window.addEventListener('keydown', (event) => {
     if (mode !== 'walk' || event.altKey || event.ctrlKey || event.metaKey) return;
+    footsteps.unlock();
+    if (event.code === 'Escape' && ryan.activityOpen) { ryan.closeActivity(); return; }
+    if (event.code === 'KeyP') { event.preventDefault(); if (!event.repeat) ryan.togglePause(); return; }
+    if (ryan.activityOpen || ryan.paused) return;
+    if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) ryan.swipe(); return; }
+    if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) ryan.reset(); return; }
     if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) interact(); return; }
     if (event.code === 'KeyF') { event.preventDefault(); if (!event.repeat) captureMouse(); return; }
     if (event.code === 'Space') {
@@ -498,7 +385,7 @@ async function start() {
       if (!event.repeat) jumpRequested = true;
       return;
     }
-    if (!directions.has(event.code) && !event.code.startsWith('Shift')) return;
+    if (!directions.has(event.code) && !['ShiftLeft', 'ShiftRight', 'KeyX'].includes(event.code)) return;
     event.preventDefault();
     keys.add(event.code);
   });
@@ -507,10 +394,11 @@ async function start() {
   document.addEventListener('pointerlockchange', () => { mouse = null; });
   prompt.addEventListener('click', () => { interact(); canvas.focus({ preventScroll: true }); });
   jumpButton.addEventListener('click', () => { jumpRequested = true; canvas.focus({ preventScroll: true }); });
-  for (const button of walkPad.querySelectorAll('[data-key]')) {
-    const { key } = button.dataset;
+  for (const button of walkPad.querySelectorAll('[data-key], [data-modifier]')) {
+    const key = button.dataset.key ?? button.dataset.modifier;
     button.addEventListener('pointerdown', (event) => {
       button.setPointerCapture(event.pointerId);
+      footsteps.unlock();
       keys.add(key);
     });
     button.addEventListener('lostpointercapture', () => keys.delete(key));
@@ -557,8 +445,11 @@ async function start() {
   function draw(time) {
     const elapsed = (time - (previousTime || time)) / 1000;
     const dt = Math.min(0.05, elapsed);
+    const sneaking = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    const wantsSprint = keys.has('KeyX') && !sneaking;
+    let running = false;
     previousTime = time;
-    if (mode === 'walk') {
+    if (mode === 'walk' && !ryan.activityOpen && !ryan.paused) {
       let right = 0;
       let forward = 0;
       for (const key of keys) {
@@ -567,79 +458,75 @@ async function start() {
         forward += dz;
       }
       const position = camera.position;
+      const oldX = position.x;
+      const oldZ = position.z;
+      const wasGrounded = grounded;
       const motion = Math.hypot(right, forward);
+      if (!wantsSprint || stamina > 0.34) exhausted = false;
+      running = Boolean(motion && wantsSprint && !exhausted && stamina > 0.02);
+      if (running) {
+        stamina = Math.max(0, stamina - Math.min(elapsed, 0.27) * 0.25);
+        if (stamina <= 0.02) exhausted = true;
+      } else {
+        stamina = Math.min(1, stamina + Math.min(elapsed, 0.27) * (sneaking ? 0.29 : 0.18));
+      }
       if (jumpRequested && grounded) {
         verticalSpeed = 4.7;
         grounded = false;
       }
       jumpRequested = false;
-      if (motion) {
-        const running = keys.has('ShiftLeft') || keys.has('ShiftRight');
-        const dx = (Math.cos(yaw) * right - Math.sin(yaw) * forward) / motion;
-        const dz = (-Math.sin(yaw) * right - Math.cos(yaw) * forward) / motion;
-        const rise = groundAt(position.x + dx * 0.53, position.z + dz * 0.53) - groundAt(position.x, position.z);
-        const pace = (room ? running ? 5.0 : 3.8 : running ? 8.2 : 5.4) * dt *
-          (1 - THREE.MathUtils.smoothstep(rise, 0.06, 0.42) * 0.48);
-        const x = dx * pace;
-        const z = dz * pace;
-        const canTraverse = (nx, nz) => isOpen(nx, nz) && groundAt(nx, nz) <= feetY + (grounded ? 0.42 : 0.27);
-        if (canTraverse(position.x + x, position.z)) position.x += x;
-        if (canTraverse(position.x, position.z + z)) position.z += z;
-        if (game.active && !room) {
-          game.route.push({ x: position.x, z: position.z });
-          if (game.route.length > 240) game.route.shift();
-          hudLocation.textContent = distanceTo(position.x, position.z, campanile) < 45 ? 'CAMPANILE' : 'FLIP SIDE';
-          for (const seal of sealMeshes) {
-            if (distanceTo(position.x, position.z, seal.position) < 6) {
-              game.monsterAlert = true;
-              monster.visible = true;
-              game.timer = Math.max(0, game.timer - 35);
-              say('SEAL BROKEN. The monster knows your location.');
-              seal.position.y += 0.01;
-            }
+      const dx = motion ? (Math.cos(yaw) * right - Math.sin(yaw) * forward) / motion : 0;
+      const dz = motion ? (-Math.sin(yaw) * right - Math.cos(yaw) * forward) / motion : 0;
+      const speed = room ? (sneaking ? 1.95 : running ? 5.8 : 3.8) :
+        (sneaking ? 2.25 : running ? 8.2 : 5.1);
+      const canTraverse = (x, z) => isOpen(x, z) && groundAt(x, z) <= feetY + (grounded ? 0.42 : 0.27);
+      const advance = Math.min(elapsed, 0.27);
+      const ticks = Math.max(1, Math.ceil(advance / 0.035));
+      const stepTime = advance / ticks;
+      for (let tick = 0; tick < ticks; tick++) {
+        if (motion) {
+          const rise = groundAt(position.x + dx * 0.53, position.z + dz * 0.53) - groundAt(position.x, position.z);
+          const pace = speed * stepTime * (1 - THREE.MathUtils.smoothstep(rise, 0.06, 0.42) * 0.48);
+          if (canTraverse(position.x + dx * pace, position.z)) position.x += dx * pace;
+          if (canTraverse(position.x, position.z + dz * pace)) position.z += dz * pace;
+        }
+        const floor = groundAt(position.x, position.z);
+        if (grounded && floor >= feetY - 0.33) {
+          feetY = floor;
+        } else {
+          grounded = false;
+          verticalSpeed -= 13.2 * stepTime;
+          feetY += verticalSpeed * stepTime;
+          if (feetY <= floor) {
+            feetY = floor;
+            grounded = true;
+            verticalSpeed = 0;
           }
         }
       }
-      const floor = groundAt(position.x, position.z);
-      if (grounded && floor >= feetY - 0.33) {
-        feetY = floor;
-      } else {
-        grounded = false;
-        verticalSpeed -= 13.2 * dt;
-        feetY += verticalSpeed * dt;
-        if (feetY <= floor) {
-          feetY = floor;
-          grounded = true;
-          verticalSpeed = 0;
-        }
+      const moved = Math.hypot(position.x - oldX, position.z - oldZ);
+      const stepMode = sneaking ? 'sneak' : running ? 'sprint' : 'walk';
+      const stepSize = sneaking ? 0.56 : running ? 1.04 : 0.81;
+      const landed = !wasGrounded && grounded;
+      strideDistance = grounded && !landed ? strideDistance + moved : 0;
+      if (landed || strideDistance >= stepSize) {
+        strideDistance %= stepSize;
+        const surface = room ? (['library', 'theater', 'hall'].includes(room.spec.finish) ? 'wood' : 'tile') :
+          (map.footingAt?.(position.x, position.z) ?? 'pavement');
+        const intensity = landed ? 0.72 : sneaking ? 0.18 : running ? 0.92 : 0.48;
+        footsteps.play({ surface, intensity, landing: landed });
+        ryan.hear?.({ mode: landed ? 'walk' : stepMode, intensity, x: position.x, z: position.z });
       }
-      position.y = feetY + eyeHeight;
+      const frameTime = Math.min(elapsed, 0.27);
+      currentEyeHeight = THREE.MathUtils.damp(currentEyeHeight, sneaking ? 1.29 : eyeHeight, 13, frameTime);
+      staminaMeter.value = Math.round(stamina * 100);
+      staminaMeter.hidden = !wantsSprint && stamina >= 0.99;
+      position.y = feetY + currentEyeHeight;
       camera.rotation.set(pitch, yaw, 0, 'YXZ');
-    } else {
+    } else if (mode === 'map') {
       orbit.update(dt);
     }
-    if (game.active) {
-      game.timer -= elapsed;
-      hudTimer.textContent = formatTime(game.timer);
-      if (game.timer <= 0) {
-        game.timer = 1200;
-        game.monsterAlert = true;
-        monster.visible = !room;
-        say('THE HOUR IS OVER. It has your position.');
-      }
-      if (game.route.length && time - game.lastMemory > 4500) {
-        game.lastMemory = time;
-        game.routeMemory.push(game.route.at(-1));
-        if (game.routeMemory.length > 5) game.routeMemory.shift();
-        if (game.monsterAlert) say('It learned your last route. The next trap will be waiting.');
-      }
-      if (game.monsterAlert && !room && game.routeMemory.length) {
-        const target = game.routeMemory[game.routeMemory.length - 1];
-        monster.position.lerp(new THREE.Vector3(target.x, map.heightAt(target.x, target.z) + 5, target.z), dt * 0.12);
-        monster.rotation.y += dt * 1.8;
-        if (monster.position.distanceTo(camera.position) < 7) respawnPlayer('The monster found the route you taught it.');
-      }
-    }
+    ryan.tick(elapsed, dt, { running });
     const action = nearbyAction();
     prompt.hidden = !action;
     if (action) {
@@ -647,7 +534,7 @@ async function start() {
       if (prompt.textContent !== text) prompt.textContent = text;
     }
     shadowFocus.copy(mode === 'walk' ? camera.position : orbit.target);
-    lighting.update(camera, shadowFocus, mode === 'walk', game.active);
+    lighting.update(camera, shadowFocus, mode === 'walk', ryan.active);
     renderer.render(scene, camera);
 
     camera.getWorldDirection(heading);

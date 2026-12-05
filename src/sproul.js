@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { assetUrl } from './campus-materials.js';
+import { boundaryLine, makeBoundaryCollision } from './street-collision.js';
 
 async function loadElevation(jsonFile, binFile) {
   try {
@@ -10,7 +11,8 @@ async function loadElevation(jsonFile, binFile) {
       return file.endsWith('.json') ? response.json() : response.arrayBuffer();
     }));
     if (elevation.byteLength !== 2 * layout.grid[0] * layout.grid[1]) throw new Error('Invalid elevation grid in ' + jsonFile);
-    return { ...layout, elevation: new Int16Array(elevation) };
+    const Sample = layout.encoding === 'u16cm' ? Uint16Array : Int16Array;
+    return { ...layout, elevation: new Sample(elevation) };
   } catch (error) {
     console.warn('Detailed terrain unavailable:', jsonFile, error);
     return null;
@@ -139,11 +141,12 @@ export function makeSproulSurface(layout, baseHeight, datum, campus = null) {
     }
   }
   const nearby = (x, z) => bins.get(Math.floor(x / binSize) + ',' + Math.floor(z / binSize)) ?? [];
-  function rampAt(x, z, pad = 0) {
+  function rampAt(x, z, pad = 0, ignore = null) {
     if (x < rampBounds[0] || x > rampBounds[1] || z < rampBounds[2] || z > rampBounds[3]) return null;
     let nearest = Infinity;
     let elevation = null;
     for (const run of ramp) {
+      if (run === ignore) continue;
       const ex = x - run.x;
       const ez = z - run.z;
       const t = THREE.MathUtils.clamp((ex * run.dx + ez * run.dz) / run.length, 0, 1);
@@ -204,6 +207,10 @@ export function makeGround(world, heightAt, detail, campus) {
       [-350, -447, 135, -170], // North Gate above Memorial Glade
       [160, -447, 708, -48], // Mining Circle through Foothill
       [287, -48, 757, 243], // Stadium approaches
+      [-1140, -170, -640, 540], // Downtown and Shattuck
+      [-375, 318, 313, 755], // Southside and Telegraph
+      [270, -715, 770, -455], // Northside approaches
+      [700, -365, 1110, 350], // Strawberry Canyon
     ] : []),
   ];
   const subdivide = (col, row) => {
@@ -270,10 +277,10 @@ export function makeGround(world, heightAt, detail, campus) {
   return geometry;
 }
 
-export function addSproulStructures(group, surface, art, layout) {
-  if (!surface.stairs.length && !surface.bridge) return;
+export function addSproulStructures(group, surface, art) {
   const concrete = [];
   const railings = [];
+  const borders = [];
   const metal = new THREE.MeshStandardMaterial({ color: 0x3e403d, metalness: 0.63, roughness: 0.51 });
 
   function transform(box, run, side, along, y) {
@@ -284,9 +291,21 @@ export function addSproulStructures(group, surface, art, layout) {
     );
   }
 
+  const addBorder = (run, side, from, to, halfWidth) => {
+    const x = run.x + run.dz * side;
+    const z = run.z - run.dx * side;
+    const segment = boundaryLine(x + run.dx * from, z + run.dz * from,
+      x + run.dx * to, z + run.dz * to, halfWidth);
+    if (segment) borders.push(segment);
+  };
+
   for (const stair of surface.stairs) {
     const tread = stair.length / stair.count;
-    const base = Math.min(stair.start, stair.end) - 0.36;
+    const shoulder = stair.width / 2 + 0.12;
+    const sideGrade = [-shoulder, shoulder].flatMap((side) => [0, stair.length / 2, stair.length]
+      .map((along) => surface.terrainAt(stair.x + stair.dx * along + stair.dz * side,
+        stair.z + stair.dz * along - stair.dx * side)));
+    const base = Math.min(stair.start, stair.end, ...sideGrade) - 0.36;
     for (let i = 0; i < stair.count; i++) {
       const top = surface.stepHeight(stair, (i + 0.5) / stair.count);
       const height = top - base;
@@ -322,8 +341,10 @@ export function addSproulStructures(group, surface, art, layout) {
       for (let i = 0; i <= spans; i++) {
         const t = i / spans;
         if (overRamp(t)) continue;
-        const post = new THREE.CylinderGeometry(0.024, 0.024, 0.9, 7);
-        railings.push(transform(post, stair, side, t * stair.length, baseHeight(t) + 0.45));
+        const bottom = surface.stepHeight(stair, t) - 0.05;
+        const top = baseHeight(t) + 0.9;
+        const post = new THREE.CylinderGeometry(0.024, 0.024, top - bottom, 7);
+        railings.push(transform(post, stair, side, t * stair.length, (top + bottom) / 2));
       }
       const slope = Math.atan2(stair.end - stair.start, stair.length);
       for (let i = 0; i < spans; i++) {
@@ -332,6 +353,7 @@ export function addSproulStructures(group, surface, art, layout) {
         const length = Math.hypot(step, (stair.end - stair.start) / spans);
         const rail = new THREE.BoxGeometry(0.048, 0.048, length + 0.018).rotateX(-slope);
         railings.push(transform(rail, stair, side, t * stair.length, baseHeight(t) + 0.90));
+        addBorder(stair, side, i * step, (i + 1) * step, 0.026);
       }
     }
   }
@@ -348,14 +370,24 @@ export function addSproulStructures(group, surface, art, layout) {
       concrete.push(transform(curb, run, side, run.length / 2, y + 0.047));
 
       if (run.length <= 2.22) continue;
-      const handrail = new THREE.BoxGeometry(0.044, 0.048, Math.max(0.1, length - 0.12)).rotateX(-grade);
-      railings.push(transform(handrail, run, side, run.length / 2, y + 0.90));
-      const posts = Math.ceil(run.length / 1.45);
-      for (let i = 0; i <= posts; i++) {
-        const t = i / posts;
-        const post = new THREE.CylinderGeometry(0.021, 0.021, 0.88, 7);
-        railings.push(transform(post, run, side, t * run.length,
-          THREE.MathUtils.lerp(run.start, run.end, t) + 0.45));
+      const posts = Math.ceil(run.length / 1.1);
+      const stride = run.length / posts;
+      const openTurn = (along) => {
+        const edgeX = run.x + run.dx * along + run.dz * side;
+        const edgeZ = run.z + run.dz * along - run.dx * side;
+        return surface.rampAt(edgeX, edgeZ, -0.24, run) !== null;
+      };
+      const elevation = (along) => THREE.MathUtils.lerp(run.start, run.end, along / run.length);
+      for (let i = 0; i < posts; i++) {
+        const from = i * stride;
+        const to = (i + 1) * stride;
+        const center = (from + to) / 2;
+        if (openTurn(from) || openTurn(center) || openTurn(to)) continue;
+        const rail = new THREE.BoxGeometry(0.044, 0.048, length / posts + 0.006).rotateX(-grade);
+        railings.push(transform(rail, run, side, center, elevation(center) + 0.9));
+        const post = new THREE.CylinderGeometry(0.021, 0.021, 0.92, 7);
+        railings.push(transform(post, run, side, from, elevation(from) + 0.44));
+        addBorder(run, side, from, to, 0.024);
       }
     }
     if (run.length > 2.22) continue;
@@ -375,34 +407,13 @@ export function addSproulStructures(group, surface, art, layout) {
     for (const side of [-bridge.width / 2 + 0.23, bridge.width / 2 - 0.23]) {
       const wall = new THREE.BoxGeometry(0.46, 0.49, length).rotateX(-grade);
       concrete.push(transform(wall, bridge, side, bridge.length / 2, y + 0.25));
+      addBorder(bridge, side, 0, bridge.length, 0.23);
       const rail = new THREE.BoxGeometry(0.065, 0.055, length).rotateX(-grade);
       railings.push(transform(rail, bridge, side, bridge.length / 2, y + 0.91));
       for (let i = 0; i <= 24; i++) {
         const t = i / 24;
         railings.push(transform(new THREE.CylinderGeometry(0.022, 0.022, 0.45, 7),
           bridge, side, t * bridge.length, THREE.MathUtils.lerp(bridge.start, bridge.end, t) + 0.69));
-      }
-    }
-  }
-
-  if (layout?.telegraph) {
-    const road = layout.telegraph;
-    for (let i = 1; i < road.length; i++) {
-      const curb = alignedRun([road[i - 1], road[i]], 0.21);
-      const count = Math.max(1, Math.ceil(curb.length / 4));
-      const curbLength = curb.length / count;
-      for (const side of [-3.68, 3.68]) {
-        for (let segment = 0; segment < count; segment++) {
-          const distance = (segment + 0.5) * curbLength;
-          const x = curb.x + curb.dx * distance + curb.dz * side;
-          const z = curb.z + curb.dz * distance - curb.dx * side;
-          if (z < 296 || Math.abs(z - 387.4) < 3.3) continue;
-          const a = surface.terrainAt(x - curb.dx * curbLength / 2, z - curb.dz * curbLength / 2);
-          const b = surface.terrainAt(x + curb.dx * curbLength / 2, z + curb.dz * curbLength / 2);
-          const grade = Math.atan2(b - a, curbLength);
-          const box = new THREE.BoxGeometry(curb.width, 0.16, Math.hypot(b - a, curbLength) + 0.012);
-          concrete.push(transform(box.rotateX(-grade), curb, side, distance, (a + b) / 2 + 0.031));
-        }
       }
     }
   }
@@ -414,4 +425,5 @@ export function addSproulStructures(group, surface, art, layout) {
     group.add(mesh);
     for (const geometry of geometries) geometry.dispose();
   }
+  return makeBoundaryCollision(borders);
 }

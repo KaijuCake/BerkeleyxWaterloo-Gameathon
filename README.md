@@ -9,7 +9,9 @@ npm run build
 npm run preview
 ```
 
-In Map mode, drag to orbit, right-drag to pan, and scroll or pinch to zoom. In Walk mode, use WASD or the arrow keys, Shift to run, and Space to jump. Move the mouse to look. Esc releases the pointer and F captures it again. Touch controls include movement, drag-to-look, and Jump. Select Telegraph at Bancroft to explore the route through Sproul Plaza, or enter the Flip Side to play the night loop.
+In Map mode, drag to orbit, right-drag to pan, and scroll or pinch to zoom. In Walk mode, use WASD or the arrow keys and move the mouse to look. Hold X to sprint, hold Shift to sneak, and press Space to jump. E interacts, Q swipes, R resets the current loop, and P pauses. Esc releases the mouse pointer and F captures it again. Touch controls include movement, drag-to-look, sneak, sprint, and jump.
+
+Start at Sproul Hall and enter the portal. Ryan's `ryan/logic-testing` branch supplies the three-minute loop, three campus caches, resident activities, tokens and gear, and the summit bell objective. Cache progress and earned equipment persist when a loop resets. Audible steps can draw a nearby rival. Sprinting carries farther, while sneaking reduces the chance of being heard. Use the Campanile elevator and stairs to reach the bell after collecting the return key.
 
 Press E near an entrance to enter a modeled building. Inside, follow signs to the stairs, exterior doors, or the Student Union skybridge. MLK, Eshleman, Doe, Wheeler, Dwinelle, Sproul, Zellerbach, the Chávez Student Center, and the Campanile have playable public-facing spaces. Floor plans are adapted for navigation in the game and omit areas outside the modeled public routes.
 
@@ -17,7 +19,7 @@ Press E near an entrance to enter a modeled building. Inside, follow signs to th
 
 `public/campus.json` contains building footprints with stable OpenStreetMap IDs. A way uses `w<ID>` and a multipolygon outer ring uses `r<ID>-<index>`. Coordinates are local meters with X east and Z south. Use the `x`, `z` and `roof` values computed in `makeCampus` to place replacements. Omit the matching block from the geometry batch when replacing it with a model. Keep the footprint for outdoor collision unless the model needs different collision.
 
-The map bounds are 37.8672 to 37.8754° N and 122.2674 to 122.2478° W. Vite packages the campus dataset, photo materials, and Forma meshes into `dist/` for static hosting. The game requires no map API key.
+The playable map spans about 2.60 × 1.76 km, from 37.8629 to 37.8787° N and 122.2724 to 122.2428° W. It extends from Downtown Berkeley and Shattuck Avenue to Strawberry Canyon, with Northside, Southside, and more of Telegraph Avenue. The data retains the original campus origin to align the existing models. Vite packages the expanded geography, photo materials, and Forma meshes into `dist/` for static hosting. The game requires no map API key. [UC Berkeley campus and nearby landmarks](https://www.berkeley.edu/map-pdf/campusmap.pdf)
 
 ```sh
 forma eval --strict --scene --out public/models/landmarks.glb assets/landmarks.forma
@@ -29,6 +31,7 @@ forma eval --strict --scene --out public/models/facades.glb assets/facades.forma
 ## Data sources
 
 - [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) provide the building footprints, paths, streets, green areas and landmark names under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The modified map dataset is available under the same terms at `public/campus.json`.
+- Sidewalks use mapped footways and separately mapped sidewalks. Roads explicitly tagged with sidewalks supply widths and alignment when sidewalks have no separate geometry. Marked crossings have paint, and mapped unmarked crossings still have a walkable opening. Curb shapes and missing width measurements are represented at game scale. [OpenStreetMap sidewalks](https://wiki.openstreetmap.org/wiki/Key:sidewalk)
 - [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program) provides the public-domain elevation data. The export is a regular grid in EPSG:4326 with west-to-east columns and north-to-south rows.
 - [UC Berkeley Campus Map](https://www.berkeley.edu/map/) is a landmark reference.
 - The detailed Sproul extract in `public/sproul.json` uses OSM tree, stair, ramp, bridge, crossing, and plaza geometry under the ODbL. Its binary elevation grid stores signed little-endian centimeters. The terrain comes from the one-meter USGS 3DEP tile `USGS_1M_10_x56y420_CA_AlamedaCounty_2021_B21.tif`. [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Alameda County 3DEP terrain record](https://www.fisheries.noaa.gov/inport/item/79240)
@@ -43,13 +46,15 @@ forma eval --strict --scene --out public/models/facades.glb assets/facades.forma
 ### Interior references
 
 - [MLK and Eshleman public floor maps](https://creativelab.berkeley.edu/wp-content/uploads/2023/02/Monitors-Map-MLK-Eshleman.pdf) · [MLK main floor and Pauley Ballroom](https://ctml.berkeley.edu/sites/default/files/pauley_navigation_map.pdf)
+- [MLK interior photography](https://eventservices.berkeley.edu/gallery/) · [Lower Sproul architect's interior photographs](https://www.moorerubleyudell.com/project/lower-sproul-redevelopment-mlk-building/) · [Pauley Ballroom interiors](https://eventservices.berkeley.edu/venues/indoor-venues/mlk-building/pauley-ballroom/)
 - [Doe North Entrance, Morrison and Reference Hall](https://guides.lib.berkeley.edu/subject-guide/english/tour) · [Wheeler lobby and auditorium](https://dac.berkeley.edu/wayfinding/campus-buildings/wheeler-hall) · [Dwinelle entries and levels](https://dac.berkeley.edu/wayfinding/campus-buildings/dwinelle-hall)
 - [Sproul Student Central](https://news.berkeley.edu/2013/01/23/cal-student-central-opens-in-sproul/) · [Chávez Student Center](https://odac.berkeley.edu/wayfinding/campus-buildings/student-center) · [Zellerbach auditorium](https://calperformances.org/wp-content/uploads/visit/venues/venue-map-pdfs/zellerbach-hall-detailed-seat-map-2023-2.pdf) · [Campanile lobby and observation stairs](https://visit.berkeley.edu/campus-attractions/campanile)
 - [Indoor wood floor photograph](https://polyhaven.com/a/wooden_floor_01)
 - [Doe Library facade and columns](https://newsarchive.berkeley.edu/news/berkeleyan/1996/0501/doe.html) · [Wheeler Hall arches and colonnade](https://dac.berkeley.edu/wayfinding/campus-buildings/wheeler-hall)
 
-To regenerate the snapshot, download the [OpenStreetMap XML](https://api.openstreetmap.org/api/0.6/map?bbox=-122.2674,37.8672,-122.2478,37.8754) and the [USGS elevation TIFF](https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-122.2674,37.8672,-122.2478,37.8754&bboxSR=4326&imageSR=4326&size=196,82&adjustAspectRatio=false&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image). Run the importer with Python and Pillow installed.
+To regenerate the expanded snapshot, merge the OSM XML tiles for the playable bounds and use the Alameda County 3DEP source tile documented above. Run the importers with Python, NumPy, rasterio, and Pillow installed. Use the previous terrain JSON to preserve curated stair paths.
 
 ```sh
-python scripts/import-campus.py berkeley.osm elevation.tif public/campus.json
+python scripts/import-campus-terrain.py alameda-3dep.tif berkeley.osm coarse.tif public/campus-terrain.json --bounds -122.2724 37.8629 -122.2428 37.8787 --sproul public/sproul.json --preserve-stairs previous-campus-terrain.json
+python scripts/import-campus.py berkeley.osm coarse.tif public/campus.json --bounds -122.2724 37.8629 -122.2428 37.8787
 ```

@@ -139,6 +139,7 @@ export function makeLighting(scene, sky, renderer) {
   const shadowCenter = new THREE.Vector3(Infinity, Infinity, Infinity);
   let lastExtent = 0;
   function update(camera, focus, walking, playing) {
+    scene.fog.density = playing ? (walking ? 0.0021 : 0.00075) : (walking ? 0.00075 : 0.00033);
     const extent = walking ? 117 : 335;
     if (extent !== lastExtent || shadowCenter.distanceToSquared(focus) > (walking ? 22 : 45) ** 2) {
       lastExtent = extent;
@@ -170,5 +171,19 @@ export function makeLighting(scene, sky, renderer) {
     renderer.shadowMap.needsUpdate = true;
   }
 
-  return { update, enterNight };
+  function enterDay() {
+    scene.background = sky ?? day;
+    scene.backgroundIntensity = 0.89;
+    scene.environmentIntensity = 0.36;
+    scene.fog = new THREE.FogExp2(day, 0.00075);
+    ambient.color.set(0xe3efff);
+    ambient.groundColor.set(0x8d806b);
+    ambient.intensity = 1.22;
+    sun.color.set(0xffebd1);
+    sun.intensity = 2.25;
+    beam.intensity = 0;
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  return { update, enterNight, enterDay };
 }

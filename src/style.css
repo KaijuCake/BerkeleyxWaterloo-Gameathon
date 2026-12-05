@@ -93,3 +93,16 @@ body:not(.flip-side) .game-hud { display: none; }
 }
 .interaction { bottom: 25px; cursor: pointer; white-space: pre-wrap; }
 .interior-location { top: 17px; pointer-events: none; }
+
+#activity button { margin: 5px 5px 0 0; }
+#activity button:first-of-type { background: transparent; color: #e2d2ff; border: 1px solid #796990; }
+#swipe, #restart-loop { grid-column: 1 / -1; width: auto; min-height: 29px; font-size: .8rem; }
+body:not(.flip-side) :is(#swipe, #restart-loop) { display: none; }
+body.flip-side .orientation { display: none; }
+
+.stamina { position: absolute; left: 50%; bottom: 12px; z-index: 2; width: min(136px, 30%); height: 7px;
+  transform: translateX(-50%); accent-color: #edbf6b; pointer-events: none; }
+.walk-pad .movement-touch { display: none; }
+@media (pointer: coarse) {
+  .walk-pad .movement-touch { display: block; grid-column: 1 / -1; width: auto; min-height: 27px; font-size: .8rem; }
+}

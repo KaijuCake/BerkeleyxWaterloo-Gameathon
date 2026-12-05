@@ -106,84 +106,160 @@ const facade = /* glsl */`
   }
 `;
 
-function makeGroundMask(data, sproul) {
+const groundWays = {
+  creek: ['#00f', 1.3],
+  street: ['#f00', 7.0],
+  service: ['#f00', 3.1],
+  walk: ['#0f0', 2.0],
+  sidewalk: ['#0ff', 1.8],
+  crossing: ['#ff0', 3.0],
+  crossing_unmarked: [null, 3.0],
+};
+
+function appendPath(context, path) {
+  const [[x, z], ...rest] = path;
+  context.moveTo(x, z);
+  for (const [px, pz] of rest) context.lineTo(px, pz);
+}
+
+function strokePaths(context, paths, color, padding = 0) {
+  const widths = new Map();
+  for (const [path, width] of paths) {
+    if (!widths.has(width)) widths.set(width, []);
+    widths.get(width).push(path);
+  }
+  context.strokeStyle = color;
+  for (const [width, pathsAtWidth] of widths) {
+    context.lineWidth = width + padding;
+    context.beginPath();
+    for (const path of pathsAtWidth) appendPath(context, path);
+    context.stroke();
+  }
+}
+
+function appendCrosswalk(context, path, width) {
+  const segments = [];
+  let length = 0;
+  for (let i = 1; i < path.length; i++) {
+    const [x, z] = path[i - 1];
+    const [endX, endZ] = path[i];
+    const span = Math.hypot(endX - x, endZ - z);
+    if (span <= 0.01) continue;
+    segments.push({ x, z, offset: length, span, dx: (endX - x) / span, dz: (endZ - z) / span });
+    length += span;
+  }
+  const half = width / 2;
+  let station = 0.60;
+  for (const { x, z, offset, span, dx, dz } of segments) {
+    for (; station < Math.min(offset + span, length - 0.48); station += 0.91) {
+      const px = x + dx * (station - offset);
+      const pz = z + dz * (station - offset);
+      context.moveTo(px - dz * half, pz + dx * half);
+      context.lineTo(px + dz * half, pz - dx * half);
+    }
+  }
+}
+
+function makeGroundMask(data, sproul, maxTextureSize, anisotropy) {
   const [west, north, east, south] = data.bounds;
-  const width = 2048;
-  const height = Math.round(width * (south - north) / (east - west));
-  const canvas = Object.assign(document.createElement('canvas'), { width, height });
-  const context = canvas.getContext('2d');
-  const scaleX = width / (east - west);
-  const scaleY = height / (south - north);
-  context.fillStyle = '#000';
-  context.fillRect(0, 0, width, height);
-  context.lineJoin = context.lineCap = 'round';
-  const points = (ring) => {
-    const [x, z] = ring[0];
-    context.moveTo((x - west) * scaleX, (z - north) * scaleY);
-    for (const [px, pz] of ring.slice(1)) context.lineTo((px - west) * scaleX, (pz - north) * scaleY);
+  const spanX = east - west;
+  const spanZ = south - north;
+  const scale = Math.min(1.65, Math.min(4096, maxTextureSize) / Math.max(spanX, spanZ));
+  const width = Math.max(1, Math.round(spanX * scale));
+  const height = Math.max(1, Math.round(spanZ * scale));
+  const makeCanvas = () => Object.assign(document.createElement('canvas'), { width, height });
+  const setupContext = (canvas) => {
+    const context = canvas.getContext('2d');
+    const scaleX = width / spanX;
+    const scaleZ = height / spanZ;
+    context.setTransform(scaleX, 0, 0, scaleZ, -west * scaleX, -north * scaleZ);
+    context.lineJoin = context.lineCap = 'round';
+    return context;
   };
+  const canvas = makeCanvas();
+  const context = setupContext(canvas);
+  context.fillStyle = '#000';
+  context.fillRect(west, north, spanX, spanZ);
   context.fillStyle = '#00f';
   for (const [kind, rings] of data.greens) {
     if (kind !== 'water') continue;
     context.beginPath();
     for (const ring of rings) {
-      points(ring);
+      appendPath(context, ring);
       context.closePath();
     }
     context.fill('evenodd');
   }
 
-  const ways = [['creek', '#00f', 1.3], ['street', '#f00', 7.0], ['service', '#f00', 3.1], ['walk', '#0f0', 2.0]];
-  for (const [kind, color, widthMeters] of ways) {
-    context.beginPath();
-    context.strokeStyle = color;
-    context.lineWidth = scaleX * widthMeters;
-    for (const [feature, path] of data.paths) {
-      if (feature === kind && path.length > 1) points(path);
-    }
-    context.stroke();
+  const pathsByKind = Object.fromEntries(Object.keys(groundWays).map((kind) => [kind, []]));
+  for (const [kind, path, width] of data.paths) {
+    if (!Object.hasOwn(pathsByKind, kind) || path.length < 2) continue;
+    pathsByKind[kind].push([path, Number.isFinite(width) && width > 0 ? width : groundWays[kind][1]]);
+  }
+
+  for (const kind of ['creek', 'street', 'service', 'walk']) {
+    strokePaths(context, pathsByKind[kind], groundWays[kind][0]);
+  }
+
+  const crossings = [...pathsByKind.crossing, ...pathsByKind.crossing_unmarked];
+  const distance = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz);
+  const legacy = (sproul?.crossings ?? []).filter((path) => {
+    const [start, end] = [path[0], path.at(-1)];
+    // Use the curated Sproul crosswalks only when the snapshot has no matching crossing.
+    return !crossings.some(([mapped]) => {
+      const [a, b] = [mapped[0], mapped.at(-1)];
+      return (distance(start, a) < 1.25 && distance(end, b) < 1.25) ||
+        (distance(start, b) < 1.25 && distance(end, a) < 1.25);
+    });
+  }).map((path) => [path, 3.56]);
+
+  if (pathsByKind.sidewalk.length) {
+    const curbCanvas = makeCanvas();
+    const curbContext = setupContext(curbCanvas);
+    // Draw curb bands separately so each mapped crossing can open a curb cut.
+    strokePaths(curbContext, pathsByKind.sidewalk, '#f0f', 0.68);
+    curbContext.globalCompositeOperation = 'destination-out';
+    strokePaths(curbContext, [...crossings, ...legacy], '#000', 0.26);
+    context.save();
+    context.resetTransform();
+    context.drawImage(curbCanvas, 0, 0);
+    context.restore();
+    curbCanvas.width = curbCanvas.height = 1;
+    strokePaths(context, pathsByKind.sidewalk, groundWays.sidewalk[0]);
   }
 
   if (sproul) {
     context.fillStyle = '#0f0';
     for (const plaza of [sproul.upperPlaza, sproul.lowerPlaza]) {
       context.beginPath();
-      points(plaza);
+      appendPath(context, plaza);
       context.closePath();
       context.fill();
     }
-    context.strokeStyle = '#0f0';
-    context.lineWidth = scaleX * 2.25;
-    context.beginPath();
-    for (const path of sproul.ramps) points(path);
-    context.stroke();
+    strokePaths(context, sproul.ramps.map((path) => [path, 2.25]), '#0f0');
     context.strokeStyle = '#ff0';
-    context.lineWidth = scaleX * 0.19;
-    context.setLineDash([scaleX * 2.7, scaleX * 4.1]);
-    context.beginPath();
-    points(sproul.telegraph.filter(([, z]) => z >= 295));
-    context.stroke();
-    context.setLineDash([]);
-    context.lineWidth = scaleX * 0.29;
-    for (const path of sproul.crossings) {
-      const [x, z] = path[0];
-      const [endX, endZ] = path.at(-1);
-      const length = Math.hypot(endX - x, endZ - z);
-      const dx = (endX - x) / length;
-      const dz = (endZ - z) / length;
+    context.lineWidth = 0.19;
+    context.setLineDash([2.7, 4.1]);
+    const telegraph = sproul.telegraph.filter(([, z]) => z >= 295);
+    if (telegraph.length > 1) {
       context.beginPath();
-      for (let distance = 1; distance < length - 1; distance += 0.86) {
-        const mx = x + dx * distance;
-        const mz = z + dz * distance;
-        points([[mx - dz * 1.78, mz + dx * 1.78], [mx + dz * 1.78, mz - dx * 1.78]]);
-      }
+      appendPath(context, telegraph);
       context.stroke();
     }
+    context.setLineDash([]);
   }
+
+  context.strokeStyle = '#ff0';
+  context.lineWidth = 0.34;
+  context.lineCap = 'butt';
+  context.beginPath();
+  for (const [path, width] of [...pathsByKind.crossing, ...legacy]) appendCrosswalk(context, path, width);
+  context.stroke();
 
   const mask = new THREE.CanvasTexture(canvas);
   mask.generateMipmaps = true;
   mask.minFilter = THREE.LinearMipmapLinearFilter;
+  mask.anisotropy = Math.min(4, anisotropy);
   return mask;
 }
 
@@ -240,7 +316,7 @@ export async function loadCampusArt(renderer, data, sproul) {
   };
 
   const ground = {
-    groundMask: { value: makeGroundMask(data, sproul) },
+    groundMask: { value: makeGroundMask(data, sproul, renderer.capabilities.maxTextureSize, anisotropy) },
     groundGrass: { value: grass.diffuse ?? neutral },
     groundAsphalt: { value: asphalt.diffuse ?? neutral },
     groundPaving: { value: paving.diffuse ?? neutral },
@@ -301,9 +377,16 @@ export async function loadCampusArt(renderer, data, sproul) {
     vec2 overheadUv = aerialCoords();
     vec3 overhead = aerialAlbedo();
     vec3 mask = texture2D(groundMask, overheadUv).rgb;
+    float paint = min(mask.r, mask.g) * (1.0 - mask.b);
+    float sidewalk = min(mask.g, mask.b);
+    float curb = min(mask.r, mask.b);
+    float street = max(mask.r - mask.b, paint);
+    float pavers = clamp(mask.g - mask.b - paint, 0.0, 1.0);
+    float pavingCoverage = min(1.0, pavers + sidewalk + curb);
+    float water = clamp(mask.b - mask.r - mask.g, 0.0, 1.0);
     float range = length(vViewPosition);
     float groundNear = mix(1.0 - smoothstep(12.0, 120.0, range),
-      1.0 - smoothstep(37.0, 160.0, range), mask.g);
+      1.0 - smoothstep(37.0, 160.0, range), pavingCoverage);
     float green = smoothstep(-0.012, 0.034, overhead.g - overhead.r) *
       smoothstep(0.015, 0.064, overhead.g - overhead.b);
     vec2 turfUv = vCampusWorld.xz / 2.2;
@@ -320,23 +403,26 @@ export async function loadCampusArt(renderer, data, sproul) {
     float joint = 1.0 - min(smoothstep(0.006, 0.011 + width.x, joints.x),
       smoothstep(0.006, 0.011 + width.y, joints.y));
     paving *= 1.0 - joint * 0.19;
+    vec3 concrete = mix(vec3(dot(paving, vec3(0.21, 0.72, 0.07))), paving, 0.38);
     vec3 land = mix(earth, turf, green);
-    land = mix(land, tarmac, mask.r);
-    land = mix(land, paving, mask.g);
-    land = mix(land, vec3(0.026, 0.047, 0.048), mask.b * 0.76);
-    land = mix(land, vec3(0.66, 0.63, 0.55), min(mask.r, mask.g) * 0.85);
+    land = mix(land, tarmac, street);
+    land = mix(land, paving, pavers);
+    land = mix(land, concrete * 1.12, sidewalk);
+    land = mix(land, concrete * 0.73, curb * (1.0 - sidewalk * 0.60));
+    land = mix(land, vec3(0.026, 0.047, 0.048), water * 0.76);
+    land = mix(land, vec3(0.72, 0.69, 0.60), paint * 0.88);
 
     vec3 farGround = mix(diffuseColor.rgb, overhead * 0.98, campusPhoto);
     float photoShadow = clamp(dot(overhead, vec3(0.21, 0.72, 0.07)) * 2.2, 0.60, 1.12);
     vec3 nearGround = mix(land * mix(1.0, photoShadow, campusPhoto), farGround, campusPhoto * 0.17);
-    nearGround = mix(nearGround, land * (0.97 + 0.03 * photoShadow), mask.g * 0.95);
+    nearGround = mix(nearGround, land * (0.97 + 0.03 * photoShadow), pavingCoverage * 0.95);
     diffuseColor.rgb = mix(farGround, nearGround, groundNear);
     vec3 groundBump = mix(texture2D(campusNormal, campusUv).rgb, texture2D(grassNormal, turfUv).rgb, green);
-    groundBump = mix(groundBump, texture2D(asphaltNormal, streetUv).rgb, mask.r);
-    groundBump = mix(groundBump, texture2D(pavingNormal, pavingUv).rgb, mask.g);
+    groundBump = mix(groundBump, texture2D(asphaltNormal, streetUv).rgb, street);
+    groundBump = mix(groundBump, texture2D(pavingNormal, pavingUv).rgb, pavingCoverage);
     float groundRough = mix(texture2D(campusRoughness, campusUv).g, 0.99, green);
-    groundRough = mix(groundRough, 0.94, mask.r);
-    groundRough = mix(groundRough, max(0.78, texture2D(pavingRoughness, pavingUv).g), mask.g);
+    groundRough = mix(groundRough, 0.94, street);
+    groundRough = mix(groundRough, max(0.78, texture2D(pavingRoughness, pavingUv).g), pavingCoverage);
   `, 0.48);
 
   const building = material('facade', stone, { vertexColors: true, roughness: 0.91 }, /* glsl */`
