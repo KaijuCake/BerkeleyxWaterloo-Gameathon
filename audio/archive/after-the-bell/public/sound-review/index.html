@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Listen to the campus, score and game cues for 2:14 at Doe.">
+  <title>Berkeley After the Bell — Sound Review</title>
+  <link rel="stylesheet" href="review.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body>
+  <header class="wrap masthead">
+    <a href="#top" class="wordmark">BERKELEY AFTER THE BELL <span>/</span> SOUND REVIEW</a>
+    <nav aria-label="Review sections">
+      <a href="#campanile">Campanile</a>
+      <a href="#characters">Characters</a>
+      <a href="#crossing">Sather Gate</a>
+      <a href="#items">Items</a>
+      <a href="#library">Sound library</a>
+    </nav>
+  </header>
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-copy">
+        <p class="eyebrow">UC BERKELEY · AFTER HOURS</p>
+        <h1 id="headline">The campus<br>after <i>the bell.</i></h1>
+        <p class="intro">Hear the Campanile, meet the rivals, and cross into shadow Berkeley.</p>
+      </div>
+      <div class="hero-player">
+        <div class="light-view" id="light-view">
+          <div class="lamp" aria-hidden="true"><span class="lamp-glow"></span><span class="lamp-arm"></span><span class="lamp-bulb"></span><span class="lamp-post"></span></div>
+          <div class="gate-art" aria-hidden="true"><span></span><span></span><i></i></div>
+          <span id="light-caption" class="light-caption">Lamp on</span>
+          <div id="subtitle" class="subtitle" aria-live="off" hidden></div>
+        </div>
+        <div class="transport">
+          <div class="now-playing">
+            <div><p class="eyebrow" id="active-category">FEATURED SCENE</p><h2 id="active-title">Campanile bell — revised</h2></div>
+            <button id="main-play" class="primary" type="button">Play preview</button>
+          </div>
+          <audio id="audio" controls preload="none" aria-label="Selected sound"></audio>
+          <div class="transport-options">
+            <button id="stop" type="button">Stop</button>
+            <label><input id="loop" type="checkbox"> Loop</label>
+            <label><input id="reduced" type="checkbox"> Reduce flicker</label>
+            <label>Volume <input id="volume" type="range" min="0" max="1" value=".77" step=".01"></label>
+            <a id="active-download" download>Download audio</a>
+            <button id="copy-link" type="button">Copy clip link</button>
+          </div>
+          <div id="markers" class="markers" aria-label="Cue timeline"></div>
+          <p id="player-status" class="status" role="status" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="campanile" class="section quick-section" aria-labelledby="campanile-title">
+      <div class="section-heading"><h2 id="campanile-title">Campanile</h2><p>Single strikes, distance, and the five-strike opening.</p></div>
+      <div id="bell-picks" class="quick-picks"></div>
+    </section>
+
+    <section id="characters" class="section quick-section" aria-labelledby="characters-title">
+      <div class="section-heading"><h2 id="characters-title">Characters</h2></div>
+      <div id="cast-toggle" class="cast-toggle" role="group" aria-label="Choose a player">
+        <button type="button" data-cast="Oski" aria-pressed="true">Play as Oski</button>
+        <button type="button" data-cast="King Warrior" aria-pressed="false">Play as King Warrior</button>
+      </div>
+      <div id="cast-grid" class="cast-grid"></div>
+    </section>
+
+    <section id="crossing" class="section quick-section" aria-labelledby="crossing-title">
+      <div class="section-heading"><h2 id="crossing-title">Sather Gate</h2><p>Creekside approach, the rift, and Shadow Campus.</p></div>
+      <div id="gate-picks" class="quick-picks"></div>
+    </section>
+
+    <section id="items" class="section quick-section" aria-labelledby="items-title">
+      <div class="section-heading"><h2 id="items-title">Items</h2><p>Chest, equipment, keys, and inventory cues.</p></div>
+      <div id="item-picks" class="quick-picks"></div>
+    </section>
+
+    <section id="scenes" class="section" aria-labelledby="scenes-title">
+      <div class="section-heading"><h2 id="scenes-title">Scene mixes</h2><p>Listen in context.</p></div>
+      <div id="scene-grid" class="scene-grid"></div>
+    </section>
+
+    <section id="library" class="section library" aria-labelledby="library-title">
+      <div class="section-heading"><h2 id="library-title">Sound library</h2><p id="count" aria-live="polite"></p></div>
+      <div class="filters">
+        <label>Search<input id="query" type="search" placeholder="Bell, radio, step…" autocomplete="off"></label>
+        <label>Category<select id="category"><option value="">All categories</option></select></label>
+        <label>Location<select id="place"><option value="">All locations</option></select></label>
+        <label>Character<select id="character"><option value="">All characters</option></select></label>
+      </div>
+      <div id="list" class="sound-list"></div>
+      <p id="empty" hidden>No sounds match these filters.</p>
+    </section>
+
+    <footer>
+      <p>Original sound and music for the Berkeley × Waterloo Gameathon. Rival dialogue uses a synthetic scratch voice.</p>
+      <p class="refs"><a href="https://music.berkeley.edu/sather-tower-campanile">Campanile carillon</a><a href="https://odac.berkeley.edu/wayfinding/campus-buildings/doe-memorial-library">Doe Library</a><a href="https://creeks.berkeley.edu/node/219">Strawberry Creek</a></p>
+    </footer>
+  </main>
+</body>
+</html>
