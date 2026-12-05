@@ -4,18 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A navigable 3D map of the UC Berkeley main campus.">
-    <title>Berkeley Campus 3D</title>
+    <title>Flip Side: Berkeley</title>
   </head>
   <body>
     <main class="atlas">
       <header class="masthead">
-        <h1>Berkeley Campus 3D</h1>
+        <h1>FLIP SIDE <span>Berkeley</span></h1>
         <div class="mode-switch" role="group" aria-label="View mode">
           <button id="orbit-mode" type="button" aria-pressed="true" disabled>Map</button>
           <button id="walk-mode" type="button" aria-pressed="false" disabled>Walk</button>
         </div>
       </header>
       <section id="viewport" class="viewport" aria-label="Interactive campus map">
+        <div id="game-hud" class="game-hud" aria-live="polite">
+          <div class="hud-title">FLIP SIDE // BERKELEY</div>
+          <div class="hud-row"><span>Location</span><strong id="hud-location">SPRAWL</strong></div>
+          <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">20:00</strong></div>
+          <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the key in a chest</strong></div>
+          <div id="hud-message" class="hud-message">The bell is your only safe anchor.</div>
+        </div>
+        <div id="game-start" class="game-start">
+          <p class="eyebrow">2:14 A.M. / SPRAWL PLAZA</p>
+          <h2>The bell rings. Berkeley turns inside out.</h2>
+          <p>Find the key, return to the Campanile, and ring the bell before the thing below learns your route.</p>
+          <button id="start-game" type="button">Enter the flip side</button>
+        </div>
         <div id="pins" class="pins"></div>
         <div id="status" class="status" role="status">Loading campus map…</div>
         <noscript>Enable JavaScript to explore the campus in 3D.</noscript>
