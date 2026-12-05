@@ -1,6 +1,6 @@
-# Berkeley Campus 3D
+# Berkeley After the Bell
 
-A Three.js blockout of UC Berkeley's main campus for Berkeley × Waterloo Gameathon.
+A Three.js tutorial set on UC Berkeley's main campus for the Berkeley × Waterloo Gameathon.
 
 [Open Berkeley Campus 3D on ChatGPT Sites](https://berkeley-gameathon-campus.cakesoldierv2.chatgpt.site)
 
@@ -11,7 +11,11 @@ npm run build
 npm run preview
 ```
 
-Map mode supports dragging to orbit, right-dragging to pan, scroll or pinch to zoom, and landmark shortcuts. Choose **Oski** (Berkeley) or **King Warrior** (Waterloo) to enter Walk mode. You can switch characters mid-walk without changing position. Use WASD, arrow keys, or the on-screen directions to move and press Space to jump. Hold the right mouse button and drag to look, or drag directly on a touchscreen. Both mascots follow the terrain and collide with building footprints. Building heights are estimated where source tags are missing.
+Choose **Oski** (Berkeley) or **King Warrior** (Waterloo), then select **Play**. The tutorial starts with the Campanile bells, crosses through Sather Gate into a shadow campus, and ends at a Campanile checkpoint. The checkpoint and equipment save in the current browser. The original bell sound is synthesized with Web Audio and can be adjusted in Settings.
+
+Use WASD, arrow keys, or the on-screen directions to move. Press Space to jump, E to interact, F or left-click to attack, and I to open the inventory. Right-drag to look, or drag directly on touchscreens.
+
+**Explore campus** opens the free-roam map, with landmark shortcuts, drag to orbit, right-drag to pan, and scroll or pinch to zoom. Both mascots follow the terrain and collide with building footprints. Building heights are estimated where source tags are missing.
 
 ## Model placement
 

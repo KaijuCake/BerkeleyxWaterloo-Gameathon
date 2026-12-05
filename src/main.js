@@ -3,7 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { makeCampus } from './campus.js';
 import { moveOnGround } from './collision.js';
 import { createPlayer } from './player.js';
+import { createTutorial } from './tutorial.js';
 import './style.css';
+import './story.css';
 
 const get = (id) => document.getElementById(id);
 const viewport = get('viewport');
@@ -27,7 +29,8 @@ async function start() {
   player.shadow.visible = false;
   scene.background = new THREE.Color(0xe8e7dc);
   scene.fog = new THREE.Fog(0xe8e7dc, 520, 1800);
-  scene.add(map.group, player.group, player.shadow, new THREE.HemisphereLight(0xfffcf2, 0x797e68, 2));
+  const ambient = new THREE.HemisphereLight(0xfffcf2, 0x797e68, 2);
+  scene.add(map.group, player.group, player.shadow, ambient);
   const sunlight = new THREE.DirectionalLight(0xfff1d7, 2.1);
   sunlight.position.set(-530, 720, -260);
   scene.add(sunlight);
@@ -76,6 +79,16 @@ async function start() {
   let grounded = true;
   let jumpRequested = false;
 
+  function teleport(point, target) {
+    playerPosition.set(point.x, map.heightAt(point.x, point.z), point.z);
+    verticalSpeed = 0;
+    grounded = true;
+    jumpRequested = false;
+    yaw = Math.atan2(point.x - target.x, point.z - target.z);
+    pitch = -0.16;
+    player.group.rotation.y = yaw;
+  }
+
   function resetMap() {
     const target = map.landmarks[0] ?? { x: 0, z: 0 };
     orbit.target.set(target.x - 40, map.heightAt(target.x, target.z), target.z + 35);
@@ -95,15 +108,6 @@ async function start() {
     const tower = target.name === 'Campanile';
     const minimum = Math.max(tower ? 100 : 22, (target.footprint ?? 0) / 2 + 12);
     let fallback = null;
-    function place(x, z) {
-      playerPosition.set(x, map.heightAt(x, z), z);
-      verticalSpeed = 0;
-      grounded = true;
-      jumpRequested = false;
-      yaw = Math.atan2(x - target.x, z - target.z);
-      pitch = -0.16;
-      player.group.rotation.y = yaw;
-    }
     for (let radius = minimum; radius <= minimum + 96; radius += 8) {
       for (let i = 0; i < 16; i++) {
         const angle = (tower ? -Math.PI / 2 : 0) + i * Math.PI / 8;
@@ -119,10 +123,10 @@ async function start() {
             break;
           }
         }
-        if (clear) return place(x, z);
+        if (clear) return teleport({ x, z }, target);
       }
     }
-    if (fallback) place(...fallback);
+    if (fallback) teleport({ x: fallback[0], z: fallback[1] }, target);
   }
 
   function updateWalkCamera() {
@@ -217,9 +221,11 @@ async function start() {
   for (const button of characterButtons) {
     button.addEventListener('click', () => {
       player.select(button.dataset.mascot);
-      for (const choice of characterButtons) choice.setAttribute('aria-pressed', String(choice === button));
-      setMode('walk');
-      canvas.focus({ preventScroll: true });
+      for (const choice of characterButtons) choice.setAttribute('aria-pressed', String(choice.dataset.mascot === button.dataset.mascot));
+      if (!story.selectingInMenu()) {
+        setMode('walk');
+        canvas.focus({ preventScroll: true });
+      }
     });
   }
   zoomIn.addEventListener('click', () => zoom(0.79));
@@ -230,7 +236,12 @@ async function start() {
   });
 
   window.addEventListener('keydown', (event) => {
-    if (mode !== 'walk' || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches?.('input')) return;
+    if (story.handleKey(event)) {
+      event.preventDefault();
+      return;
+    }
+    if (mode !== 'walk' || story.blocksMovement()) return;
     if (event.code === 'Space' && !event.target.closest?.('button, a')) {
       event.preventDefault();
       if (!event.repeat && grounded) jumpRequested = true;
@@ -256,8 +267,9 @@ async function start() {
     button.addEventListener('blur', () => keys.delete(key));
   }
   canvas.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button === 0) story.attack();
     const lookButton = event.pointerType === 'mouse' ? 2 : 0;
-    if (mode !== 'walk' || event.button !== lookButton || drag) return;
+    if (mode !== 'walk' || story.blocksMovement() || event.button !== lookButton || drag) return;
     canvas.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
@@ -290,11 +302,24 @@ async function start() {
   new ResizeObserver(resize).observe(viewport);
   resize();
   resetMap();
+  const story = createTutorial({
+    atlas: document.querySelector('.atlas'), viewport, camera, scene, map, player, ambient, sunlight, reducedMotion,
+    walk: () => setMode('walk'),
+    explore: () => { setMode('map'); resetMap(); },
+    teleport,
+    focus: () => canvas.focus({ preventScroll: true }),
+    stop: () => {
+      keys.clear();
+      jumpRequested = false;
+      if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+      drag = null;
+    },
+  });
 
   function draw(time) {
     const dt = Math.min(0.05, (time - (previousTime || time)) / 1000);
     previousTime = time;
-    if (mode === 'walk') {
+    if (mode === 'walk' && !story.blocksMovement()) {
       let right = 0;
       let forward = 0;
       for (const key of keys) {
@@ -330,9 +355,10 @@ async function start() {
       updateWalkCamera();
       player.shadow.visible = player.group.visible;
       player.shadow.position.set(playerPosition.x, ground + 0.13, playerPosition.z);
-    } else {
+    } else if (mode === 'map') {
       orbit.update(dt);
     }
+    story.update(dt);
     renderer.render(scene, camera);
 
     camera.getWorldDirection(heading);
@@ -375,4 +401,5 @@ async function start() {
 start().catch((error) => {
   console.error(error);
   status.textContent = 'The 3D campus could not start. Try refreshing in a WebGL-capable browser.';
+  get('game-loading').textContent = status.textContent;
 });
