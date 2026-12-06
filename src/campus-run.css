@@ -66,6 +66,8 @@ body.flip-side .combat-panel { display: grid; align-content: start; gap: 7px; ov
 .weapon-slots kbd, #view-toggle kbd { padding: 1px 4px; border: 1px solid currentColor; border-radius: 2px; }
 #viewport[data-mode="walk"] + .sidebar .walking-controls { display: grid; }
 .walking-controls { flex: none; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.walking-controls [data-flashlight] { min-height: 38px; padding: 4px 8px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+.walking-controls [data-flashlight][aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 #view-toggle { justify-content: space-between; }
 .look-sensitivity { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 5px; font-size: .84rem; }
 .look-sensitivity output { color: var(--muted); }

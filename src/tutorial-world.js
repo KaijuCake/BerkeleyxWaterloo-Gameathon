@@ -1,5 +1,26 @@
 import * as THREE from 'three';
 import { createVisionCone, shadowVision } from './vision-cone.js';
+import { attackMotion } from './enemy-animation.js';
+
+export const shadowAttack = { windup: 0.56, cooldown: 1.48, strike: 0.16, recovery: 0.50 };
+
+export function poseShadow(enemy) {
+  const sinceStrike = shadowAttack.cooldown - enemy.cooldown;
+  let pose;
+  if (!enemy.hit) {
+    if (enemy.windup > 0) pose = { phase: 'windup', progress: 1 - enemy.windup / shadowAttack.windup };
+    else if (sinceStrike < shadowAttack.strike) pose = { phase: 'strike', progress: sinceStrike / shadowAttack.strike };
+    else if (sinceStrike < shadowAttack.strike + shadowAttack.recovery) {
+      pose = { phase: 'recovery', progress: (sinceStrike - shadowAttack.strike) / shadowAttack.recovery };
+    }
+  }
+  const { coil, reach } = attackMotion(pose);
+  enemy.signal.visible = enemy.windup > 0;
+  enemy.left.rotation.set(enemy.hit ? 0.42 : -0.58 * coil + 0.33 * reach, 0, -0.22 * coil);
+  enemy.right.rotation.set(enemy.hit ? 0.42 : 0.94 * coil - 1.60 * reach, -0.38 * reach, 0.57 * coil);
+  enemy.upper.rotation.set(enemy.hit ? -0.15 : -0.10 * coil + 0.24 * reach, -0.35 * coil + 0.36 * reach, 0);
+  enemy.upper.position.z = -0.08 * coil + 0.18 * reach;
+}
 
 const box = new THREE.BoxGeometry(1, 1, 1);
 const material = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.78 });
@@ -117,12 +138,20 @@ export function createTutorialWorld(scene, map, player, points) {
     group.add(model);
     const body = material(0x2c243e);
     const eyes = glow(0xf4aaff);
-    const torso = block(model, body, 0.83, 0.94, 0.5, 0, 1.17, 0);
-    block(model, body, 0.58, 0.61, 0.54, 0, 1.95, 0.055);
-    block(model, eyes, 0.39, 0.13, 0.029, 0, 2.022, 0.331);
-    const left = block(model, body, 0.24, 0.78, 0.28, -0.54, 1.22, 0);
-    const right = block(model, body, 0.24, 0.78, 0.28, 0.54, 1.22, 0);
-    for (const x of [-0.23, 0.23]) block(model, body, 0.25, 0.64, 0.34, x, 0.47, 0);
+    const upper = new THREE.Group();
+    upper.position.y = 0.70;
+    model.add(upper);
+    const torso = block(upper, body, 0.83, 0.94, 0.5, 0, 0.47, 0);
+    block(upper, body, 0.58, 0.61, 0.54, 0, 1.25, 0.055);
+    block(upper, eyes, 0.39, 0.13, 0.029, 0, 1.322, 0.331);
+    const [left, right] = [-1, 1].map(side => {
+      const arm = new THREE.Group();
+      arm.position.set(side * 0.49, 0.88, 0);
+      upper.add(arm);
+      block(arm, body, 0.24, 0.78, 0.28, side * 0.05, -0.36, 0);
+      return arm;
+    });
+    for (const x of [-0.23, 0.23]) block(model, body, 0.25, 0.71, 0.34, x, 0.355, 0);
     const signal = new THREE.Mesh(new THREE.TorusGeometry(0.83, 0.05, 5, 22), glow(0xff8d91));
     signal.rotation.x = -Math.PI / 2;
     signal.position.y = 0.48;
@@ -132,7 +161,7 @@ export function createTutorialWorld(scene, map, player, points) {
     const profile = shadowVision[index];
     const field = createVisionCone('Shadow ' + (index + 1) + ' field of view', 16, 5);
     root.add(field.mesh);
-    return { group, model, body, eyes, torso, left, right, signal, field, profile, clue: null,
+    return { group, model, body, eyes, upper, torso, left, right, signal, field, profile, clue: null,
       origin: point, hp: 24, cooldown: 0, hit: 0, defeat: 0, heavy: false };
   });
 

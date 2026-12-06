@@ -13,6 +13,8 @@ import { createMouseLook } from './mouse-look.js';
 import { initLookSensitivity } from './look-sensitivity.js';
 import { SprintMeter } from './sprint.js';
 import { createCampusAudio } from './campus-audio.js';
+import { createCampusLighting } from './lighting/director.js';
+import { createFlashlight } from './lighting/flashlight.js';
 import './campus-run.css';
 
 const get = (id) => document.getElementById(id);
@@ -100,6 +102,9 @@ async function start() {
 
   const keys = new Set();
   const sound = createCampusAudio(assetUrl);
+  const campusLighting = createCampusLighting({ scene, map, renderer, ...lighting, sound, art, reducedMotion });
+  const flashlight = createFlashlight(scene, renderer, document.querySelectorAll('[data-flashlight]'),
+    walkInputActive, () => canvas.focus({ preventScroll: true }));
   const mute = get('mute-sound');
   function updateMuteButton() {
     mute.textContent = sound.muted ? 'Unmute' : 'Mute';
@@ -617,6 +622,7 @@ async function start() {
     }
     if (!walkInputActive()) return;
     if (event.code === 'KeyC') { event.preventDefault(); if (!event.repeat) toggleView(); return; }
+    if (event.code === 'KeyT') { event.preventDefault(); if (!event.repeat) flashlight.toggle(); return; }
     if (event.code === 'KeyF') { event.preventDefault(); if (!event.repeat) captureMouse(); return; }
     if (ryan.active && /^Digit[1-3]$/.test(event.code)) {
       event.preventDefault();
@@ -779,7 +785,10 @@ async function start() {
       if (prompt.textContent !== text) prompt.textContent = text;
     }
     shadowFocus.copy(mode === 'walk' ? player.group.position : orbit.target);
-    lighting.update(camera, shadowFocus, mode === 'walk', ryan.active);
+    lighting.update(shadowFocus, mode === 'walk', ryan.active, room);
+    campusLighting.update({ focus: shadowFocus, room, night: ryan.active, dt,
+      paused: ryan.paused || document.hidden || ryan.activityOpen, loop: ryan.run?.loop, autoFault: ryan.active });
+    flashlight.update(camera, playerAnchor.position, mode === 'walk' && !ryan.won, ryan.active, room, elapsed);
     renderer.render(scene, camera);
 
     camera.getWorldDirection(heading);
@@ -810,13 +819,14 @@ async function start() {
     status.hidden = false;
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    renderer.shadowMap.needsUpdate = true;
+    lighting.sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
     status.hidden = true;
     frame = requestAnimationFrame(draw);
   });
   if (mode === 'walk') updateWalkCamera(0);
   shadowFocus.copy(mode === 'walk' ? player.group.position : orbit.target);
-  lighting.update(camera, shadowFocus, mode === 'walk', ryan.active);
+  lighting.update(shadowFocus, mode === 'walk', ryan.active, room);
+  campusLighting.update({ focus: shadowFocus, room, night: ryan.active });
   renderer.render(scene, camera);
   status.hidden = true;
   for (const button of [mapMode, walkMode, zoomIn, zoomOut, get('reset')]) button.disabled = false;

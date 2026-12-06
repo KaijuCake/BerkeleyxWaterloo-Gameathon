@@ -123,3 +123,11 @@ test('the rival gains on a walking player indoors and outdoors but loses ground 
     assert.ok(distance() < 1.6);
   }
 });
+test('contact leaves the player room to back out of an overlapping rival', () => {
+  const rival = spawn();
+  const player = { x: rival.x + 0.1, z: rival.z };
+  assert.equal(rival.blocksPlayerStep(player, player.x + 0.05, player.z, 0.28), false);
+  assert.equal(rival.blocksPlayerStep(player, player.x - 0.05, player.z, 0.28), true);
+  const outside = { x: rival.x + 0.55, z: rival.z };
+  assert.equal(rival.blocksPlayerStep(outside, rival.x + 0.49, rival.z, 0.28), true);
+});

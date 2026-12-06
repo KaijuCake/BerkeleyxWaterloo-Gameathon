@@ -130,17 +130,17 @@ export function makeLighting(scene, sky, renderer, map) {
   const sun = new THREE.DirectionalLight(0xffebd1, 2.25);
   const sunOffset = new THREE.Vector3(-140, 220, 95);
   sun.castShadow = true;
+  sun.shadow.autoUpdate = false;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 520;
   sun.shadow.bias = -0.00018;
   sun.shadow.normalBias = 0.17;
-  const beam = new THREE.SpotLight(0xefecda, 0, 32, Math.PI / 6, 0.65, 1.65);
-  const beamTarget = new THREE.Vector3();
-  scene.add(ambient, sun, sun.target, beam, beam.target);
+  scene.add(ambient, sun, sun.target);
 
   const shadowCenter = new THREE.Vector3(Infinity, Infinity, Infinity);
   let lastExtent = 0;
+  let lastRoom;
   const entryReflections = new Map();
   function reflectPlaza(nightView) {
     if (!entryReflections.has(nightView)) {
@@ -161,27 +161,23 @@ export function makeLighting(scene, sky, renderer, map) {
     map.entryGlass.envMapIntensity = 1.65;
     map.entryGlass.needsUpdate = true;
   }
-  function update(camera, focus, walking, playing) {
+  function update(focus, walking, playing, room = null) {
     scene.fog.density = playing ? (walking ? 0.0021 : 0.00075) : (walking ? 0.00075 : 0.00033);
     const extent = walking ? 117 : 335;
-    if (extent !== lastExtent || shadowCenter.distanceToSquared(focus) > (walking ? 22 : 45) ** 2) {
+    if (room !== lastRoom || extent !== lastExtent || shadowCenter.distanceToSquared(focus) > (walking ? 22 : 45) ** 2) {
       lastExtent = extent;
+      lastRoom = room;
       shadowCenter.copy(focus);
       sun.target.position.copy(shadowCenter);
       sun.position.copy(shadowCenter).add(sunOffset);
       Object.assign(sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent });
       sun.shadow.camera.updateProjectionMatrix();
-      renderer.shadowMap.needsUpdate = true;
+      sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
     }
     if (map?.entryGlass && map.group.visible && walking &&
       Math.hypot(focus.x - mlkEastDoor.x, focus.z - mlkEastDoor.z) < 42 &&
       (!entryReflections.has(playing) || map.entryGlass.envMap !== entryReflections.get(playing).texture)) {
       reflectPlaza(playing);
-    }
-    if (playing) {
-      beam.position.copy(camera.position);
-      camera.getWorldDirection(beamTarget);
-      beam.target.position.copy(camera.position).addScaledVector(beamTarget, 12);
     }
   }
 
@@ -195,8 +191,7 @@ export function makeLighting(scene, sky, renderer, map) {
     ambient.intensity = 0.74;
     sun.color.set(0xbbccf5);
     sun.intensity = 0.69;
-    beam.intensity = 4.0;
-    renderer.shadowMap.needsUpdate = true;
+    sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
   }
 
   function enterDay() {
@@ -209,13 +204,12 @@ export function makeLighting(scene, sky, renderer, map) {
     ambient.intensity = 1.22;
     sun.color.set(0xffebd1);
     sun.intensity = 2.25;
-    beam.intensity = 0;
-    renderer.shadowMap.needsUpdate = true;
+    sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
   }
 
   function setSunDirection(offset) {
     if (offset) sunOffset.copy(offset); else sunOffset.set(-140, 220, 95);
     shadowCenter.set(Infinity, Infinity, Infinity);
   }
-  return { update, enterNight, enterDay, ambient, sun, beam, setSunDirection };
+  return { update, enterNight, enterDay, ambient, sun, setSunDirection };
 }

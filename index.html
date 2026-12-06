@@ -59,6 +59,7 @@
           <button class="movement-touch" data-modifier="ShiftLeft" type="button">Sneak</button>
           <button class="movement-touch" data-modifier="KeyX" type="button">Sprint</button>
           <button id="jump" type="button" aria-label="Jump">Jump</button>
+          <button type="button" data-flashlight class="explore-flashlight" aria-keyshortcuts="T" aria-pressed="false">Flashlight (T)</button>
         </div>
         <section id="game-menu" class="game-overlay game-menu" aria-labelledby="game-title">
           <div class="game-panel">
@@ -86,7 +87,7 @@
               <div class="game-controls">
                 <p><kbd>WASD</kbd> Move <kbd>X</kbd> Sprint <kbd>Shift</kbd> Sneak <kbd>Space</kbd> Jump</p>
                 <p><kbd>E</kbd> Interact <kbd>F</kbd> Attack <kbd>Q</kbd> Dodge</p>
-                <p><kbd>I</kbd> Inventory <kbd>Esc</kbd> Menu <kbd>V</kbd> Campus swipe</p>
+                <p><kbd>I</kbd> Inventory <kbd>Esc</kbd> Menu <kbd>V</kbd> Campus swipe <kbd>T</kbd> Flashlight</p>
                 <p>Right-drag to look. Hold left-click or F to chain attacks.</p>
               </div>
               <button class="menu-back" type="button">Back</button>
@@ -115,6 +116,7 @@
           </div>
           <div class="game-hud-buttons">
             <button id="first-person" type="button" aria-pressed="false">First person <kbd>C</kbd></button>
+            <button type="button" data-flashlight aria-keyshortcuts="T" aria-pressed="false">Flashlight <kbd>T</kbd></button>
             <button id="inventory-open" type="button">Inventory <kbd>I</kbd></button>
             <button id="game-menu-open" type="button">Menu</button>
           </div>

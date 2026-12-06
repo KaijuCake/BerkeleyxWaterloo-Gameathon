@@ -115,7 +115,7 @@ export class Rival {
     return true;
   }
 
-  tick(dt, player, sneaking, world) {
+  tick(dt, player, sneaking, world, holdPosition = false) {
     if (dt <= 0) return 0;
     const visible = player && canSee(this, player, sneaking, world);
     const noticeTime = sneaking ? 1.45 : 0.38;
@@ -132,6 +132,7 @@ export class Rival {
       }
     }
 
+    if (holdPosition) return 0;
     const goal = this.clue ?? this.patrol[this.patrolIndex];
     if (!goal) return 0;
     const remaining = gap(this, goal);
@@ -182,12 +183,19 @@ export class Rival {
     const turn = angleDifference(heading(this, waypoint), this.yaw);
     this.yaw += Math.max(-4.6 * dt, Math.min(4.6 * dt, turn));
     const speed = this.spotted ? (world.indoors ? 5.15 : 7.25) : this.clue ? 3.7 : 2.5;
-    const next = advance(this, waypoint, dt * speed * Math.max(0, Math.cos(turn)));
+    const stride = dt * speed * Math.max(0, Math.cos(turn));
+    const next = advance(this, waypoint, directChase ? Math.min(stride, remaining - 0.64) : stride);
     if (!clearWalk(this, next, world)) { this.path = []; return 0; }
     const moved = gap(this, next);
     this.x = next.x;
     this.z = next.z;
     if (gap(this, waypoint) < 0.09) this.path.shift();
     return moved;
+  }
+
+  blocksPlayerStep(player, x, z, radius) {
+    const separation = Math.hypot(x - this.x, z - this.z);
+    // If the two bodies already overlap, allow any step that separates them.
+    return separation < radius + 0.24 && separation <= gap(this, player);
   }
 }

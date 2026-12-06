@@ -1,6 +1,7 @@
 import { createVisionCone } from './vision-cone.js';
 import * as THREE from 'three';
 import { vision } from './rival.js';
+import { attackMotion } from './enemy-animation.js';
 
 const modes = {
   patrol: { label: 'Patrolling', color: '#a7d6fa' },
@@ -9,10 +10,14 @@ const modes = {
   track: { label: 'Tracking', color: '#f6af73' },
   search: { label: 'Searching', color: '#edbaef' },
   stun: { label: 'Stunned', color: '#8fe4dd' },
+  windup: { label: 'Winding up', color: '#ffcb71' },
+  strike: { label: 'Tagging', color: '#ff796f' },
+  recovery: { label: 'Recovering', color: '#eebda4' },
 };
 
-function activity(rival, stunned) {
+function activity(rival, stunned, pose) {
   if (stunned) return modes.stun;
+  if (pose && pose.phase !== 'idle' && modes[pose.phase]) return modes[pose.phase];
   if (rival.spotted) return modes.pursuit;
   if (rival.state === 'search') return modes.search;
   if (rival.clue?.source === 'sound') return modes.sound;
@@ -107,6 +112,7 @@ function makeMascot(body, fur) {
     part(leg, sleeve, 0, -0.74, 0.068, 0.125, 0.071, 0.185);
     part(leg, jacket, 0, -0.696, 0.052, 0.119, 0.087, 0.171);
     const arm = new THREE.Group();
+    arm.name = side > 0 ? 'Right shoulder' : 'Left shoulder';
     arm.position.set(side * 0.248, 1.295, 0);
     body.add(arm);
     part(arm, sleeve, side * 0.045, -0.19, 0, 0.099, 0.235, 0.105);
@@ -114,7 +120,13 @@ function makeMascot(body, fur) {
     part(arm, fur, side * 0.05, -0.44, 0.016, 0.081, 0.097, 0.082);
     limbs.push({ leg, arm, side });
   }
-  return { limbs, head };
+  const upper = new THREE.Group();
+  upper.name = 'Rival upper body';
+  upper.position.y = 0.83;
+  const upperParts = body.children.filter(part => !limbs.some(({ leg }) => part === leg));
+  body.add(upper);
+  for (const part of upperParts) upper.attach(part);
+  return { limbs, head, upper };
 }
 
 export function makeRivalAvatar(scene, fur) {
@@ -123,7 +135,7 @@ export function makeRivalAvatar(scene, fur) {
   const body = new THREE.Group();
   const plate = makeNameplate();
   group.add(body, plate.sprite);
-  const { limbs, head } = makeMascot(body, fur);
+  const { limbs, head, upper } = makeMascot(body, fur);
   const field = createVisionCone('Rival field of view');
   const cone = field.mesh;
   group.visible = cone.visible = false;
@@ -143,7 +155,9 @@ export function makeRivalAvatar(scene, fur) {
       const gap = viewer ? Math.hypot(rival.x - viewer.x, rival.z - viewer.z) : Infinity;
       const inSight = gap < 45 && world.clearSight(rival, viewer);
       plate.sprite.visible = inSight && gap < 33;
-      const mode = activity(rival, stunned);
+      const pose = stunned ? null : group.userData.attackPose;
+      const { coil, reach } = attackMotion(pose);
+      const mode = activity(rival, stunned, pose);
       if (plate.sprite.visible) {
         plate.draw(mode);
         const height = Math.min(gap * 0.079, 2.4);
@@ -151,17 +165,22 @@ export function makeRivalAvatar(scene, fur) {
         plate.sprite.material.opacity = THREE.MathUtils.clamp((33 - gap) / 4, 0, 1);
       }
       phase += moved * 4.8;
-      const stride = moved ? Math.sin(phase) : 0;
+      const stride = moved ? Math.sin(phase) * (1 - Math.max(coil, reach)) : 0;
       for (const { leg, arm, side } of limbs) {
         leg.rotation.x = side * stride * 0.55;
-        arm.rotation.x = stunned ? -0.6 : -side * stride * 0.50;
-        arm.rotation.z = stunned ? side * 0.38 : side * 0.08;
+        const tagging = side > 0;
+        arm.rotation.x = stunned ? -0.6 : -side * stride * 0.50 +
+          (tagging ? 0.77 * coil - 1.71 * reach : -0.83 * coil + 0.40 * reach);
+        arm.rotation.z = stunned ? side * 0.38 : side * (0.08 + coil * (tagging ? 0.68 : 0.21));
+        arm.rotation.y = tagging ? 0.36 * coil - 0.32 * reach : 0;
       }
       const reaction = Math.min(1, recoil / 0.23);
-      body.position.y = stunned ? -0.07 : Math.abs(stride) * 0.035;
-      body.rotation.x = reducedMotion ? 0 : -reaction * 0.35;
       fur.emissive.copy(furGlow).lerp(stunGlow, reaction * reaction);
-      head.rotation.x = stunned ? 0.48 : rival.spotted ? 0.09 : 0;
+      upper.position.y = 0.83 + (stunned ? -0.07 : Math.abs(stride) * 0.035 - coil * 0.08);
+      upper.position.z = -0.08 * coil + 0.17 * reach;
+      upper.rotation.set(-0.14 * coil + 0.30 * reach - (reducedMotion ? 0 : reaction * 0.35), -0.47 * coil + 0.40 * reach, coil * 0.085);
+      head.rotation.x = stunned ? 0.48 : (rival.spotted ? 0.09 : 0) - upper.rotation.x * 0.6;
+      head.rotation.y = -upper.rotation.y * 0.68;
       head.rotation.z = stunned ? 0.21 : 0;
       field.update(inSight && !stunned, elapsed, rival, rival.yaw, group.position.y + 1.58,
         sneaking ? vision.sneakRange : vision.range, vision.halfAngle, mode.color, world);

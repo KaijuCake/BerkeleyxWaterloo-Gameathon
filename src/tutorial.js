@@ -4,7 +4,7 @@ import { createCombatEffects } from './combat-effects.js';
 import { applyCombatDamage, COMBO_DAMAGE } from './combat-damage.js';
 import { createGameAudio } from './game-audio.js';
 import { createInventory } from './inventory.js';
-import { createTutorialWorld } from './tutorial-world.js';
+import { createTutorialWorld, poseShadow, shadowAttack } from './tutorial-world.js';
 import { clearGroundSight, monitorSees } from './vision-cone.js';
 import { makeWalkingDirections } from './walking-directions.js';
 import { createWeaponView } from './weapon-view.js';
@@ -424,6 +424,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
       enemy.heavy = false;
       enemy.model.rotation.set(0, 0, 0);
       enemy.model.scale.setScalar(1);
+      poseShadow(enemy);
       enemy.group.visible = false;
       enemy.signal.visible = false;
     }
@@ -581,18 +582,17 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     enemy.body.emissive.setHex(0x0b0518);
     if (recoil > 0) enemy.body.emissive.lerp(enemy.heavy ? finisherFlash : hitFlash, recoil * recoil);
     enemy.model.rotation.x = reducedMotion ? 0 : -recoil * (enemy.heavy ? 0.58 : 0.34);
-    enemy.signal.visible = enemy.windup > 0;
-    enemy.left.rotation.x = enemy.windup ? -0.85 : recoil * 0.58;
-    enemy.right.rotation.x = enemy.windup ? -0.85 : recoil * 0.67;
-    if (near > 1.72 && near < 30) {
-      const chasePace = enemy.windup > 0 ? 7.5 : 9.9;
-      const step = Math.min((enemy.hit ? 1 : chasePace) * dt, near - 1.55) / near;
-      moveOnGround(position, (character.x - position.x) * step, (character.z - position.z) * step, map, 0.7);
+    if (clue && gap > (seen ? 1.72 : 0.25)) {
+      const chasePace = seen ? (enemy.windup > 0 ? 7.5 : 9.9) : 4.15;
+      const step = Math.min((enemy.hit ? 1 : chasePace) * dt, gap - (seen ? 1.55 : 0.25)) / gap;
+      moveOnGround(position, (clue.x - position.x) * step, (clue.z - position.z) * step, map, 0.7);
+    } else if (!seen) {
+      enemy.clue = null;
     }
     if (enemy.windup > 0) {
       enemy.windup = Math.max(0, enemy.windup - dt);
       if (enemy.windup === 0) {
-        enemy.cooldown = 1.48;
+        enemy.cooldown = shadowAttack.cooldown;
         if (seen && near < 2.55 && character.y < position.y + 2.18 && invulnerable === 0) {
           invulnerable = 0.52;
           setHealth(health - (19 - inventory.defense() * 3));
@@ -600,13 +600,9 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
         }
       }
     } else if (seen && near <= 1.72 && enemy.cooldown === 0) {
-      enemy.windup = 0.56;
-    } else if (clue && gap > (seen ? 1.72 : 0.25)) {
-      const speed = Math.min(1, (enemy.hit ? 1 : 4.15) * dt / gap);
-      moveOnGround(position, (clue.x - position.x) * speed, (clue.z - position.z) * speed, map, 0.7);
-    } else if (!seen) {
-      enemy.clue = null;
+      enemy.windup = shadowAttack.windup;
     }
+    poseShadow(enemy);
   }
 
   function finish() {

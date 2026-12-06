@@ -8,6 +8,7 @@ import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './ryan-game.js';
 import { createCampusAudio } from './campus-audio.js';
 import { createCampusLighting } from './lighting/director.js';
+import { createFlashlight } from './lighting/flashlight.js';
 import { createPlayer } from './player.js';
 import { createTutorial } from './tutorial.js';
 import { createTokenWallet } from './token-wallet.js';
@@ -233,6 +234,9 @@ async function start() {
   get('restart-loop').addEventListener('click', () => { if (!story.blocksMovement()) ryan.reset(); });
 
   const changeCamera = get('first-person');
+  const flashlight = createFlashlight(scene, renderer, document.querySelectorAll('[data-flashlight]'),
+    () => mode === 'walk' && !story.blocksMovement() && !ryan.won && !ryan.activityOpen,
+    () => canvas.focus({ preventScroll: true }));
   function toggleCamera() {
     firstPerson = !firstPerson;
     changeCamera.setAttribute('aria-pressed', String(firstPerson));
@@ -516,6 +520,7 @@ async function start() {
     if (mode !== 'walk' || story.blocksMovement() || ryan.won) return;
     sound.unlock();
     if (event.code === 'KeyC') { event.preventDefault(); if (!event.repeat) toggleCamera(); return; }
+    if (event.code === 'KeyT') { event.preventDefault(); if (!event.repeat) flashlight.toggle(); return; }
     if (event.code === 'KeyV') { event.preventDefault(); if (!event.repeat) ryan.swipe(); return; }
     if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) ryan.reset(); return; }
     if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) interact(); return; }
@@ -723,12 +728,13 @@ async function start() {
     }
     shadowFocus.copy(mode === 'walk' ? camera.position : orbit.target);
     const night = ryan.active || story.night;
-    lighting.update(camera, shadowFocus, mode === 'walk', night);
+    lighting.update(shadowFocus, mode === 'walk', night, room);
     campusLighting.update({
       focus: shadowFocus, room, night, fraction: story.riftProgress,
       dt: Math.min(elapsed, 0.2), paused: frozen || document.hidden || ryan.activityOpen,
       loop: ryan.active ? ryan.run.loop : null, autoFault: ryan.active,
     });
+    flashlight.update(followCamera, camera.position, mode === 'walk' && !story.cinematic && !story.selectingInMenu() && !ryan.won, night, room, elapsed);
     renderer.render(scene, mode === 'walk' ? followCamera : camera);
     viewport.classList.toggle('rival-tag', ryan.drawTagScare(renderer, time, followCamera.aspect));
 
@@ -760,11 +766,11 @@ async function start() {
     status.hidden = false;
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    renderer.shadowMap.needsUpdate = true;
+    lighting.sun.shadow.needsUpdate = renderer.shadowMap.needsUpdate = true;
     status.hidden = true;
     frame = requestAnimationFrame(draw);
   });
-  lighting.update(camera, orbit.target, false, false);
+  lighting.update(orbit.target, false, false);
   campusLighting.update({ focus: orbit.target });
   renderer.render(scene, camera);
   status.hidden = true;

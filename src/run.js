@@ -83,7 +83,7 @@ export class CampusRun {
     return true;
   }
   takeReturn(id) {
-    if (this.lastChest !== id || !id || this.won) return false;
+    if (this.lastChest !== id || !id || this.finalKey || this.won) return false;
     this.finalKey = true;
     return true;
   }
