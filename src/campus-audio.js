@@ -157,6 +157,7 @@ export function createCampusAudio(assetUrl) {
     },
     setPaused(value) { if (paused !== value) { paused = value; sync(); } },
     setVolume(value) { volume = value; sync(); },
+    deadlineBell(seconds) { synth.bell(seconds === 60 ? 196 : seconds === 30 ? 246.94 : 293.66); },
     finish() { won = true; syncMusic(); cue('bell-campanile', 0.95, () => synth.bell(196)); },
     chest() { cue('chest-key', 0.86, synth.chest); },
     rift() { cue('flip-side-entry', 0.78, synth.rift); },

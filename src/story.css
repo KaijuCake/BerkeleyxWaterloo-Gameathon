@@ -352,7 +352,7 @@
 .atlas[data-session="menu"] :is(#game-hud, #game-start, #interaction),
 .atlas[data-session="game"]:not([data-phase="campus"]) :is(#game-start, #stamina, .movement-touch),
 .atlas[data-phase="campus"] :is(.game-objective, #game-sprint),
-.atlas[data-modal="true"] :is(.walk-pad, #interaction, .game-actions, .game-hud-buttons) { display: none; }
+.atlas[data-modal="true"] :is(#portal-guide, .walk-pad, #interaction, .game-actions, .game-hud-buttons) { display: none; }
 #activity { z-index: 7; }
 @media (pointer: fine) {
   .atlas[data-session="game"] .walk-pad { display: none; }

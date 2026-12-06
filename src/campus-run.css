@@ -202,3 +202,5 @@ body.flip-side .orientation { display: none; }
   .weapon-slots, .walking-controls { grid-template-columns: 1fr; }
   .weapon-slots button, #view-toggle { min-height: 32px; }
 }
+
+#hud-timer.time-low { color: #ffd289; }

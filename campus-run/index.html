@@ -18,18 +18,19 @@
         </div>
       </header>
       <section id="viewport" class="viewport" aria-label="Interactive UC Berkeley campus">
-        <div id="game-hud" class="game-hud" aria-live="polite" hidden>
+        <div id="game-hud" class="game-hud" hidden>
           <div class="hud-title">FLIP SIDE // BERKELEY</div>
           <div class="hud-row"><span>Location</span><strong id="hud-location">SPROUL</strong></div>
-          <div class="hud-row"><span>Bell cycle</span><strong id="hud-timer">03:00</strong></div>
+          <div class="hud-row"><span id="bell-phase">Bell cycle</span><strong id="hud-timer" role="timer">03:00</strong></div>
+          <div class="hud-row"><span>Caches opened</span><strong id="hud-caches" aria-live="polite">0 / 3</strong></div>
           <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the three campus caches</strong></div>
           <div class="hud-row"><span>Inventory</span><strong id="wallet">0 tokens</strong></div>
-          <div id="hud-message" class="hud-message">The bell is your only safe anchor.</div>
+          <div id="hud-message" class="hud-message" role="status">The bell is your only safe anchor.</div>
         </div>
         <div id="game-start" class="game-start" hidden>
           <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
           <h2>The bell rings. Berkeley turns inside out.</h2>
-          <p id="intro-copy">Find three caches across campus. Unlock the Campanile, take the elevator, and ring the summit bell to escape.</p>
+          <p id="intro-copy">Open three caches and ring the summit bell. Your score is the tokens you escape with. Spend them on gear or save them for a higher score.</p>
           <div id="choose">
             <label>Mascot <select id="avatar"><option value="Oski">Oski</option><option value="King Warrior">King Warrior</option></select></label>
             <fieldset id="loadout" class="loadout" disabled>
@@ -47,6 +48,7 @@
         <span id="aim-reticle" class="aim-reticle" aria-hidden="true" hidden></span>
         <progress id="stamina" class="stamina" max="100" value="100" aria-label="Sprint stamina" hidden></progress>
         <div id="interior-location" class="interior-location" hidden></div>
+        <div id="portal-guide" class="interior-location" hidden></div>
         <button id="interaction" class="interaction" type="button" hidden></button>
         <div id="pins" class="pins"></div>
         <div id="status" class="status" role="status">Loading campus map…</div>

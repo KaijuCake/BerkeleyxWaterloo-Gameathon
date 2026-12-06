@@ -574,10 +574,14 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
       dt, position, enemy.group.rotation.y, shadowEye.y, sneaking ? enemy.profile.sneakRange : enemy.profile.range,
       enemy.profile.halfAngle, enemy.profile.color, sightWorld);
     enemy.body.emissive.set(enemy.hit ? enemy.hitColor : 0x0b0518);
-    if (near > 1.72 && near < 30) {
-      const chasePace = enemy.windup > 0 ? 7.5 : 9.9;
-      const step = Math.min((enemy.hit ? 1 : chasePace) * dt, near - 1.55) / near;
-      moveOnGround(position, (character.x - position.x) * step, (character.z - position.z) * step, map, 0.7);
+    if (clue && gap > (seen ? 1.72 : 0.25)) {
+      let pace = 4.15;
+      if (seen) pace = enemy.windup > 0 ? 7.5 : 9.9;
+      if (enemy.hit) pace = 1;
+      const step = Math.min(pace * dt, gap - (seen ? 1.55 : 0)) / gap;
+      moveOnGround(position, (clue.x - position.x) * step, (clue.z - position.z) * step, map, 0.7);
+    } else if (!seen) {
+      enemy.clue = null;
     }
     if (enemy.windup > 0) {
       enemy.windup = Math.max(0, enemy.windup - dt);
@@ -591,11 +595,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
       }
     } else if (seen && near <= 1.72 && enemy.cooldown === 0) {
       enemy.windup = shadowAttack.windup;
-    } else if (clue && gap > (seen ? 1.72 : 0.25)) {
-      const speed = Math.min(1, (enemy.hit ? 1 : 4.15) * dt / gap);
-      moveOnGround(position, (clue.x - position.x) * speed, (clue.z - position.z) * speed, map, 0.7);
-    } else if (!seen) {
-      enemy.clue = null;
     }
     poseShadow(enemy);
   }

@@ -1,5 +1,6 @@
 import { ENEMIES, WEAPONS } from './combat.js';
 
+const deadlineWarnings = [10, 30, 60];
 const validSlot = (index) => Number.isInteger(index) && index >= 0 && index < 3;
 
 export const equipment = {
@@ -45,6 +46,13 @@ export class CampusRun {
     this.tower = 'locked';
     this.cups = null;
     this.earbud = false;
+  }
+  advanceClock(elapsed) {
+    if (this.won) return null;
+    const before = this.timer;
+    this.timer = Math.max(0, before - elapsed);
+    if (this.timer === 0) return null;
+    return deadlineWarnings.find(seconds => before > seconds && this.timer <= seconds) ?? null;
   }
   takeHit(enemyId) {
     if (this.won || this.hp === 0 || typeof enemyId !== 'string' || !Object.hasOwn(ENEMIES, enemyId)) return 0;

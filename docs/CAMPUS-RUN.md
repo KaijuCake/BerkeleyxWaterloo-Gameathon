@@ -9,7 +9,7 @@ npm run build
 npm run preview
 ```
 
-In Map mode, drag to orbit, right-drag to pan, and scroll or pinch to zoom. In Walk mode, use WASD or the arrow keys to move. Click the campus view to capture the mouse and turn freely. Escape releases it. Drag-to-look also works on touchscreens. Press C to switch between the chase camera and first person. Hold X to sprint, hold Shift to sneak, and press Space to jump. E interacts, R resets the current loop, and P pauses.
+In Map mode, drag to orbit, right-drag to pan, and scroll or pinch to zoom. In Walk mode, use WASD or the arrow keys to move. Click the campus view to capture the mouse and turn freely. Escape releases it. Drag-to-look also works on touchscreens. Press C to switch between the chase camera and first person. Hold X to sprint, hold Shift to sneak, and press Space to jump. E interacts, R opens the restart confirmation, and P pauses.
 
 Before starting the timed run, pack up to three campus items. Use **1–3** or tap a slot to equip one. Aim at a pursuer and left-click with the mouse captured, press **Q**, or tap **Attack**. The ruler recovers fastest, the textbook stuns longest, and the water bottle has the longest reach. An empty loadout gives you a paw swipe. A gold reticle marks a successful stun. The pursuer can chase again when the stun wears off and resists another stun for 0.8 seconds.
 

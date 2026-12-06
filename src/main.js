@@ -159,7 +159,8 @@ async function start() {
   ryan = await createRyanGame({
     scene, map, data, camera, interiors, assetUrl, sound,
     hud: {
-      timer: get('hud-timer'), location: get('hud-location'), objective: get('hud-objective'),
+      timer: get('hud-timer'), bellPhase: get('bell-phase'), caches: get('hud-caches'),
+      portalGuide: get('portal-guide'), location: get('hud-location'), objective: get('hud-objective'),
       message: get('hud-message'), condition: get('hud-condition'), activity: get('activity'),
       updateWallet: createTokenWallet({ amount: get('wallet'), gain: get('token-gain'), layer: get('token-flight'), camera: followCamera }),
       start: gameStart,
@@ -226,7 +227,7 @@ async function start() {
   }
   get('start-game').addEventListener('click', () => { if (ryan.won) ryan.start(); else story.enterCampus(); });
   get('swipe').addEventListener('click', () => { if (!story.blocksMovement()) ryan.swipe(); });
-  get('restart-loop').addEventListener('click', () => { if (!story.blocksMovement()) ryan.reset(); });
+  get('restart-loop').addEventListener('click', () => { if (!story.blocksMovement()) ryan.requestRestart(); });
 
   const changeCamera = get('first-person');
   const flashlight = createFlashlight(scene, renderer, document.querySelectorAll('[data-flashlight]'),
@@ -501,7 +502,7 @@ async function start() {
   });
 
   window.addEventListener('keydown', (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || ryan.won) return;
     if (ryan.activityOpen) {
       if (event.code === 'Escape') { event.preventDefault(); ryan.closeActivity(); }
       return;
@@ -517,7 +518,7 @@ async function start() {
     if (event.code === 'KeyC') { event.preventDefault(); if (!event.repeat) toggleCamera(); return; }
     if (event.code === 'KeyT') { event.preventDefault(); if (!event.repeat) flashlight.toggle(); return; }
     if (event.code === 'KeyV') { event.preventDefault(); if (!event.repeat) ryan.swipe(); return; }
-    if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) ryan.reset(); return; }
+    if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) ryan.requestRestart(); return; }
     if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) interact(); return; }
     if (event.code === 'KeyL') { event.preventDefault(); if (!event.repeat) captureMouse(); return; }
     if (event.code === 'Space') {
@@ -544,7 +545,10 @@ async function start() {
     jumpRequested = false;
   });
   document.addEventListener('pointerlockchange', () => { mouse = null; });
-  prompt.addEventListener('click', () => { interact(); canvas.focus({ preventScroll: true }); });
+  prompt.addEventListener('click', () => {
+    interact();
+    if (!ryan.activityOpen && !ryan.won) canvas.focus({ preventScroll: true });
+  });
   jumpButton.addEventListener('click', () => { jumpRequested = true; canvas.focus({ preventScroll: true }); });
   for (const button of walkPad.querySelectorAll('[data-key], [data-modifier]')) {
     const key = button.dataset.key ?? button.dataset.modifier;
