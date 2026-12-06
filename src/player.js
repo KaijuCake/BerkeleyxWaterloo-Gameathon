@@ -59,7 +59,7 @@ const SWINGS = [
 ];
 const READY = [0, -1, 0, ...IDLE_GRIP, 0, 0];
 
-function createOski(addPart, model) {
+export function createOski(addPart, model) {
   const fur = 0x805131;
   const ear = 0xbc8657;
   const muzzle = 0xd5a272;
@@ -68,6 +68,11 @@ function createOski(addPart, model) {
 
   round(fur, 0.39, 0.24, 0.35, 0, 1.48, 0);
   round(fur, 0.685, 0.58, 0.545, 0, 1.764, -0.008);
+  // Oski's blue-and-gold rally cap has a soft crown, a low visor and a top button.
+  addPart(model, ROUND, BEAR.trim, 0.51, 0.22, 0.45, 0, 1.971, -0.025);
+  addPart(model, ROUND, 0x2d537b, 0.40, 0.045, 0.33, 0, 1.952, -0.193);
+  addPart(model, ROUND, BEAR.main, 0.053, 0.034, 0.053, 0, 2.082, -0.025);
+  addPart(model, ROUND, BEAR.main, 0.076, 0.077, 0.02, 0, 2.005, -0.239);
   for (const side of [-1, 1]) {
     round(fur, 0.217, 0.225, 0.164, side * 0.265, 1.999, 0.026).rotation.z = side * -0.22;
     round(ear, 0.129, 0.139, 0.053, side * 0.269, 2.013, -0.045).rotation.z = side * -0.22;
@@ -100,7 +105,7 @@ function dressOskiLimbs(addPart, arm, leg) {
   addPart(leg, SOFT_BOX, BEAR.trim, 0.31, 0.052, 0.45, 0, -0.864, -0.063);
 }
 
-function createKingWarrior(addPart, model) {
+export function createKingWarrior(addPart, model) {
   const mane = 0x733c27;
   const fur = 0xddab70;
   const gold = LION.trim;

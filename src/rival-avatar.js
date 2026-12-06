@@ -2,6 +2,7 @@ import { createVisionCone } from './vision-cone.js';
 import * as THREE from 'three';
 import { vision } from './rival.js';
 import { attackMotion } from './enemy-animation.js';
+import { createKingWarrior, createOski } from './player.js';
 
 const modes = {
   patrol: { label: 'Patrolling', color: '#a7d6fa' },
@@ -37,9 +38,11 @@ function makeNameplate() {
   sprite.center.set(0.5, 0);
   sprite.position.y = 2.01;
   let previous = null;
-  function draw(mode) {
-    if (previous === mode) return;
+  let previousName;
+  function draw(mode, name) {
+    if (previous === mode && previousName === name) return;
     previous = mode;
+    previousName = name;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = 'rgba(17,23,36,.94)';
     ctx.beginPath();
@@ -57,7 +60,7 @@ function makeNameplate() {
     ctx.textAlign = 'center';
     ctx.fillStyle = mode.color;
     ctx.font = 'bold 28px system-ui, sans-serif';
-    ctx.fillText('RIVAL', 192, 40);
+    ctx.fillText(name.toUpperCase() + ' · RIVAL', 192, 40);
     ctx.fillStyle = 'white';
     ctx.font = 'bold 42px system-ui, sans-serif';
     ctx.fillText(mode.label, 192, 87);
@@ -73,8 +76,6 @@ function makeMascot(body, fur) {
   const denim = cloth(0x34384f, 0x0d0e19);
   const backpack = cloth(0xac5f35, 0x231307);
   const stripe = cloth(0xffbd61, 0x583314);
-  const eye = cloth(0x211e25);
-  const muzzle = cloth(0xe9be87);
   const ball = new THREE.SphereGeometry(1, 16, 12);
   const box = new THREE.BoxGeometry();
   function part(parent, material, x, y, z, sx, sy, sz, geometry = ball) {
@@ -88,9 +89,28 @@ function makeMascot(body, fur) {
   const head = new THREE.Group();
   head.position.set(0, 1.63, 0.02);
   body.add(head);
-  part(head, fur, 0, 0, 0, 0.246, 0.224, 0.212);
-  part(head, muzzle, 0, -0.055, 0.19, 0.129, 0.088, 0.092);
-  part(head, eye, 0, -0.003, 0.268, 0.054, 0.036, 0.03);
+  const finishes = new Map();
+  function headPart(parent, geometry, color, w, h, d, x, y, z) {
+    if (!finishes.has(color)) finishes.set(color, cloth(color));
+    return part(parent, finishes.get(color), x, y - 1.76, z, w, h, d, geometry);
+  }
+  for (const [name, build] of [['King Warrior', createKingWarrior], ['Oski', createOski]]) {
+    const face = new THREE.Group();
+    face.name = name;
+    face.rotation.y = Math.PI;
+    face.scale.setScalar(0.82);
+    build(headPart, face);
+    head.add(face);
+  }
+  function selectOpponent(playerName) {
+    const lion = playerName === 'Oski';
+    head.getObjectByName('King Warrior').visible = lion;
+    head.getObjectByName('Oski').visible = !lion;
+    jacket.color.setHex(lion ? 0x262731 : 0x173a65);
+    stripe.color.setHex(lion ? 0xffc630 : 0xf2b337);
+    fur.color.setHex(lion ? 0xddab70 : 0x754629);
+    return lion ? 'King Warrior' : 'Oski';
+  }
   part(body, jacket, 0, 1.11, 0, 0.292, 0.341, 0.199);
   part(body, stripe, 0, 0.854, 0, 0.245, 0.065, 0.169);
   part(body, jacket, 0, 1.37, -0.06, 0.239, 0.117, 0.19);
@@ -100,10 +120,6 @@ function makeMascot(body, fur) {
   part(body, stripe, 0, 1.049, -0.359, 0.22, 0.035, 0.017, box);
   const limbs = [];
   for (const side of [-1, 1]) {
-    part(head, fur, side * 0.199, 0.173, 0.006, 0.091, 0.092, 0.055);
-    part(head, backpack, side * 0.203, 0.176, 0.052, 0.05, 0.05, 0.019);
-    part(head, eye, side * 0.093, 0.036, 0.192, 0.030, 0.036, 0.026);
-    part(head, sleeve, side * 0.093 - 0.006, 0.047, 0.215, 0.010, 0.011, 0.007);
     part(body, backpack, side * 0.173, 1.23, 0.11, 0.037, 0.183, 0.041).rotation.z = side * 0.10;
     const leg = new THREE.Group();
     leg.position.set(side * 0.128, 0.82, 0);
@@ -126,16 +142,18 @@ function makeMascot(body, fur) {
   const upperParts = body.children.filter(part => !limbs.some(({ leg }) => part === leg));
   body.add(upper);
   for (const part of upperParts) upper.attach(part);
-  return { limbs, head, upper };
+  return { limbs, head, upper, selectOpponent };
 }
 
-export function makeRivalAvatar(scene, fur) {
+export function makeRivalAvatar(scene, playerFur) {
+  const fur = playerFur.clone();
   const group = new THREE.Group();
   group.name = 'Campus rival';
   const body = new THREE.Group();
   const plate = makeNameplate();
   group.add(body, plate.sprite);
-  const { limbs, head, upper } = makeMascot(body, fur);
+  const { limbs, head, upper, selectOpponent } = makeMascot(body, fur);
+  let rivalName = selectOpponent('Oski');
   const field = createVisionCone('Rival field of view');
   const cone = field.mesh;
   group.visible = cone.visible = false;
@@ -146,6 +164,7 @@ export function makeRivalAvatar(scene, fur) {
   return {
     group, cone,
     head,
+    selectOpponent(playerName) { rivalName = selectOpponent(playerName); },
     get identifiable() { return group.visible && plate.sprite.visible; },
     update(rival, world, moved, elapsed, { present, viewer, stunned = false, recoil = 0, reducedMotion = false, sneaking = false }) {
       group.visible = present;
@@ -159,7 +178,7 @@ export function makeRivalAvatar(scene, fur) {
       const { coil, reach } = attackMotion(pose);
       const mode = activity(rival, stunned, pose);
       if (plate.sprite.visible) {
-        plate.draw(mode);
+        plate.draw(mode, rivalName);
         const height = Math.min(gap * 0.079, 2.4);
         plate.sprite.scale.set(height * 3.2, height, 1);
         plate.sprite.material.opacity = THREE.MathUtils.clamp((33 - gap) / 4, 0, 1);

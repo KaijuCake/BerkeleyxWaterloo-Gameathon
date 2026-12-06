@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createTokenMarker } from './token-wallet.js';
 import { makeGladeProp } from './glade-props.js';
+import { createBonusChest, createCampusTokenPickup } from './reward-models.js';
 
 const plazaProps = {
   boba: { width: 1.8, color: 0x549e86, canopy: 2.08 },
@@ -10,13 +11,16 @@ const plazaProps = {
   shop: { width: 2.18, color: 0x344968, canopy: 2.37 },
 };
 
+const gladeProps = { bench: 'key-glade', notes: 'notes', photo: 'photo', finder: 'finder', bud: 'bud' };
+
 // Bake Forma instances into one draw per material per stationary prop.
 export function buildPlazaModels(library) {
   const models = new Map(), parts = new Map();
   library.updateMatrixWorld(true);
   library.traverse(mesh => {
-    const id = mesh.name.split('_', 1)[0];
-    if (!mesh.isMesh || !Object.hasOwn(plazaProps, id)) return;
+    const prefix = mesh.name.split('_', 1)[0];
+    if (!mesh.isMesh || !(Object.hasOwn(plazaProps, prefix) || Object.hasOwn(gladeProps, prefix))) return;
+    const id = gladeProps[prefix] ?? prefix;
     if (!parts.has(id)) parts.set(id, new Map());
     const materials = parts.get(id);
     if (!materials.has(mesh.material)) materials.set(mesh.material, []);
@@ -101,7 +105,7 @@ function makeChest(group, parts, indoors, token) {
 }
 
 // Indoor coordinates are local to the authored floor; outdoor coordinates use campus meters.
-export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = [], plazaModels = new Map()) {
+export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = [], plazaModels = new Map(), startDoor = sproul) {
   const stations = [];
   const token = createTokenMarker();
   const clearance = (x, z) =>
@@ -129,16 +133,19 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
     }
     const group = new THREE.Group();
     const chest = kind === 'chest' ? makeChest(group, chestParts, Boolean(area), token) : null;
-    const model = Object.hasOwn(plazaProps, id) ? plazaModels.get(id) ?? fallbackPlazaProp(id) : null;
+    const bonus = kind === 'field-case' ? createBonusChest() : kind === 'token' ? createCampusTokenPickup() : null;
+    const model = plazaModels.get(id) ?? (Object.hasOwn(plazaProps, id) ? fallbackPlazaProp(id) : null);
     const gladeProp = makeGladeProp(id);
     if (model) {
-      model.rotation.y = Math.atan2(sproul.x - x, sproul.z - z);
+      const center = Object.hasOwn(plazaProps, id) ? sproul : glade;
+      model.rotation.y = Math.atan2(center.x - x, center.z - z);
       group.add(model);
     } else if (gladeProp) {
       gladeProp.rotation.y = Math.atan2(glade.x - x, glade.z - z);
       if (kind === 'key') addStationProp(gladeProp, kind, 0.63);
       group.add(gladeProp);
-    } else if (!chest) addStationProp(group, kind);
+    } else if (bonus) group.add(bonus);
+    else if (!chest) addStationProp(group, kind);
     const c = document.createElement('canvas');
     c.width = chest ? 512 : 640;
     c.height = chest ? 108 : 80;
@@ -170,9 +177,10 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
       if (gladeProp) sign.position.y = Math.max(sign.position.y, new THREE.Box3().setFromObject(gladeProp).max.y + 0.42);
     }
     group.add(sign);
+    if (kind === 'token') sign.visible = false;
     scene.add(group);
     group.visible = false;
-    stations.push({ id, label, x, z, area, level, group, kind, chest, sign,
+    stations.push({ id, label, x, z, area, level, group, kind, chest, bonus, sign,
       labelWidth: sign.scale.x, labelAspect: sign.scale.y / sign.scale.x });
   }
   function addStationProp(group, kind, lift = 0) {
@@ -222,6 +230,20 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
   lawn('finder', 'Earbud finder', 0, 2);
   lawn('bud', 'Search the grass', -12, 8);
   lawn('portal-glade', 'Glade shortcut', 10, 1, 'portal');
+  plaza('case-sproul', 'Rally field chest', 9, -10, 'field-case');
+  lawn('case-glade', 'Groundskeeper’s chest', -16, -3, 'field-case');
+  doe('case-doe', 'Bookrunner’s chest', 5, -7, 'field-case');
+  add('case-tower', 'Bell keeper’s chest', towerDoor.x - 7, towerDoor.z + 6, '', 'field-case');
+  for (const [index, fraction] of [0.18, 0.42, 0.68].entries()) {
+    add('coin-approach-' + index, 'Campanile token', startDoor.x + (sproul.x - startDoor.x) * fraction,
+      startDoor.z + (sproul.z - startDoor.z) * fraction, '', 'token');
+  }
+  plaza('coin-club', 'Campanile token', 7, -6, 'token');
+  lawn('coin-lawn-west', 'Campanile token', -11, -6, 'token');
+  lawn('coin-lawn-east', 'Campanile token', 8, 4, 'token');
+  doe('coin-returns', 'Campanile token', -6, -2, 'token');
+  doe('coin-reading', 'Campanile token', 3, -4, 'token');
+  add('coin-tower', 'Campanile token', towerDoor.x - 3, towerDoor.z + 5, '', 'token');
   add('exam', 'Midterm rooms', -6, 16, 'Wheeler Hall');
   add('debug', 'CS 61A office hours', -9, -6, 'Dwinelle Hall');
   add('cleanse', 'Tower bell pull', towerDoor.x + 4, towerDoor.z + 3);
