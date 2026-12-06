@@ -24,8 +24,9 @@
           <div class="game-hud-frame">
             <div class="hud-context">
               <div><span>Location</span><strong id="hud-location">SPROUL</strong></div>
-              <div class="hud-clock"><span>Bell cycle</span><strong id="hud-timer">03:00</strong></div>
+              <div class="hud-clock"><span id="bell-phase">Bell cycle</span><strong id="hud-timer" role="timer">03:00</strong></div>
             </div>
+            <div class="hud-row"><span>Caches opened</span><strong id="hud-caches" aria-live="polite">0 / 3</strong></div>
             <div class="hud-objective"><span>Objective</span><strong id="hud-objective">Find the three campus caches</strong></div>
             <div class="token-wallet"><img src="/src/assets/campus-token.png" alt="" width="32" height="32"><strong id="wallet">0</strong><span>tokens</span><b id="token-gain" aria-hidden="true"></b></div>
             <div class="hud-row"><span>Condition</span><strong id="hud-condition">3 ♥</strong></div>
@@ -35,13 +36,14 @@
         <div id="game-start" class="game-start">
           <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
           <h2>The bell rings. Berkeley turns inside out.</h2>
-          <p id="intro-copy">Each bell gives you three minutes. Open three caches and ring the summit bell. Caches carry over. After a tag-out, the rival remembers your route.</p>
+          <p id="intro-copy">Each bell gives you three minutes. Open three caches and ring the summit bell. Caches carry over. Your score is the tokens you escape with.</p>
           <button id="start-game" type="button">Start at Sproul Hall</button>
         </div>
         <div id="token-flight" aria-hidden="true"></div>
         <div id="activity" class="game-start" role="dialog" aria-label="Campus activity" hidden></div>
         <progress id="stamina" class="stamina" max="100" value="100" aria-label="Sprint stamina" hidden></progress>
         <div id="interior-location" class="interior-location" hidden></div>
+        <div id="portal-guide" class="interior-location" hidden></div>
         <button id="interaction" class="interaction" type="button" hidden></button>
         <div id="pins" class="pins"></div>
         <div id="status" class="status" role="status">Loading campus map…</div>

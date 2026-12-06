@@ -30,7 +30,9 @@ The **Campus loadout challenge** opens the standalone three-slot combat mode wit
 
 ## Rival and bell cycles
 
-Each bell gives you three minutes of active simulation. A tag-out teaches the rival which routes you took and where you walked, sprinted, or crouched. An amber trap can appear on a repeated route or where the rival lost sight of you. Jump over it or go around. Ground contact slows you for 2.8 seconds.
+At Sproul Hall, step through the blue portal to start the three-minute clock. The bell sounds with 60, 30 and 10 seconds left. Shopping and errands use loop time. Press R to review what carries over and confirm a restart, or choose **Keep playing** to resume. The HUD tracks opened caches and the Return Key. Ring the summit bell to score the tokens still in your wallet. The campaign and loadout challenge each keep a personal best in this browser.
+
+A tag-out teaches the rival which routes you took and where you walked, sprinted, or crouched. An amber trap can appear on a repeated route or where the rival lost sight of you. Jump over it or go around. Ground contact slows you for 2.8 seconds.
 
 The development and preview servers include `POST /api/rival-plan`. Set `OPENAI_API_KEY` on the server or in the ignored project `.env`. If several projects share an environment file, point `RIVAL_ENV_DIR` in the ignored `.env.local` to its directory. After a tag-out, the server sends up to six numeric movement summaries to OpenAI. Coordinates stay in the game. The model selects a candidate, while local movement memory supplies an immediate fallback. Static-only hosting uses the local strategy unless the same-origin endpoint is deployed. [OpenAI Responses API](https://developers.openai.com/api/docs/guides/text)
 

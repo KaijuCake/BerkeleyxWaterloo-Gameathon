@@ -83,3 +83,34 @@ test('equipped tutorial armor and the campus jacket protect the same health pool
   run.takeTag(0);
   assert.equal(run.hp, 0);
 });
+
+test('deadline bells sound once per threshold and rearm on the next loop', () => {
+  const run = new CampusRun();
+  const warnings = [];
+  for (let i = 0; i < 720; i++) {
+    const warning = run.advanceClock(0.25);
+    if (warning) warnings.push(warning);
+  }
+  assert.deepEqual(warnings, [60, 30, 10]);
+  assert.equal(run.timer, 0);
+  run.reset();
+  assert.equal(run.advanceClock(150), 30);
+  assert.equal(run.advanceClock(45), null);
+  assert.equal(run.timer, 0);
+});
+
+test('the Return Key is collected once and the clock stops on escape', () => {
+  const run = new CampusRun();
+  for (const key of ['archive', 'glade', 'club']) {
+    run.keys.add(key);
+    run.chest(key);
+  }
+  assert.ok(run.takeReturn('club'));
+  assert.equal(run.takeReturn('club'), false);
+  run.unlock();
+  run.ride();
+  run.ring();
+  const time = run.timer;
+  assert.equal(run.advanceClock(130), null);
+  assert.equal(run.timer, time);
+});

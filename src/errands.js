@@ -1,15 +1,18 @@
 import { equipment } from './run.js';
 
 // Station cards share one interruptible overlay. Partial payouts have stable run-wide IDs.
-export function errands(panel, run, say, release) {
+export function errands(panel, run, say, release, focusView) {
   let frame = 0;
   let open = false;
+  let restartPending = false;
   let body, actions, status, back;
   function close() {
     cancelAnimationFrame(frame);
     panel.hidden = true;
     panel.replaceChildren();
+    if (open) focusView();
     open = false;
+    restartPending = false;
   }
   function part(tag, text = '') {
     const el = document.createElement(tag);
@@ -57,6 +60,14 @@ export function errands(panel, run, say, release) {
       }
     }
   });
+
+  function confirmRestart(restart) {
+    card('Restart this bell cycle?', 'Return to Sproul with full health and three minutes. You keep keys, opened caches, tokens and gear. Unfinished errands start over.');
+    restartPending = true;
+    back.textContent = 'Keep playing';
+    button('Restart loop', () => { close(); restart(); });
+    back.focus({ preventScroll: true });
+  }
 
   function shop() {
     card('Student store', 'Earn tokens at campus stations or open a cache. Purchased gear stays with you across bell cycles.');
@@ -300,5 +311,9 @@ export function errands(panel, run, say, release) {
     }
     if (open) focusAction();
   }
-  return { play, close, get open() { return open; } };
+  return {
+    play, close, confirmRestart,
+    get restartPending() { return restartPending; },
+    get open() { return open; },
+  };
 }

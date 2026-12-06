@@ -201,3 +201,5 @@ body.flip-side .stamina { bottom: 65px; }
   body.flip-side .interior-location { right: auto; left: 50%; bottom: 200px; max-width: 76%; transform: translateX(-50%); }
   body.flip-side .stamina { right: auto; left: 50%; bottom: 55px; width: min(118px, 29%); transform: translateX(-50%); }
 }
+
+#hud-timer.time-low { color: #ffd289; }

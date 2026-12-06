@@ -277,7 +277,7 @@ async function start() {
     setLook: setWalkerLook,
     placeWalker, enterRoom: enterInterior, leaveRoom: leaveInterior, beginWalk: () => setMode('walk'),
     clearKeys: () => { keys.clear(); look.endDrag(); jumpRequested = false; },
-    captureMouse,
+    captureMouse, focusView: () => canvas.focus({ preventScroll: true }),
     enterNight: () => { lockExploration(true); art.night.value = 1; lighting.enterNight(); },
     enterDay: () => { lockExploration(false); art.night.value = 0; lighting.enterDay(); },
   };
@@ -286,7 +286,8 @@ async function start() {
       scene, map, data, camera: playerAnchor, interiors, assetUrl, sound, reducedMotion,
       combatEffects: createCombatEffects({ viewport, camera, reducedMotion }),
       hud: {
-        timer: get('hud-timer'), location: get('hud-location'), objective: get('hud-objective'),
+        timer: get('hud-timer'), bellPhase: get('bell-phase'), caches: get('hud-caches'),
+        portalGuide: get('portal-guide'), location: get('hud-location'), objective: get('hud-objective'),
         message: get('hud-message'), wallet: get('wallet'), activity: get('activity'),
         health: get('health'), healthValue: get('health-value'), threat: get('threat'),
         start: gameStart, avatar: get('avatar'), reticle: get('aim-reticle'),
@@ -340,7 +341,7 @@ async function start() {
     ryan = {
       active: false, introOpen: false, paused: false, activityOpen: false, pursuing: false,
       blocked: () => false, action: () => null, towerLink: () => null, tick: () => {}, hear: () => {},
-      start: () => {}, swipe: () => {}, reset: () => {}, togglePause: () => {}, closeActivity: () => {},
+      start: () => {}, swipe: () => {}, requestRestart: () => {}, togglePause: () => {}, closeActivity: () => {},
       witnessPassage: () => {},
     };
     gameStart.hidden = true;
@@ -356,7 +357,7 @@ async function start() {
   canvas.addEventListener('contextmenu', event => { if (mode === 'walk') event.preventDefault(); });
   get('swipe').addEventListener('click', swipe);
   get('restart-loop').addEventListener('click', () => {
-    if (ryan.active && walkInputActive()) ryan.reset();
+    if (ryan.active && walkInputActive()) ryan.requestRestart();
   });
   const mascotSelect = get('avatar');
   mascotSelect.value = initialMascot === 'king-warrior' ? 'King Warrior' : 'Oski';
@@ -630,7 +631,7 @@ async function start() {
       return;
     }
     if (event.code === 'KeyQ') { event.preventDefault(); if (!event.repeat) swipe(); return; }
-    if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) ryan.reset(); return; }
+    if (event.code === 'KeyR') { event.preventDefault(); if (!event.repeat) ryan.requestRestart(); return; }
     if (event.code === 'KeyE') { event.preventDefault(); if (!event.repeat) interact(); return; }
     if (event.code === 'Space') {
       event.preventDefault();
@@ -649,7 +650,11 @@ async function start() {
     if (document.hidden) look.release();
     jumpRequested = false;
   });
-  prompt.addEventListener('click', () => { sound.unlock(); interact(); canvas.focus({ preventScroll: true }); });
+  prompt.addEventListener('click', () => {
+    sound.unlock();
+    interact();
+    if (!ryan.activityOpen && !ryan.won) canvas.focus({ preventScroll: true });
+  });
   jumpButton.addEventListener('click', () => {
     if (!walkInputActive()) return;
     jumpRequested = true;
