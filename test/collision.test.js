@@ -41,7 +41,7 @@ test('a long movement stops at the wall, then slides and follows the ground', ()
 
 test('the real Campanile block stops the player at its footprint', () => {
   const data = JSON.parse(readFileSync(new URL('../public/campus.json', import.meta.url)));
-  const map = makeCampus(data);
+  const map = makeCampus(data, { masonry: {}, bark: null, leaves: null }, true, null, {});
   const tower = map.buildings.find((item) => /sather tower|campanile/i.test(item.name ?? ''));
   assert(tower);
   const position = { x: tower.bounds[0] - 2, y: 0, z: tower.z };

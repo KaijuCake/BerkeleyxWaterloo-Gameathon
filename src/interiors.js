@@ -726,12 +726,12 @@ function roomGroup(plan, level, templates, art) {
   };
   const atriumStair = links.find((link) => link.atrium);
   const voidAt = (x, z) => atrium && Math.abs(x - atrium.x) < atrium.width / 2 + 0.035 &&
-    z < atrium.start + 0.035 && z > atrium.end - 0.035 &&
+    z <= atrium.start && z > atrium.end &&
     atriumHeight(atriumStair, x, z) === null;
   const open = (x, z) => Math.abs(x) < width / 2 - 0.25 && Math.abs(z) < depth / 2 - 0.24 &&
     directions.every(([dx, dz]) => !voidAt(x + dx, z + dz) && !colliders.some(([px, pz, rx, rz]) =>
       Math.abs(x + dx - px) < rx + 0.04 && Math.abs(z + dz - pz) < rz + 0.04));
-  return { group, spec, links, at, open, hasExit };
+  return { group, spec, links, at, open };
 }
 
 export function configureInteriors(map, scene, model, art, playerRadius) {
@@ -778,8 +778,12 @@ export function configureInteriors(map, scene, model, art, playerRadius) {
     current = null;
     map.group.visible = true;
   }
-  function enter(entry, level = entry.level) {
-    if (current) current.group.visible = false;
+  function enter(entry, level = entry.level, throughDoor = true) {
+    const previous = current;
+    if (previous) previous.group.visible = false;
+    if (entry.level !== level) {
+      entry = entries.find(candidate => candidate.plan === entry.plan && candidate.level === level) ?? entry;
+    }
     const id = entry.plan.id + ':' + level;
     let room = cache.get(id);
     if (!room) {
@@ -791,7 +795,23 @@ export function configureInteriors(map, scene, model, art, playerRadius) {
       scene.add(room.group);
       cache.set(id, room);
     }
-    current = { ...room, entry, level };
+    let x = 0;
+    let z = room.spec.depth / 2 - 2.10;
+    let yaw = 0;
+    if (!throughDoor) {
+      const back = previous && room.links.find(link => link.target === previous.level &&
+        (link.building ?? entry.plan.id) === previous.entry.plan.id);
+      if (back) {
+        // Step onto this floor beside its return flight, or just outside the lift/skybridge.
+        x = back.upperX ?? back.x;
+        z = back.stair ? back.start + 0.9 : back.z + 1.65;
+        yaw = Math.atan2(x, z);
+      } else {
+        // The campaign's express elevator goes directly from the lobby to the summit.
+        z = room.spec.depth * 0.26;
+      }
+    }
+    current = { ...room, entry, level, hasExit: entry.level === level, arrival: { x, z, yaw } };
     current.group.visible = true;
     map.group.visible = false;
     return current;

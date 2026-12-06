@@ -5,6 +5,8 @@ import { applyCombatDamage, COMBO_DAMAGE } from './combat-damage.js';
 import { createGameAudio } from './game-audio.js';
 import { createInventory } from './inventory.js';
 import { createTutorialWorld } from './tutorial-world.js';
+import { clearGroundSight, monitorSees } from './vision-cone.js';
+import { makeWalkingDirections } from './walking-directions.js';
 import { createWeaponView } from './weapon-view.js';
 import { rollChestWeapon } from './weapons.js';
 import { SprintMeter } from './sprint.js';
@@ -23,7 +25,7 @@ const SHADOW_FALL = 0.36;
 const DODGE_COOLDOWN = 1.05;
 const DODGE_DURATION = 0.22;
 const DODGE_INVULNERABILITY = 0.19;
-const PLAYABLE_PHASES = new Set(['gate', 'chest', 'fight', 'checkpoint', 'safe']);
+const PLAYABLE_PHASES = new Set(['gate', 'chest', 'fight', 'checkpoint', 'safe', 'campus']);
 const objectives = {
   gate: 'Approach Sather Gate',
   chest: 'Follow the marker to the chest',
@@ -43,7 +45,8 @@ function save(key, value) {
   } catch { return false; }
 }
 
-export function createTutorial({ atlas, viewport, camera, scene, map, player, ambient, sunlight, reducedMotion, walk, teleport, focus, stop, getDodgeDirection }) {
+export function createTutorial({ atlas, viewport, camera, scene, map, paths, isOpen, player, campus, setNight, campusSound, reducedMotion, walk, explore, teleport, focus, stop, getDodgeDirection }) {
+  const touch = matchMedia('(pointer: coarse)').matches;
   const tower = map.landmarks.find(({ name }) => name === 'Campanile');
   const gate = map.landmarks.find(({ name }) => name === 'Sather Gate');
   const points = {
@@ -54,29 +57,18 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     safe: point(-22, -60),
     enemies: [point(-175, 57), point(-161, 54), point(-150, 58)],
   };
-  const route = [point(-195, 60), point(-195, -45), point(-58, -48), points.safe];
   const world = createTutorialWorld(scene, map, player, points);
+  const sightWorld = { height: map.heightAt, opaque: map.blocked,
+    clearSight: (from, to) => clearGroundSight(from, to, sightWorld) };
+  const shadowEye = new THREE.Vector3(), playerEye = new THREE.Vector3();
   const weaponView = createWeaponView(world.weapon, player);
   const character = player.group.position;
   const targetPosition = new THREE.Vector3();
   const projection = new THREE.Vector3();
   const dragStart = new THREE.Vector3();
-  const dayMaterials = new Map();
   const hitFlash = new THREE.Color(0xe162aa);
   const finisherFlash = new THREE.Color(0xffc071);
-  map.group.traverse((object) => {
-    if (object.isMesh && object.material.color) dayMaterials.set(object.material, object.material.color.clone());
-  });
-
   const menu = get('game-menu');
-  const continuationLinks = document.querySelectorAll('[data-campaign-run]');
-  function showContinuation(available) {
-    const mascot = menu.querySelector('[data-mascot][aria-pressed="true"]')?.dataset.mascot ?? 'oski';
-    for (const link of continuationLinks) {
-      link.href = `./campus-run/?mode=campaign&mascot=${mascot}`;
-      link.hidden = !available;
-    }
-  }
   const menuPlay = get('menu-play');
   const menuCheckpoint = get('menu-checkpoint');
   const panelHome = get('menu-home');
@@ -84,7 +76,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   const about = get('about-panel');
   const sound = get('game-sound');
   const volume = get('game-volume');
-  const hud = get('game-hud');
+  const hud = get('story-hud');
   const objective = get('game-objective');
   const healthBar = get('game-health');
   const healthText = get('health-text');
@@ -108,9 +100,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   const resultDescription = get('result-description');
   const resultAction = get('result-action');
   const soundPref = read(SOUND_KEY);
-  if (typeof soundPref?.enabled === 'boolean') sound.checked = soundPref.enabled;
+  sound.checked = !campusSound.muted;
   if (Number.isFinite(soundPref?.volume)) volume.value = String(THREE.MathUtils.clamp(soundPref.volume, 0, 100));
   const audio = createGameAudio(() => sound.checked ? Number(volume.value) / 100 : 0);
+  campusSound.setVolume(Number(volume.value) / 100);
   const combatEffects = createCombatEffects({ viewport, camera, reducedMotion });
 
   let session = 'menu';
@@ -121,7 +114,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   let checkpointDurable = Boolean(checkpoint?.worn);
   let stageTime = 0;
   let worldTime = 0;
-  let routeIndex = 0;
+  let checkpointDirections;
   let bellIndex = 0;
   let currentShot = -1;
   let dark = false;
@@ -145,7 +138,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   const bells = [[0.12, 196], [1.62, 246.94], [3.2, 293.66], [4.85, 246.94], [6.18, 196]];
   const rewards = ['hood', 'boots', 'charm'];
   const inventory = createInventory(get('equipment-slots'), get('backpack-slots'), () => {
-    if (phase === 'safe') {
+    if (phase === 'safe' && inventoryOpen) {
       checkpoint = inventory.snapshot();
       checkpointDurable = save(CHECKPOINT_KEY, checkpoint);
     }
@@ -184,7 +177,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     const facing = viewDirection();
     let nearest = null;
     let nearestScore = Infinity;
-    for (const enemy of world.enemies) {
+    for (const enemy of phase === 'campus' ? campus.combatTargets() : world.enemies) {
       if (enemy.hp <= 0 || !enemy.group.visible) continue;
       const offset = new THREE.Vector3(enemy.group.position.x - character.x, 0, enemy.group.position.z - character.z);
       const range = offset.length();
@@ -203,10 +196,19 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   function resolveStrike(strike) {
     const enemy = strike.enemy;
     if (!enemy || enemy.hp <= 0 || !enemy.group.visible || distance(enemy.group.position, character) > strike.range) return;
+    if (phase === 'campus') {
+      const damage = campus.strike(enemy, strike);
+      if (damage) {
+        combatEffects.showHit(enemy.group.position, damage, strike.finisher);
+        audio.hit(strike.finisher);
+      }
+      return;
+    }
     const damageDealt = applyCombatDamage(enemy, strike.damage);
     enemy.hit = strike.finisher ? 0.44 : 0.22;
     enemy.heavy = strike.finisher;
     enemy.windup = 0;
+    enemy.clue = { x: character.x, z: character.z };
     enemy.cooldown = strike.finisher ? 0.9 : 0.72;
     combatEffects.showHit(enemy.group.position, damageDealt, strike.finisher);
     audio.hit(strike.finisher);
@@ -214,6 +216,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     if (enemy.hp === 0) {
       enemy.defeat = SHADOW_FALL;
       enemy.signal.visible = false;
+      enemy.field.mesh.visible = false;
       inventory.collect(rewards[world.enemies.indexOf(enemy)]);
     } else if (strike.finisher) {
       const awayX = enemy.group.position.x - character.x;
@@ -224,7 +227,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
     const remaining = world.enemies.filter((target) => target.hp > 0).length;
     if (remaining === 0) {
-      routeIndex = 0;
       transition('checkpoint', true);
     } else {
       objective.textContent = `Defeat the shadows · ${remaining} left`;
@@ -233,7 +235,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function canStartAttack() {
     return session === 'game' && !inventoryOpen && result.hidden &&
-      ['fight', 'checkpoint', 'safe'].includes(phase) && inventory.hasWeapon() && attackDelay <= 0 && chainCooldown <= 0;
+      ['fight', 'checkpoint', 'safe', 'campus'].includes(phase) && inventory.hasWeapon() && attackDelay <= 0 && chainCooldown <= 0;
   }
 
   function engage() {
@@ -309,20 +311,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function setDark(value) {
     dark = value;
-    scene.background.set(value ? 0x252039 : 0xe8e7dc);
-    scene.fog.color.copy(scene.background);
-    scene.fog.near = value ? 88 : 520;
-    scene.fog.far = value ? 450 : 1800;
-    ambient.color.set(value ? 0xb2c5ff : 0xfffcf2);
-    ambient.groundColor.set(value ? 0x544965 : 0x797e68);
-    ambient.intensity = value ? 1.45 : 2;
-    sunlight.color.set(value ? 0xa49cfa : 0xfff1d7);
-    sunlight.intensity = value ? 1.15 : 2.1;
-    const tint = new THREE.Color(0x70799c);
-    for (const [material, original] of dayMaterials) {
-      material.color.copy(original);
-      if (value) material.color.multiply(tint);
-    }
+    setNight(value);
   }
 
   function setHealth(value) {
@@ -389,7 +378,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function transition(next, preserveFeedback = false) {
     phase = next;
-    showContinuation(next === 'safe');
+    atlas.dataset.phase = next;
     stageTime = 0;
     resetCombatState(true, preserveFeedback);
     combatEffects.setVisible(session === 'game' && PLAYABLE_PHASES.has(next) && !inventoryOpen && result.hidden);
@@ -402,6 +391,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     world.chest.visible = dark && ['chest', 'fight', 'checkpoint', 'safe'].includes(next);
     world.safe.visible = dark && ['checkpoint', 'safe'].includes(next);
     world.dust.visible = dark;
+    if (next !== 'fight') for (const enemy of world.enemies) enemy.field.mesh.visible = false;
     marker.hidden = true;
     world.beacon.visible = false;
     action = null;
@@ -423,6 +413,9 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     for (const enemy of world.enemies) {
       const { x, z } = enemy.origin;
       enemy.group.position.set(x, map.heightAt(x, z), z);
+      enemy.group.rotation.y = Math.atan2(points.chest.x - x, points.chest.z - z);
+      enemy.clue = null;
+      enemy.field.mesh.visible = false;
       enemy.hp = 24;
       enemy.windup = 0;
       enemy.cooldown = 0.3;
@@ -441,14 +434,18 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     inventoryOpen = false;
     inventoryPanel.hidden = true;
     result.hidden = true;
-    resumePhase = session === 'game' && phase !== 'dead';
-    menuPlay.textContent = resumePhase ? 'Resume campaign' : 'Play campaign';
+    resumePhase = session === 'game' && !['dead', 'safe'].includes(phase);
+    get('menu-campus').hidden = phase === 'campus';
+    get('menu-explore').hidden = resumePhase;
+    menuPlay.textContent = resumePhase ? 'Resume' : 'Play campaign';
     menuCheckpoint.hidden = !checkpoint?.worn || resumePhase;
     showSession('menu');
     showMenuPanel('main');
   }
 
   function start() {
+    campusSound.setPaused(false);
+    campusSound.unlock();
     audio.enable();
     if (resumePhase) {
       showSession('game');
@@ -462,7 +459,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     setDark(false);
     resetEncounter();
     world.root.visible = true;
-    routeIndex = 0;
     bellIndex = 0;
     currentShot = -1;
     walk();
@@ -486,7 +482,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     setDark(true);
     world.root.visible = true;
     result.hidden = true;
-    routeIndex = 0;
     walk();
     teleport(points.arrival, points.chest);
     showSession('game');
@@ -496,21 +491,44 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   function restoreCheckpoint() {
     if (!checkpoint?.worn) return;
-    audio.enable();
     inventory.reset(checkpoint);
-    resetEncounter();
-    setDark(true);
-    world.root.visible = true;
-    world.lid.rotation.x = -1.3;
+    enterCampus();
+  }
+
+  function enterCampus() {
+    if (phase === 'campus') return;
     walk();
-    teleport(points.safe, tower);
+    campusSound.setPaused(false);
+    campusSound.unlock();
+    audio.enable();
+    if (!inventory.ownsWeapon()) {
+      inventory.collect(rollChestWeapon().id, true);
+    }
+    world.root.visible = false;
+    result.hidden = true;
+    invulnerable = 0;
+    setDark(false);
     showSession('game');
-    transition('safe');
+    transition('campus');
+    campus.start();
     focus();
   }
 
+  function goExplore() {
+    resumePhase = false;
+    phase = 'idle';
+    atlas.dataset.phase = phase;
+    setDark(false);
+    world.root.visible = false;
+    world.weapon.visible = false;
+    fade.style.opacity = '0';
+    showSession('explore');
+    atlas.dataset.cinematic = 'false';
+    explore();
+  }
+
   function openInventory(value) {
-    if (session !== 'game' || !['gate', 'chest', 'fight', 'checkpoint', 'safe'].includes(phase) || !result.hidden) return;
+    if (session !== 'game' || !PLAYABLE_PHASES.has(phase) || !result.hidden) return;
     inventoryOpen = value;
     inventoryPanel.hidden = !value;
     if (value) {
@@ -532,18 +550,33 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     audio.chest();
     notice = `${weapon.name} equipped`;
     noticeTime = 3.5;
-    for (const enemy of world.enemies) enemy.group.visible = true;
+    for (const enemy of world.enemies) {
+      enemy.group.visible = true;
+      enemy.clue = { x: points.chest.x, z: points.chest.z };
+    }
     transition('fight');
     focus();
   }
 
-  function updateEnemy(enemy, dt) {
+  function updateEnemy(enemy, dt, sneaking) {
     if (enemy.hp === 0) return;
     const position = enemy.group.position;
     const near = distance(position, character);
-    enemy.group.rotation.y = Math.atan2(character.x - position.x, character.z - position.z);
     enemy.cooldown = Math.max(0, enemy.cooldown - dt);
     enemy.hit = Math.max(0, enemy.hit - dt);
+    shadowEye.copy(position).y += 2.02;
+    playerEye.copy(character).y += sneaking ? 1.24 : 1.65;
+    const seen = !enemy.hit && monitorSees(shadowEye, enemy.group.rotation.y, playerEye, sneaking, enemy.profile, sightWorld);
+    if (seen) enemy.clue = { x: character.x, z: character.z };
+    const clue = enemy.clue;
+    const gap = clue ? distance(position, clue) : 0;
+    if (clue && gap > 0.1 && !enemy.windup && !enemy.hit) {
+      const delta = Math.atan2(clue.x - position.x, clue.z - position.z) - enemy.group.rotation.y;
+      enemy.group.rotation.y += THREE.MathUtils.clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -dt * 3, dt * 3);
+    }
+    enemy.field.update(near < 37 && !enemy.hit && sightWorld.clearSight(shadowEye, playerEye),
+      dt, position, enemy.group.rotation.y, shadowEye.y, sneaking ? enemy.profile.sneakRange : enemy.profile.range,
+      enemy.profile.halfAngle, enemy.profile.color, sightWorld);
     const recoil = Math.min(1, enemy.hit / (enemy.heavy ? 0.34 : 0.14));
     enemy.body.emissive.setHex(0x0b0518);
     if (recoil > 0) enemy.body.emissive.lerp(enemy.heavy ? finisherFlash : hitFlash, recoil * recoil);
@@ -560,14 +593,19 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
       enemy.windup = Math.max(0, enemy.windup - dt);
       if (enemy.windup === 0) {
         enemy.cooldown = 1.48;
-        if (distance(position, character) < 2.55 && character.y < position.y + 2.18 && invulnerable === 0) {
+        if (seen && near < 2.55 && character.y < position.y + 2.18 && invulnerable === 0) {
           invulnerable = 0.52;
           setHealth(health - (19 - inventory.defense() * 3));
           audio.hurt();
         }
       }
-    } else if (near <= 1.72 && enemy.cooldown === 0) {
+    } else if (seen && near <= 1.72 && enemy.cooldown === 0) {
       enemy.windup = 0.56;
+    } else if (clue && gap > (seen ? 1.72 : 0.25)) {
+      const speed = Math.min(1, (enemy.hit ? 1 : 4.15) * dt / gap);
+      moveOnGround(position, (clue.x - position.x) * speed, (clue.z - position.z) * speed, map, 0.7);
+    } else if (!seen) {
+      enemy.clue = null;
     }
   }
 
@@ -584,8 +622,8 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     resultDescription.textContent = checkpointDurable
       ? 'The tower is safe. Your equipment and checkpoint are saved in this browser.'
       : 'The tower is safe. You can continue from this checkpoint while this tab stays open.';
-    resultAction.textContent = 'Continue exploring';
-    action = () => { result.hidden = true; focus(); };
+    resultAction.textContent = 'Enter the campus loop';
+    action = enterCampus;
     resultAction.focus();
   }
 
@@ -631,8 +669,9 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     audio.rift();
   }
 
+  const riftProgress = () => Math.min(stageTime / 2.55, 1);
   function updateRift() {
-    const fraction = Math.min(stageTime / 2.55, 1);
+    const fraction = riftProgress();
     world.portal.scale.set(0.86 * (0.67 + fraction * 0.33), 0.67 + fraction * 0.33, 1);
     world.swirl.rotation.z = -stageTime * 3.2;
     world.outer.rotation.z = stageTime * 2;
@@ -679,7 +718,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     if (marker.textContent !== name) marker.textContent = name;
   }
 
-  function update(dt) {
+  function update(dt, sneaking = false) {
     combatEffects.update(dt);
     if (session !== 'game' || inventoryOpen || !result.hidden) return;
     stageTime += dt;
@@ -712,7 +751,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     noticeTime = Math.max(0, noticeTime - dt);
     weaponView.select(inventory.weapon());
     weaponView.attach();
-    world.weapon.visible = dark && inventory.hasWeapon();
+    world.weapon.visible = (dark || phase === 'campus') && inventory.hasWeapon();
     combatEffects.traceSwing(world.weapon.visible && player.swinging ? weaponView.tip() : null, player.attackIndex === 4);
     for (const enemy of world.enemies) {
       if (!enemy.defeat) continue;
@@ -723,6 +762,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
         enemy.model.scale.setScalar(1 - progress * progress * 0.7);
       }
       enemy.group.visible = enemy.defeat > 0;
+    }
+    if (phase === 'campus') {
+      attackButton.hidden = !inventory.hasWeapon();
+      return;
     }
     world.dust.position.y = reducedMotion ? 0 : Math.sin(worldTime * 0.4) * 0.68;
     if (dark && phase !== 'chest') {
@@ -742,19 +785,21 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
       if (distance(character, gate) < 8.8) { openRift(); return; }
       target = gate;
       label = 'Sather Gate';
+      message ||= touch ? 'Use the arrows to move. Drag the view to look around.' : 'WASD to move · Right-drag to look · X to sprint';
     } else if (phase === 'chest') {
       target = points.chest;
       label = 'Chest';
-      if (canLoot) message = 'Press E to open the chest';
+      if (canLoot) message = touch ? 'Tap Open chest to equip your weapon.' : 'Press E to open the chest';
     } else if (phase === 'fight') {
-      for (const enemy of world.enemies) updateEnemy(enemy, dt);
+      for (const enemy of world.enemies) updateEnemy(enemy, dt, sneaking);
       if (health === 0) { showDefeat(); return; }
-      if (!message) message = inventory.hasWeapon() ? 'Left-click or F to strike' : 'Press I to equip a weapon';
+      if (!message) message = !inventory.hasWeapon() ? 'Open Inventory to equip a weapon.' : touch
+        ? 'Hold Attack to chain four hits. Tap Dodge to evade.' : 'Hold F or left-click for four hits · Q to dodge';
     } else if (phase === 'checkpoint') {
-      while (routeIndex < route.length - 1 && distance(character, route[routeIndex]) < 8) routeIndex++;
       if (distance(character, points.safe) < 5.2) { finish(); return; }
-      target = route[routeIndex];
-      label = routeIndex === route.length - 1 ? 'Campanile safe zone' : 'Campanile trail';
+      checkpointDirections ??= makeWalkingDirections(paths, (x, z) => !isOpen(x, z));
+      target = checkpointDirections(character, points.safe);
+      label = target === points.safe ? 'Campanile safe zone' : 'Campanile trail';
     }
     const messageChanged = prompt.textContent !== message;
     if (messageChanged) prompt.textContent = message;
@@ -764,6 +809,8 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
 
   const settingChanged = () => {
     audio.setVolume();
+    campusSound.setMuted(!sound.checked);
+    campusSound.setVolume(Number(volume.value) / 100);
     save(SOUND_KEY, { enabled: sound.checked, volume: Number(volume.value) });
   };
   sound.addEventListener('change', settingChanged);
@@ -772,7 +819,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   get('menu-about').addEventListener('click', () => showMenuPanel('about'));
   for (const button of menu.querySelectorAll('.menu-back')) button.addEventListener('click', () => showMenuPanel('main'));
   menuPlay.addEventListener('click', start);
+  get('menu-campus').addEventListener('click', enterCampus);
   menuCheckpoint.addEventListener('click', restoreCheckpoint);
+  get('menu-explore').addEventListener('click', goExplore);
+  get('explorer-menu').addEventListener('click', openMenu);
   get('game-menu-open').addEventListener('click', openMenu);
   get('inventory-open').addEventListener('click', () => openInventory(true));
   get('inventory-close').addEventListener('click', () => openInventory(false));
@@ -799,11 +849,22 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
   inventory.reset();
   showSession('menu');
   menuPlay.disabled = false;
+  get('menu-campus').disabled = false;
+  get('menu-explore').disabled = false;
   menuCheckpoint.hidden = !checkpoint?.worn;
   get('game-loading').hidden = true;
 
   return {
-    update,
+    update, enterCampus, goExplore,
+    resetCombatState() { invulnerable = 0; resetCombatState(); },
+    showStun: combatEffects.showStun,
+    get cinematic() { return session === 'game' && (phase === 'intro' || phase === 'rift'); },
+    get inTutorial() { return session === 'game' && phase !== 'campus'; },
+    get invulnerable() { return invulnerable > 0; },
+    get defense() { return inventory.defense(); },
+    get night() { return dark; },
+    get riftProgress() { return session === 'game' && phase === 'rift' ? riftProgress() : null; },
+    syncMute() { sound.checked = !campusSound.muted; audio.setVolume(); },
     canSprint: (shiftHeld) => session === 'game' && !stamina.exhausted && (shiftHeld || touchSprint),
     trackSprint,
     dodgeMovement,
@@ -815,7 +876,10 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
     releaseAttack,
     handleKey(event) {
       if (event.code === 'Escape') {
-        if (session === 'menu' && !panelHome.hidden) return true;
+        if (session === 'menu' && !panelHome.hidden) {
+          if (resumePhase) start();
+          return true;
+        }
         if (session === 'menu') showMenuPanel('main');
         else if (inventoryOpen) openInventory(false);
         else openMenu();
@@ -824,7 +888,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, player, am
       if (session !== 'game') return false;
       if (event.code === 'KeyI') {
         if (!event.repeat) openInventory(!inventoryOpen);
-      } else if (event.code === 'KeyE') {
+      } else if (event.code === 'KeyE' && phase !== 'campus') {
         if (!event.repeat && !inventoryOpen && result.hidden) lootChest();
       } else if (event.code === 'KeyQ') {
         if (!event.repeat) dodge();

@@ -8,6 +8,7 @@ export function createCampusAudio(assetUrl) {
   let muted = false;
   try { muted = localStorage.getItem(preference) === 'true'; } catch { /* Storage is optional. */ }
   let paused = false;
+  let volume = 1;
   let won = false;
   const mixer = {
     context: null, output: null,
@@ -19,6 +20,7 @@ export function createCampusAudio(assetUrl) {
   const loading = new Map();
   const score = { gain: 0.45, wanted: null, active: null, requested: null };
   const ambience = { gain: 0.58, wanted: null, active: null, requested: null };
+  const lamp = { gain: 0, wanted: null, active: null, requested: null };
   let nextAreaCheck = 0;
   let area = null;
   let pursuitUntil = 0;
@@ -81,9 +83,9 @@ export function createCampusAudio(assetUrl) {
       layer.active.gain.gain.setTargetAtTime(layer.gain, mixer.context.currentTime, 0.25);
     });
   }
-  function syncMusic() { syncLayer(score); syncLayer(ambience); }
+  function syncMusic() { syncLayer(score); syncLayer(ambience); syncLayer(lamp); }
   function sync() {
-    if (mixer.output) mixer.output.gain.setTargetAtTime(mixer.silent ? 0 : 0.45, mixer.context.currentTime, 0.025);
+    if (mixer.output) mixer.output.gain.setTargetAtTime(mixer.silent ? 0 : 0.45 * volume, mixer.context.currentTime, 0.025);
     syncMusic();
   }
   function unlock() {
@@ -93,9 +95,10 @@ export function createCampusAudio(assetUrl) {
       try {
         mixer.context = new Context();
         mixer.output = mixer.context.createGain();
-        mixer.output.gain.value = 0.45;
+        mixer.output.gain.value = 0.45 * volume;
         mixer.output.connect(mixer.context.destination);
-        for (const clip of ['flip-side-entry', 'chest-key', 'key-gain', 'paving-walk-01', 'bell-campanile']) {
+        for (const clip of ['flip-side-entry', 'chest-key', 'key-gain', 'paving-walk-01', 'bell-campanile',
+          'lighting/lamp-short', 'lighting/lamp-relay']) {
           void load(clip + '.m4a');
         }
       } catch { return; }
@@ -139,13 +142,21 @@ export function createCampusAudio(assetUrl) {
   document.addEventListener('visibilitychange', sync);
   return {
     unlock, update, cue, footstep,
+    setLampHum(level) {
+      if (level === lamp.gain) return;
+      if (lamp.active) lamp.active.gain.gain.setTargetAtTime(level, mixer.context.currentTime, 0.06);
+      lamp.gain = level;
+      lamp.wanted = level > 0.001 ? 'lighting/lamp-hum' : null;
+      syncLayer(lamp);
+    },
     get muted() { return muted; },
     setMuted(value) {
       muted = value;
       try { localStorage.setItem(preference, String(muted)); } catch { /* Session setting still applies. */ }
       sync();
     },
-    setPaused(value) { paused = value; sync(); },
+    setPaused(value) { if (paused !== value) { paused = value; sync(); } },
+    setVolume(value) { volume = value; sync(); },
     finish() { won = true; syncMusic(); cue('bell-campanile', 0.95, () => synth.bell(196)); },
     chest() { cue('chest-key', 0.86, synth.chest); },
     rift() { cue('flip-side-entry', 0.78, synth.rift); },

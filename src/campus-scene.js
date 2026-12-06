@@ -213,5 +213,9 @@ export function makeLighting(scene, sky, renderer, map) {
     renderer.shadowMap.needsUpdate = true;
   }
 
-  return { update, enterNight, enterDay };
+  function setSunDirection(offset) {
+    if (offset) sunOffset.copy(offset); else sunOffset.set(-140, 220, 95);
+    shadowCenter.set(Infinity, Infinity, Infinity);
+  }
+  return { update, enterNight, enterDay, ambient, sun, beam, setSunDirection };
 }

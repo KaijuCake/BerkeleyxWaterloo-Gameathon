@@ -2,7 +2,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const binSize = 16;
 
 // Route the objective arrow along the same mapped streets, footways and crossings the player sees.
-export function makeWalkingDirections(paths, blocked) {
+export function makeWalkingDirections(paths, blocked, avoid = () => false) {
   const nodes = new Map(), bins = new Map();
   function nodeAt(x, z) {
     const key = Math.round(x * 10) + ',' + Math.round(z * 10);
@@ -18,7 +18,9 @@ export function makeWalkingDirections(paths, blocked) {
   }
   const link = (a, b) => {
     const length = distance(a, b);
-    if (length > 0) { a.edges.push([b, length]); b.edges.push([a, length]); }
+    if (length > 0 && !avoid(a.x, a.z) && !avoid(b.x, b.z) && !avoid((a.x + b.x) / 2, (a.z + b.z) / 2)) {
+      a.edges.push([b, length]); b.edges.push([a, length]);
+    }
   };
   for (const [kind, line] of paths) {
     if (kind === 'creek' || line.length < 2) continue;
@@ -44,7 +46,10 @@ export function makeWalkingDirections(paths, blocked) {
   }
   function clear(a, b) {
     const n = Math.ceil(distance(a, b) / 0.55);
-    for (let i = 1; i <= n; i++) if (blocked(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false;
+    for (let i = 1; i <= n; i++) {
+      const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n;
+      if (blocked(x, z) || avoid(x, z)) return false;
+    }
     return true;
   }
   let lastGoal, lastPosition, waypoint;

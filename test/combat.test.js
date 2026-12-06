@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { MAX_HEALTH } from '../src/combat.js';
 import { CampusRun } from '../src/run.js';
 
 test('successive hits cost health by enemy strength, stop at zero, and reset next loop', () => {
-  const run = new CampusRun();
+  const run = new CampusRun(MAX_HEALTH);
   assert.equal(run.hp, 100);
   assert.equal(run.takeHit('scout'), 10);
   assert.equal(run.takeHit('prefect'), 18);
@@ -18,7 +19,7 @@ test('successive hits cost health by enemy strength, stop at zero, and reset nex
 });
 
 test('the purchased jacket halves hits across loops', () => {
-  const run = new CampusRun();
+  const run = new CampusRun(MAX_HEALTH);
   run.pay('delivery', 8);
   assert.ok(run.buy('jacket'));
   assert.equal(run.takeHit('hunter'), 14);
@@ -29,7 +30,7 @@ test('the purchased jacket halves hits across loops', () => {
 });
 
 test('three distinct weapon slots and the selected weapon persist across loops', () => {
-  const run = new CampusRun();
+  const run = new CampusRun(MAX_HEALTH);
   assert.ok(run.equip(2, 'backpack'));
   assert.ok(run.selectSlot(2));
   for (const slot of [-1, 3, '1', 1.5]) {
@@ -53,7 +54,7 @@ test('three distinct weapon slots and the selected weapon persist across loops',
 });
 
 test('unknown attackers and further actions after victory leave the run intact', () => {
-  const run = new CampusRun();
+  const run = new CampusRun(MAX_HEALTH);
   assert.equal(run.takeHit('toString'), 0);
   assert.equal(run.takeHit('unknown'), 0);
   run.tower = 'summit';

@@ -106,11 +106,31 @@ const facade = /* glsl */`
   }
 `;
 
+// Both the terrain mask and Telegraph's raised slabs use the same photographic concrete.
+const sidewalkFinish = /* glsl */`
+  vec2 sidewalkAxes(vec2 world) {
+    return vec2(dot(world, vec2(0.9867, -0.1628)), dot(world, vec2(0.1628, 0.9867)));
+  }
+  vec3 sidewalkColor(vec2 meters, vec3 aggregate) {
+    vec2 slabSize = vec2(2.15, 1.65);
+    vec2 cell = meters / slabSize;
+    vec2 edge = min(fract(cell), 1.0 - fract(cell)) * slabSize;
+    vec2 aa = max(fwidth(meters) * 0.5, vec2(0.0001));
+    // An 8 mm scored joint fades to its pixel coverage at a distance.
+    vec2 seam = (1.0 - smoothstep(max(vec2(0.0), 0.004 - aa), 0.004 + aa, edge))
+      * min(vec2(1.0), 0.004 / aa);
+    float grain = dot(aggregate, vec3(0.2126, 0.7152, 0.0722));
+    float variation = mix(0.97, 1.03, noiseCell(floor(cell)));
+    return vec3(0.43, 0.421, 0.393) * (0.86 + 0.55 * grain) * variation
+      * (1.0 - 0.26 * max(seam.x, seam.y));
+  }
+`;
+
 const groundWays = {
   creek: ['#00f', 1.3],
   street: ['#f00', 7.0],
   service: ['#f00', 3.1],
-  walk: ['#0f0', 2.0],
+  walk: ['#0ff', 2.0],
   sidewalk: ['#0ff', 1.8],
   crossing: ['#ff0', 3.0],
   crossing_unmarked: [null, 3.0],
@@ -236,7 +256,7 @@ function makeGroundMask(data, sproul, maxTextureSize, anisotropy) {
       context.closePath();
       context.fill();
     }
-    strokePaths(context, sproul.ramps.map((path) => [path, 2.25]), '#0f0');
+    strokePaths(context, sproul.ramps.map((path) => [path, 2.25]), groundWays.walk[0]);
     context.strokeStyle = '#ff0';
     context.lineWidth = 0.19;
     context.setLineDash([2.7, 4.1]);
@@ -320,6 +340,7 @@ export async function loadCampusArt(renderer, data, sproul) {
     groundGrass: { value: grass.diffuse ?? neutral },
     groundAsphalt: { value: asphalt.diffuse ?? neutral },
     groundPaving: { value: paving.diffuse ?? neutral },
+    groundConcrete: { value: stone.diffuse ?? neutral },
     grassNormal: { value: grass.normal ?? flat },
     asphaltNormal: { value: asphalt.normal ?? flat },
     pavingNormal: { value: paving.normal ?? flat },
@@ -330,7 +351,7 @@ export async function loadCampusArt(renderer, data, sproul) {
     const terrain = type === 'terrain';
     const building = type === 'facade';
     const uv = terrain ? 'vCampusWorld.xz' : 'masonryCoords()';
-    const tileMeters = { terrain: 2.6, stone: 3.6, facade: 4.4, brick: 1.2, concrete: 1.65 }[type];
+    const tileMeters = { terrain: 2.6, stone: 3.6, facade: 4.4, brick: 1.2, concrete: 1.65, sidewalk: 1.0 }[type];
     const result = new THREE.MeshStandardMaterial(options);
     result.customProgramCacheKey = () => 'campus-' + type;
     result.onBeforeCompile = (shader) => {
@@ -346,8 +367,9 @@ export async function loadCampusArt(renderer, data, sproul) {
           'vCampusWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;' +
           (building ? '\nvFacade = facadeCoords;' : ''));
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\n' + projection + detail + (building ? facade : '') + (terrain ?
-          'uniform sampler2D groundMask, groundGrass, groundAsphalt, groundPaving, grassNormal, asphaltNormal, pavingNormal, pavingRoughness;' : ''))
+        .replace('#include <common>', '#include <common>\n' + projection + detail + (building ? facade : '') +
+          (terrain || type === 'sidewalk' ? sidewalkFinish : '') + (terrain ?
+          'uniform sampler2D groundMask, groundGrass, groundAsphalt, groundPaving, groundConcrete, grassNormal, asphaltNormal, pavingNormal, pavingRoughness;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\n' +
           'vec2 campusUv = ' + uv + ' / ' + tileMeters.toFixed(2) + ';\n' +
           'vec3 photoDetail = texture2D(campusDiffuse, campusUv).rgb;\n' + code)
@@ -359,7 +381,7 @@ export async function loadCampusArt(renderer, data, sproul) {
           'normal = detailNormal(normal, campusUv, ' + normalStrength + ' * ' +
           (building ? '(1.0 - facadeWindow)' : terrain ? 'groundNear' : '1.0') + ', ' +
           (terrain ? 'groundBump' : 'texture2D(campusNormal, campusUv).rgb') + ');');
-      if (terrain) {
+      if (terrain || type === 'sidewalk') {
         shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
           '#include <emissivemap_fragment>\n' +
           'totalEmissiveRadiance += diffuseColor.rgb * campusNight * 0.115;');
@@ -378,7 +400,9 @@ export async function loadCampusArt(renderer, data, sproul) {
     vec3 overhead = aerialAlbedo();
     vec3 mask = texture2D(groundMask, overheadUv).rgb;
     float paint = min(mask.r, mask.g) * (1.0 - mask.b);
-    float sidewalk = min(mask.g, mask.b);
+    float pathMask = min(mask.g, mask.b);
+    float edgeAA = clamp(fwidth(pathMask), 0.055, 0.48);
+    float sidewalk = smoothstep(0.50 - edgeAA, 0.50 + edgeAA, pathMask);
     float curb = min(mask.r, mask.b);
     float street = max(mask.r - mask.b, paint);
     float pavers = clamp(mask.g - mask.b - paint, 0.0, 1.0);
@@ -403,27 +427,38 @@ export async function loadCampusArt(renderer, data, sproul) {
     float joint = 1.0 - min(smoothstep(0.006, 0.011 + width.x, joints.x),
       smoothstep(0.006, 0.011 + width.y, joints.y));
     paving *= 1.0 - joint * 0.19;
-    vec3 concrete = mix(vec3(dot(paving, vec3(0.21, 0.72, 0.07))), paving, 0.38);
+    vec2 concreteMeters = sidewalkAxes(vCampusWorld.xz);
+    vec3 concrete = sidewalkColor(concreteMeters, texture2D(groundConcrete, concreteMeters).rgb);
     vec3 land = mix(earth, turf, green);
     land = mix(land, tarmac, street);
     land = mix(land, paving, pavers);
-    land = mix(land, concrete * 1.12, sidewalk);
+    land = mix(land, concrete, sidewalk);
     land = mix(land, concrete * 0.73, curb * (1.0 - sidewalk * 0.60));
     land = mix(land, vec3(0.026, 0.047, 0.048), water * 0.76);
     land = mix(land, vec3(0.72, 0.69, 0.60), paint * 0.88);
 
     vec3 farGround = mix(diffuseColor.rgb, overhead * 0.98, campusPhoto);
+    farGround = mix(farGround, concrete, sidewalk * 0.84);
     float photoShadow = clamp(dot(overhead, vec3(0.21, 0.72, 0.07)) * 2.2, 0.60, 1.12);
     vec3 nearGround = mix(land * mix(1.0, photoShadow, campusPhoto), farGround, campusPhoto * 0.17);
     nearGround = mix(nearGround, land * (0.97 + 0.03 * photoShadow), pavingCoverage * 0.95);
     diffuseColor.rgb = mix(farGround, nearGround, groundNear);
     vec3 groundBump = mix(texture2D(campusNormal, campusUv).rgb, texture2D(grassNormal, turfUv).rgb, green);
     groundBump = mix(groundBump, texture2D(asphaltNormal, streetUv).rgb, street);
-    groundBump = mix(groundBump, texture2D(pavingNormal, pavingUv).rgb, pavingCoverage);
+    groundBump = mix(groundBump, texture2D(pavingNormal, pavingUv).rgb, pavers);
+    groundBump = mix(groundBump, vec3(0.5, 0.5, 1.0), min(1.0, sidewalk + curb));
     float groundRough = mix(texture2D(campusRoughness, campusUv).g, 0.99, green);
     groundRough = mix(groundRough, 0.94, street);
-    groundRough = mix(groundRough, max(0.78, texture2D(pavingRoughness, pavingUv).g), pavingCoverage);
+    groundRough = mix(groundRough, max(0.78, texture2D(pavingRoughness, pavingUv).g), pavers);
+    groundRough = mix(groundRough, 0.94, min(1.0, sidewalk + curb));
   `, 0.48);
+
+  const sidewalk = material('sidewalk', stone, {
+    side: THREE.DoubleSide, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1,
+  }, /* glsl */`
+    vec2 slabMeters = sidewalkAxes(vCampusWorld.xz);
+    diffuseColor.rgb = sidewalkColor(slabMeters, texture2D(campusDiffuse, slabMeters).rgb);
+  `, 0.10);
 
   const building = material('facade', stone, { vertexColors: true, roughness: 0.91 }, /* glsl */`
     diffuseColor.rgb = buildingAlbedo(diffuseColor.rgb, photoDetail);
@@ -499,6 +534,6 @@ export async function loadCampusArt(renderer, data, sproul) {
     emissiveIntensity: 0.21,
     side: THREE.DoubleSide,
   });
-  return { terrain, terrainBacking, building, masonry, leaves, bark, night, canopyAt, waterNormal: asphalt.normal,
+  return { terrain, terrainBacking, sidewalk, building, masonry, leaves, bark, night, canopyAt, waterNormal: asphalt.normal,
     indoor: { wood: indoor.diffuse, woodNormal: indoor.normal, woodRoughness: indoor.roughness, tile: paving.diffuse, tileNormal: paving.normal } };
 }

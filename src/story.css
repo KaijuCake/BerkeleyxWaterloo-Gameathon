@@ -106,7 +106,7 @@
 .game-panel h2 { margin: 0 0 16px; font: 400 clamp(1.8rem, 4vw, 3rem)/1 var(--title-font); }
 .game-panel h3 { margin: 16px 0 8px; font-size: .95rem; }
 .game-panel p { color: var(--night-muted); line-height: 1.5; }
-.game-panel button, .game-hud button, .game-cinematic button {
+.game-panel button, .story-hud button, .game-cinematic button {
   min-height: 44px;
   padding: 6px 12px;
   border: 1px solid var(--night-edge);
@@ -115,10 +115,10 @@
   color: var(--night-text);
   font-weight: 600;
 }
-.game-panel button:hover:not(:disabled), .game-hud button:hover, .game-cinematic button:hover {
+.game-panel button:hover:not(:disabled), .story-hud button:hover, .game-cinematic button:hover {
   background: var(--night-hover);
 }
-.game-panel button:focus-visible, .game-panel input:focus-visible, .game-hud button:focus-visible, .game-cinematic button:focus-visible {
+.game-panel button:focus-visible, .game-panel input:focus-visible, .story-hud button:focus-visible, .game-cinematic button:focus-visible {
   outline-color: var(--cyan);
 }
 .game-panel button.game-primary, .game-panel button[aria-pressed="true"] {
@@ -137,7 +137,7 @@
   box-shadow: inset 2px 0 0 var(--game-accent);
 }
 .menu-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; max-width: 352px; }
-.menu-actions #menu-play, .menu-actions #menu-checkpoint, .menu-actions #menu-campus-run { grid-column: 1 / -1; }
+.menu-actions #menu-play, .menu-actions #menu-checkpoint, .menu-actions #menu-explore { grid-column: 1 / -1; }
 #menu-play { min-height: 52px; text-align: start; padding: 0 16px; }
 #menu-explore { justify-self: start; border-color: transparent; padding-inline: 4px; }
 #menu-explore:hover:not(:disabled) { background: transparent; color: var(--game-accent-hover); text-decoration: underline; }
@@ -152,8 +152,8 @@
 .game-slider input { width: 68%; }
 .game-controls { margin: 8px 0 20px; }
 .game-controls p { margin: 7px 0; }
-.game-hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; color: var(--night-text); }
-.game-hud button { pointer-events: auto; }
+.story-hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; color: var(--night-text); }
+.story-hud button { pointer-events: auto; }
 .game-objective {
   position: absolute;
   top: 16px;
@@ -194,7 +194,7 @@
 .vital-sprint[data-state="exhausted"] label, .vital-sprint[data-state="exhausted"] span { color: var(--ember); }
 .vital-sprint[data-state="active"] label { color: var(--sprint-end); }
 .game-hud-buttons { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; }
-.game-hud kbd, .game-controls kbd { color: var(--night-muted); font: inherit; font-size: .8em; }
+.story-hud kbd, .game-controls kbd { color: var(--night-muted); font: inherit; font-size: .8em; }
 .game-hud-buttons kbd { margin-inline-start: 3px; }
 .objective-marker {
   position: absolute;
@@ -290,29 +290,16 @@
   .inventory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.menu-actions a.game-text {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--night-edge);
-  border-radius: var(--radius);
-  color: var(--night-text);
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
+#menu-campus { grid-column: 1 / -1; }
+.game-characters { display: flex; gap: 8px; }
+.game-characters button { flex: 1; }
+.game-characters small { display: block; }
+.atlas[data-session="explore"] #game-start,
+.atlas[data-session="menu"] :is(#game-hud, #game-start, #interaction),
+.atlas[data-session="game"]:not([data-phase="campus"]) :is(#game-start, #stamina, .movement-touch),
+.atlas[data-phase="campus"] :is(.game-objective, #game-sprint),
+.atlas[data-modal="true"] :is(.walk-pad, #interaction, .game-actions, .game-hud-buttons) { display: none; }
+#activity { z-index: 7; }
+@media (pointer: fine) {
+  .atlas[data-session="game"] .walk-pad { display: none; }
 }
-.menu-actions a.game-text:hover { background: var(--night-hover); }
-.campaign-continuation {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 6px 12px;
-  border: 1px solid var(--night-edge);
-  border-radius: var(--radius);
-  background: var(--night-fill);
-  color: var(--night-text);
-  font-weight: 600;
-  pointer-events: auto;
-}
-.campaign-continuation:hover { background: var(--night-hover); }

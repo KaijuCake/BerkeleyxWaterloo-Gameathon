@@ -154,7 +154,7 @@ export const INTERIOR_PLANS = [
     id: 'w24024507', name: 'Campanile', entries: [door(-19.10, -79.05, 0.268)],
     levels: [
       fit('Ground floor · Visitor lobby', 8.5, 8.5, 4.8, 'library',
-        [], [['Sather Tower', 0, -2]], [['brochures', -1.34, -3.32], ['counter', 1.9, -3.15], ['terminal', 2.2, -3.1, Math.PI, 1.045], ['display', -2.5, -2.75, Math.PI / 2]],
+        [], [['Sather Tower', 0, -2]], [['brochures', -1.34, -3.32], ['counter', 1.9, -3.15], ['terminal', 2.2, -3.1, Math.PI, 1.045], ['display', -2.95, -3.62]],
         { elevator: true }),
       fit('Elevator landing', 9, 19, 4.5, 'campus',
         [], [['Observation level · 38 steps', 0, -4]], [], { flight: 19, rise: 2.95 }),

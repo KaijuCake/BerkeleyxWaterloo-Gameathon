@@ -1,3 +1,4 @@
+import { createVisionCone } from './vision-cone.js';
 import * as THREE from 'three';
 import { vision } from './rival.js';
 
@@ -123,46 +124,20 @@ export function makeRivalAvatar(scene, fur) {
   const plate = makeNameplate();
   group.add(body, plate.sprite);
   const { limbs, head } = makeMascot(body, fur);
-  const rays = 24, rings = 8;
-  const geometry = new THREE.BufferGeometry();
-  const positions = new THREE.BufferAttribute(new Float32Array((rays + 1) * (rings + 1) * 3), 3);
-  positions.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('position', positions);
-  const indices = [], outlineIndices = [];
-  for (let ray = 0; ray < rays; ray++) {
-    for (let i = 0; i < rings; i++) {
-      const a = ray * (rings + 1) + i, b = a + rings + 1;
-      indices.push(a, b, a + 1, a + 1, b, b + 1);
-      if (ray === 0) outlineIndices.push(a, a + 1);
-      if (ray === rays - 1) outlineIndices.push(b, b + 1);
-      if (i === rings - 1) outlineIndices.push(a + 1, b + 1);
-    }
-  }
-  geometry.setIndex(indices);
-  const cone = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-    transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide,
-    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
-  }));
-  const outlineGeometry = new THREE.BufferGeometry();
-  outlineGeometry.setAttribute('position', positions);
-  outlineGeometry.setIndex(outlineIndices);
-  const outline = new THREE.LineSegments(outlineGeometry,
-    new THREE.LineBasicMaterial({ transparent: true, opacity: 0.61, depthWrite: false }));
-  outline.frustumCulled = false;
-  cone.add(outline);
-  cone.name = 'Rival field of view';
-  cone.frustumCulled = false;
+  const field = createVisionCone('Rival field of view');
+  const cone = field.mesh;
   group.visible = cone.visible = false;
   scene.add(group, cone);
-  let phase = 0, sinceCone = 1;
+  let phase = 0;
   const furGlow = fur.emissive.clone();
   const stunGlow = new THREE.Color(0x75cebc);
   return {
     group, cone,
+    head,
     get identifiable() { return group.visible && plate.sprite.visible; },
     update(rival, world, moved, elapsed, { present, viewer, stunned = false, recoil = 0, reducedMotion = false, sneaking = false }) {
       group.visible = present;
-      if (!present) { cone.visible = plate.sprite.visible = false; sinceCone = 1; return; }
+      if (!present) { cone.visible = plate.sprite.visible = false; return; }
       group.position.set(rival.x, world.height(rival.x, rival.z), rival.z);
       group.rotation.y = rival.yaw;
       const gap = viewer ? Math.hypot(rival.x - viewer.x, rival.z - viewer.z) : Infinity;
@@ -171,7 +146,7 @@ export function makeRivalAvatar(scene, fur) {
       const mode = activity(rival, stunned);
       if (plate.sprite.visible) {
         plate.draw(mode);
-        const height = THREE.MathUtils.clamp(gap * 0.079, 0.32, 2.4);
+        const height = Math.min(gap * 0.079, 2.4);
         plate.sprite.scale.set(height * 3.2, height, 1);
         plate.sprite.material.opacity = THREE.MathUtils.clamp((33 - gap) / 4, 0, 1);
       }
@@ -188,29 +163,8 @@ export function makeRivalAvatar(scene, fur) {
       fur.emissive.copy(furGlow).lerp(stunGlow, reaction * reaction);
       head.rotation.x = stunned ? 0.48 : rival.spotted ? 0.09 : 0;
       head.rotation.z = stunned ? 0.21 : 0;
-      cone.visible = inSight && !stunned;
-      sinceCone += elapsed;
-      if (!cone.visible) { sinceCone = 1; return; }
-      if (sinceCone < 0.13) return;
-      sinceCone = 0;
-      cone.material.color.set(mode.color);
-      outline.material.color.copy(cone.material.color);
-      const eye = group.position.y + 1.58;
-      const range = sneaking ? vision.sneakRange : vision.range;
-      for (let ray = 0; ray <= rays; ray++) {
-        const angle = rival.yaw - vision.halfAngle + ray * 2 * vision.halfAngle / rays;
-        const dx = Math.sin(angle), dz = Math.cos(angle);
-        let reach = range;
-        for (let r = 0.55; r < range; r += 0.55) {
-          const x = rival.x + dx * r, z = rival.z + dz * r;
-          if (world.opaque(x, z) || world.height(x, z) > eye + r * 0.14) { reach = Math.max(0, r - 0.55); break; }
-        }
-        for (let i = 0; i <= rings; i++) {
-          const x = rival.x + dx * reach * i / rings, z = rival.z + dz * reach * i / rings;
-          positions.setXYZ(ray * (rings + 1) + i, x, world.height(x, z) + 0.075, z);
-        }
-      }
-      positions.needsUpdate = true;
+      field.update(inSight && !stunned, elapsed, rival, rival.yaw, group.position.y + 1.58,
+        sneaking ? vision.sneakRange : vision.range, vision.halfAngle, mode.color, world);
     },
   };
 }

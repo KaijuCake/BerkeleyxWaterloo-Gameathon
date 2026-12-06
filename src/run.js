@@ -1,12 +1,12 @@
-import { ENEMIES, MAX_HEALTH, WEAPONS } from './combat.js';
+import { ENEMIES, WEAPONS } from './combat.js';
 
 const validSlot = (index) => Number.isInteger(index) && index >= 0 && index < 3;
 
 export const equipment = {
   jacket: { label: 'Padded jacket', cost: 8, detail: 'Take half damage when tagged.' },
-  paw: { label: 'Foam rally paw', cost: 12, detail: 'Reach farther with Q and stun a pursuer for 4 seconds.' },
+  paw: { label: 'Foam rally paw', cost: 12, detail: 'Reach farther with V and stun a pursuer for 4 seconds.' },
   pennant: { label: 'Echo pennant', cost: 16, needs: 'paw',
-    detail: 'Upgrade the rally paw. Q stuns every nearby pursuer for 5 seconds.' },
+    detail: 'Upgrade the rally paw. V stuns every nearby pursuer for 5 seconds.' },
 };
 
 const swipes = {
@@ -17,7 +17,8 @@ const swipes = {
 
 // A run spans multiple three-minute loops. Only temporary hazards and movement reset.
 export class CampusRun {
-  constructor() {
+  constructor(maxHealth = 3) {
+    this.maxHealth = maxHealth;
     this.keys = new Set();
     this.open = new Set();
     this.paid = new Set();
@@ -39,7 +40,7 @@ export class CampusRun {
     this.trail = [];
     this.loop++;
     this.timer = 180;
-    this.hp = MAX_HEALTH;
+    this.hp = this.maxHealth;
     this.cursed = false;
     this.tower = 'locked';
     this.cups = null;
@@ -112,5 +113,9 @@ export class CampusRun {
   }
   get swipe() {
     return swipes[this.gear.has('pennant') ? 'pennant' : this.gear.has('paw') ? 'paw' : 'basic'];
+  }
+  takeTag(armor) {
+    const damage = (this.gear.has('jacket') ? 0.5 : 1) - armor * 0.25;
+    this.hp = Math.max(0, this.hp - Math.max(0.25, damage));
   }
 }

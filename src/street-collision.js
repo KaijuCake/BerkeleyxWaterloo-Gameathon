@@ -149,11 +149,7 @@ export function addTelegraphSidewalks(group, panels, art) {
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const sidewalk = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-    color: 0xc5c2b6, map: art.indoor?.tile ?? null, normalMap: art.indoor?.tileNormal ?? null,
-    normalScale: new THREE.Vector2(0.26, 0.26),
-    roughness: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1,
-  }));
+  const sidewalk = new THREE.Mesh(geometry, art.sidewalk);
   sidewalk.name = 'Telegraph Avenue raised sidewalks';
   sidewalk.castShadow = sidewalk.receiveShadow = true;
   group.add(sidewalk);

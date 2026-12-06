@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createVisionCone, shadowVision } from './vision-cone.js';
 
 const box = new THREE.BoxGeometry(1, 1, 1);
 const material = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.78 });
@@ -24,22 +25,8 @@ export function createTutorialWorld(scene, map, player, points) {
   };
 
   const gate = place(points.gate);
+  gate.rotation.y = map.group.getObjectByName('Sather Gate')?.rotation.y ?? 0;
   const stone = material(0xc0ad8f);
-  const bronze = material(0x3a6c64);
-  for (const x of [-3.8, 3.8]) {
-    block(gate, stone, 1.45, 0.66, 1.4, x, 0.62, 0);
-    block(gate, stone, 0.95, 5.4, 0.97, x, 3.03, 0);
-    block(gate, bronze, 1.32, 0.41, 1.32, x, 5.64, 0);
-  }
-  block(gate, bronze, 7.75, 0.38, 0.32, 0, 5.04, 0);
-  for (const x of [-3, -2.2, -1.4, -0.6, 0.6, 1.4, 2.2, 3]) {
-    const rise = Math.sqrt(1 - (x / 3.5) ** 2) * 1.45;
-    block(gate, bronze, 0.105, rise, 0.105, x, 5.08 + rise / 2, 0);
-  }
-  const crest = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.09, 6, 16), bronze);
-  crest.position.y = 6.25;
-  gate.add(crest);
-
   const portal = new THREE.Group();
   const portalMaterial = new THREE.MeshBasicMaterial({ color: 0xa096ff, transparent: true, opacity: 0.86 });
   const edge = new THREE.Mesh(new THREE.TorusGeometry(2.24, 0.15, 7, 48), portalMaterial);
@@ -124,7 +111,7 @@ export function createTutorialWorld(scene, map, player, points) {
   }));
   root.add(dust);
 
-  const enemies = points.enemies.map((point) => {
+  const enemies = points.enemies.map((point, index) => {
     const group = place(point);
     const model = new THREE.Group();
     group.add(model);
@@ -142,7 +129,11 @@ export function createTutorialWorld(scene, map, player, points) {
     group.add(signal);
     group.visible = false;
     signal.visible = false;
-    return { group, model, body, eyes, torso, left, right, signal, origin: point, hp: 24, cooldown: 0, hit: 0, defeat: 0, heavy: false };
+    const profile = shadowVision[index];
+    const field = createVisionCone('Shadow ' + (index + 1) + ' field of view', 16, 5);
+    root.add(field.mesh);
+    return { group, model, body, eyes, torso, left, right, signal, field, profile, clue: null,
+      origin: point, hp: 24, cooldown: 0, hit: 0, defeat: 0, heavy: false };
   });
 
   return { root, portal, outer, swirl, chest, lid, chestLight, safe, beacon, crystal, weapon, dust, enemies };

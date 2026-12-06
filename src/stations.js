@@ -1,6 +1,67 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createTokenMarker } from './token-wallet.js';
 
-function makeChest(group, parts, indoors) {
+const plazaProps = {
+  boba: { width: 1.8, color: 0x549e86, canopy: 2.08 },
+  flyer: { width: 1.82, color: 0xb75138 },
+  post: { width: 1.7, color: 0xad8153 },
+  shop: { width: 2.18, color: 0x344968, canopy: 2.37 },
+};
+
+// Bake Forma instances into one draw per material per stationary prop.
+export function buildPlazaModels(library) {
+  const models = new Map(), parts = new Map();
+  library.updateMatrixWorld(true);
+  library.traverse(mesh => {
+    const id = mesh.name.split('_', 1)[0];
+    if (!mesh.isMesh || !Object.hasOwn(plazaProps, id)) return;
+    if (!parts.has(id)) parts.set(id, new Map());
+    const materials = parts.get(id);
+    if (!materials.has(mesh.material)) materials.set(mesh.material, []);
+    materials.get(mesh.material).push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld));
+  });
+  for (const [id, materials] of parts) {
+    const group = new THREE.Group();
+    group.name = id + '_model';
+    for (const [material, geometries] of materials) {
+      const mesh = new THREE.Mesh(mergeGeometries(geometries), material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      group.add(mesh);
+      for (const geometry of geometries) geometry.dispose();
+    }
+    models.set(id, group);
+  }
+  return models;
+}
+
+function fallbackPlazaProp(id) {
+  const { width, color, canopy } = plazaProps[id];
+  const group = new THREE.Group();
+  const finish = new THREE.MeshStandardMaterial({ color, roughness: 0.84 });
+  const frame = new THREE.MeshStandardMaterial({ color: 0x54483d, roughness: 0.79 });
+  const plank = (x, y, z, w, h, d, material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+  };
+  if (id === 'post') {
+    plank(0, 1.27, 0, width, 0.98, 0.13, finish);
+    for (const x of [-0.76, 0.76]) plank(x, 0.91, -0.045, 0.09, 1.82, 0.10, frame);
+  } else {
+    const top = id === 'flyer' ? 0.76 : 0.93;
+    plank(0, top, 0, width, 0.07, 0.84, finish);
+    for (const x of [-width * 0.43, width * 0.43]) {
+      for (const z of [-0.32, 0.32]) plank(x, top / 2, z, 0.052, top, 0.052, frame);
+      if (canopy) plank(x, (canopy + top) / 2, -0.31, 0.06, canopy - top, 0.06, frame);
+    }
+    if (canopy) plank(0, canopy, 0, width + 0.12, 0.10, 1.04, finish);
+  }
+  return group;
+}
+
+function makeChest(group, parts, indoors, token) {
   const lid = new THREE.Group();
   lid.position.set(0, 0.9, -0.57);
   group.add(lid);
@@ -23,8 +84,7 @@ function makeChest(group, parts, indoors) {
     group.add(base);
   }
   const gold = new THREE.MeshBasicMaterial({ color: 0xffcf5b, toneMapped: false });
-  const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.26), gold);
-  marker.scale.y = 1.4;
+  const marker = token.clone();
   marker.position.y = indoors ? 2.10 : 2.46;
   const key = new THREE.Group();
   const bow = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.043, 8, 16), gold);
@@ -40,8 +100,9 @@ function makeChest(group, parts, indoors) {
 }
 
 // Indoor coordinates are local to the authored floor; outdoor coordinates use campus meters.
-export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = []) {
+export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = [], plazaModels = new Map()) {
   const stations = [];
+  const token = createTokenMarker();
   const clearance = (x, z) =>
     [
       [0, 0],
@@ -66,8 +127,12 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
       if (clear) [x, z] = clear;
     }
     const group = new THREE.Group();
-    const chest = kind === 'chest' ? makeChest(group, chestParts, Boolean(area)) : null;
-    if (!chest) addStationProp(group, kind);
+    const chest = kind === 'chest' ? makeChest(group, chestParts, Boolean(area), token) : null;
+    const model = Object.hasOwn(plazaProps, id) ? plazaModels.get(id) ?? fallbackPlazaProp(id) : null;
+    if (model) {
+      model.rotation.y = Math.atan2(sproul.x - x, sproul.z - z);
+      group.add(model);
+    } else if (!chest) addStationProp(group, kind);
     const c = document.createElement('canvas');
     c.width = chest ? 512 : 640;
     c.height = chest ? 108 : 80;
@@ -90,6 +155,9 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
       const width = area ? 3.6 : 5.6;
       sign.scale.set(width, width * c.height / c.width, 1);
       sign.position.y = area ? 2.97 : 3.55;
+    } else if (model) {
+      sign.scale.set(2.8, 2.8 * c.height / c.width, 1);
+      sign.position.y = new THREE.Box3().setFromObject(model).max.y + 0.38;
     } else {
       sign.scale.set(area ? 2.6 : 5, area ? 0.35 : 0.7, 1);
       sign.position.y = kind === 'portal' ? 2.8 : 1.9;
@@ -97,7 +165,8 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
     group.add(sign);
     scene.add(group);
     group.visible = false;
-    stations.push({ id, label, x, z, area, level, group, kind, chest });
+    stations.push({ id, label, x, z, area, level, group, kind, chest, sign,
+      labelWidth: sign.scale.x, labelAspect: sign.scale.y / sign.scale.x });
   }
   function addStationProp(group, kind) {
     const colors = { key: 0xf9bd49, portal: 0x9a65ff, bell: 0xffcd5b, task: 0x37958b };
