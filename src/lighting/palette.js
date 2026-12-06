@@ -16,7 +16,7 @@ const night = {
 const mix = THREE.MathUtils.lerp;
 export const afternoonSun = new THREE.Vector3(-183, 113, 91);
 
-export function applyPalette({ scene, ambient, sun, renderer, beam }, skyMix, groundMix, indoors) {
+export function applyPalette({ scene, ambient, sun, renderer }, skyMix, groundMix, indoors) {
   const s = skyMix,
     t = groundMix;
   scene.fog.color.copy(day.sky).lerp(night.sky, s);
@@ -34,5 +34,4 @@ export function applyPalette({ scene, ambient, sun, renderer, beam }, skyMix, gr
   sun.color.copy(day.key).lerp(night.key, t);
   sun.intensity = indoors ? mix(1.1, 0.15, t) : mix(2.9, 0.62, t);
   renderer.toneMappingExposure = mix(1.02, 0.94, t);
-  if (beam) beam.intensity = indoors ? t * 1.3 : t * 2.3;
 }

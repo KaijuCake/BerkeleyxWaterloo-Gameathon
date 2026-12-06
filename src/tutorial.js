@@ -4,7 +4,7 @@ import { createCombatEffects } from './combat-effects.js';
 import { applyCombatDamage, COMBO_DAMAGE } from './combat-damage.js';
 import { createGameAudio } from './game-audio.js';
 import { createInventory } from './inventory.js';
-import { createTutorialWorld } from './tutorial-world.js';
+import { createTutorialWorld, poseShadow, shadowAttack } from './tutorial-world.js';
 import { clearGroundSight, monitorSees } from './vision-cone.js';
 import { makeWalkingDirections } from './walking-directions.js';
 import { createWeaponView } from './weapon-view.js';
@@ -418,6 +418,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
       enemy.windup = 0;
       enemy.cooldown = 0.3;
       enemy.hit = 0;
+      poseShadow(enemy);
       enemy.hitColor = 0xb0699e;
       enemy.group.visible = false;
       enemy.signal.visible = false;
@@ -573,9 +574,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
       dt, position, enemy.group.rotation.y, shadowEye.y, sneaking ? enemy.profile.sneakRange : enemy.profile.range,
       enemy.profile.halfAngle, enemy.profile.color, sightWorld);
     enemy.body.emissive.set(enemy.hit ? enemy.hitColor : 0x0b0518);
-    enemy.signal.visible = enemy.windup > 0;
-    enemy.left.rotation.x = enemy.windup ? -0.85 : enemy.hit ? 0.42 : 0;
-    enemy.right.rotation.x = enemy.windup ? -0.85 : enemy.hit ? 0.42 : 0;
     if (near > 1.72 && near < 30) {
       const chasePace = enemy.windup > 0 ? 7.5 : 9.9;
       const step = Math.min((enemy.hit ? 1 : chasePace) * dt, near - 1.55) / near;
@@ -584,7 +582,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     if (enemy.windup > 0) {
       enemy.windup = Math.max(0, enemy.windup - dt);
       if (enemy.windup === 0) {
-        enemy.cooldown = 1.48;
+        enemy.cooldown = shadowAttack.cooldown;
         if (seen && near < 2.55 && character.y < position.y + 2.18 && invulnerable === 0) {
           invulnerable = 0.52;
           setHealth(health - (19 - inventory.defense() * 3));
@@ -592,13 +590,14 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
         }
       }
     } else if (seen && near <= 1.72 && enemy.cooldown === 0) {
-      enemy.windup = 0.56;
+      enemy.windup = shadowAttack.windup;
     } else if (clue && gap > (seen ? 1.72 : 0.25)) {
       const speed = Math.min(1, (enemy.hit ? 1 : 4.15) * dt / gap);
       moveOnGround(position, (clue.x - position.x) * speed, (clue.z - position.z) * speed, map, 0.7);
     } else if (!seen) {
       enemy.clue = null;
     }
+    poseShadow(enemy);
   }
 
   function finish() {

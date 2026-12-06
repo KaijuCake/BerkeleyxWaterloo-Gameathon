@@ -3,21 +3,23 @@ import { indoorDirections } from './indoor-directions.js';
 import { makeTagScare } from './tag-scare.js';
 import { makeRivalTrap } from './rival-trap.js';
 import { applyCombatDamage } from './combat-damage.js';
+import { EnemyAttack, enemyAttacks } from './enemy-attack.js';
 import { makeWalkingDirections } from './walking-directions.js';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeScenarioProps } from './scenario-props.js';
+import { updateCacheDisplay } from './cache-display.js';
 import { Rival, canSee } from './rival.js';
 import { makeRivalAvatar } from './rival-avatar.js';
 import { CampusRun } from './run.js';
 import { errands } from './errands.js';
-import { buildPlazaModels, makeStations } from './stations.js';
+import { makeStations } from './stations.js';
 import { makePaperMonitors } from './paper-monitors.js';
 import { createVisionCone, monitorSees, monitorVision } from './vision-cone.js';
 import { ageMonitorClues, heardImpact, hearMonitorStep, monitorTagReport, witnessMonitorFall } from './monitor-alerts.js';
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clearOffsets = [[0, 0], [0.32, 0], [-0.32, 0], [0, 0.32], [0, -0.32]];
-const colors = { purple: 0x9a65ff, blue: 0x65bbff };
+const portalBlue = 0x65bbff;
 
 
 function clock(seconds) {
@@ -61,46 +63,6 @@ function makePaw(scene, camera, fur) {
   camera.add(group);
   if (!camera.parent) scene.add(camera);
   return { group, cuff, glove, pennant };
-}
-
-async function makeScenarioProps(scene, map, gate, towerDoor, assetUrl) {
-  const group = new THREE.Group();
-  group.visible = false;
-  scene.add(group);
-  const seal = new THREE.Group();
-  group.add(seal);
-  seal.position.set(gate.x, map.heightAt(gate.x, gate.z) + 0.12, gate.z);
-  const fallback = new THREE.Mesh(new THREE.RingGeometry(4, 5.1, 44),
-    new THREE.MeshBasicMaterial({ color: colors.purple, transparent: true, opacity: 0.74, side: THREE.DoubleSide }));
-  fallback.rotation.x = -Math.PI / 2;
-  seal.add(fallback);
-  const chestParts = [];
-  let plazaModels;
-  try {
-    const library = (await new GLTFLoader().loadAsync(assetUrl('models/flip-side.glb'))).scene;
-    plazaModels = buildPlazaModels(library);
-    let hasSeal = false;
-    const beacon = new THREE.Group();
-    library.traverse((part) => {
-      if (part.isMesh && part.name.startsWith('chest_')) chestParts.push(part);
-      if (part.name === 'seal') {
-        const model = part.clone(true);
-        model.scale.setScalar(0.85);
-        seal.add(model);
-        hasSeal = true;
-      }
-      if (['beacon_base', 'beacon_core'].includes(part.name)) beacon.add(part.clone(true));
-    });
-    if (hasSeal) seal.remove(fallback);
-    if (beacon.children.length) {
-      beacon.position.set(towerDoor.x, map.heightAt(towerDoor.x, towerDoor.z), towerDoor.z);
-      beacon.scale.setScalar(1.15);
-      group.add(beacon);
-    }
-  } catch (error) {
-    console.warn('Optional Flip Side props unavailable.', error);
-  }
-  return { group, seal, chestParts, plazaModels };
 }
 
 function walkableStation(room, x, z, chest = false) {
@@ -200,7 +162,10 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       .filter(p => p && world.open(p.x, p.z));
   }
   function seedRival(anchor) {
-    for (const foe of fighters) foe.hp = 24;
+    for (const foe of fighters) {
+      foe.hp = 24;
+      foe.attack.interrupt();
+    }
     rivalRoom = passage = tagReport = null;
     returnRoute.length = 0;
     stun = 0;
@@ -212,6 +177,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     avatar.update(rival, world, 0, 0, { present: true, viewer: camera.position });
   }
   function witnessPassage(fromRoom, fromPoint, intoRoom, arrival) {
+    for (const foe of fighters) foe.attack.interrupt();
     if (!active || stun || !rival.spotted || !sameFloor(rivalRoom, fromRoom) ||
         !canSee(rival, fromPoint, false, world)) return;
     passage = { from: { ...fromPoint }, intoRoom, arrival };
@@ -237,8 +203,11 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
           rival.remember(passage.from, 'route');
         }
       }
+      const attack = fighters[0].attack;
       const ticks = Math.max(1, Math.ceil(dt / 0.065));
-      for (let i = 0; i < ticks; i++) moved += rival.tick(dt / ticks, player, sneaking, world);
+      for (let i = 0; i < ticks; i++) {
+        moved += rival.tick(dt / ticks, player, sneaking, world, attack.pose.phase !== 'idle');
+      }
       // A player may double back through a door before the rival gets there.
       if (player && rival.spotted) passage = tagReport = null;
       if (passage && distance(rival, passage.from) < 0.9) {
@@ -254,20 +223,23 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
           ? [{ x: arrival.x, z: arrival.z - 4 }, arrival].filter(p => world.open(p.x, p.z))
           : outsidePatrol();
         rival.reset(arrival, next);
+        attack.interrupt();
         rival.remember(arrival, 'sight');
         passage = null;
       } else if (!rival.clue) {
         passage = rivalRoom ? returnRoute.at(-1) : null;
         if (passage) rival.remember(passage.from, 'route');
       }
-      if (sameFloor(room, rivalRoom) && player && rival.spotted && distance(rival, player) < 1.0 && hitDelay <= 0 && !controls.evading()) {
+      const presentTarget = Boolean(player && sameFloor(room, rivalRoom));
+      if (attack.tick(dt, {
+        present: presentTarget, seesPlayer: presentTarget && rival.spotted && canSee(rival, player, sneaking, world),
+        distance: presentTarget ? Math.hypot(rival.x - player.x, rival.z - player.z, world.height(rival.x, rival.z) + 1.58 - player.y) : Infinity,
+        evading: controls.evading(), protectedFromHits: hitDelay > 0,
+      })) {
         run.takeTag(controls.armor());
         sound?.hurt();
         hitDelay = 2.5;
         tagScare.trigger(performance.now());
-        stun = 2.0;
-        rival.spotted = false;
-        rival.exposure = 0;
         if (run.hp <= 0) { reset('The rival tagged you out. A new loop begins.', 'monster-caught'); return; }
         say('The rival tagged you. Break sight or use V to stun.');
       }
@@ -285,7 +257,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   });
 
   const introRing = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.12, 14, 42),
-    new THREE.MeshBasicMaterial({ color: colors.blue }));
+    new THREE.MeshBasicMaterial({ color: portalBlue }));
   introRing.position.set(startDoor.x, map.heightAt(startDoor.x, startDoor.z) + 1.55, startDoor.z);
   introRing.rotation.y = startEntry?.facing ?? 0;
   introRing.visible = false;
@@ -352,6 +324,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
 
   function clearTemporaryState() {
     controls.resetCombat();
+    for (const foe of fighters) foe.attack.interrupt();
     target = null;
     searching = false;
     examPending = false;
@@ -478,7 +451,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     sound?.finish();
   }
 
-  function visibleStation(station) {
+  function availableStation(station) {
     if (station.id === 'bud') return searching && !run.earbud;
     if (station.id === 'bell') return run.tower === 'summit';
     if (station.kind === 'key') {
@@ -604,7 +577,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     let shortest = room ? 1.75 : 3.0;
     const objective = cacheObjective();
     for (const station of stations) {
-      if (station.area !== (room?.entry.plan.name ?? '') || (room && station.level !== room.level) || !visibleStation(station)) continue;
+      if (station.area !== (room?.entry.plan.name ?? '') || (room && station.level !== room.level) || !availableStation(station)) continue;
       const gap = distance(position, stationPosition(station, room));
       if (station === objective && gap < (room ? 1.75 : 3.0)) {
         closest = station;
@@ -685,6 +658,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     let hits = 0;
     if (sameFloor(room, rivalRoom) && distance(rival, camera.position) < weapon.rivalReach && world.clearSight(rival, camera.position)) {
       stun = weapon.rivalStun;
+      fighters[0].attack.interrupt();
       rival.spotted = false;
       rival.exposure = 0;
       if (!weapon.sweep) return say('Rival stunned. Move!');
@@ -692,10 +666,11 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     }
     if (!room) {
       const outside = rivalRoom ? rivalWorld(null) : world;
-      for (const troop of troops) {
+      for (const [index, troop] of troops.entries()) {
         if (!troop.visible || distance(troop.position, camera.position) >= weapon.monitorReach ||
             !outside.clearSight(troop.position, camera.position)) continue;
         troop.userData.stun = weapon.monitorStun;
+        fighters[index + 1].attack.interrupt();
         if (!weapon.sweep) return say('Paper monitor stunned. Move!');
         hits++;
       }
@@ -704,7 +679,11 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   }
 
   // A broken guard buys time to escape. The same pursuers resume their routes.
-  const fighters = [avatar.group, ...troops].map(group => ({ group, hp: 24 }));
+  const fighters = [avatar.group, ...troops].map(group => {
+    const attack = new EnemyAttack(enemyAttacks[group.name]);
+    group.userData.attackPose = attack.pose;
+    return { group, hp: 24, attack };
+  });
   function combatTargets() {
     if (!active || tasks.open) return [];
     const room = controls.getRoom();
@@ -719,6 +698,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   function strike(foe, swing) {
     if (!combatTargets().includes(foe)) return 0;
     const damage = applyCombatDamage(foe, swing.damage);
+    if (damage <= 0) return 0;
+    foe.attack.interrupt();
     const delay = foe.hp === 0 ? 5 : swing.finisher ? 1 : 0.32;
     let witnesses = 0;
     if (foe.group === avatar.group) {
@@ -887,6 +868,19 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
             state.sighting = { x: position.x, z: position.z, remaining: 3.5 };
           }
           state.sawPlayer = spotted;
+          const attack = fighters[index + 1].attack;
+          if (attack.tick(elapsed, {
+            present: walking, seesPlayer: spotted, distance: point.distanceTo(position),
+            evading: controls.evading(), protectedFromHits: hitDelay > 0,
+          })) {
+            tagReport = monitorTagReport(troop);
+            run.takeTag(controls.armor());
+            sound?.hurt();
+            hitDelay = 2;
+            if (run.hp <= 0) { reset('Tagged out. A new loop begins.', 'monster-caught'); break; }
+            say(troop.name + ' tagged you and radioed your position. Press V to stun it.');
+          }
+          if (attack.pose.phase !== 'idle') continue;
           const clue = state.sighting ?? state.investigation ?? target;
           const destination = clue ?? state.patrol;
           if (!destination) continue;
@@ -904,20 +898,13 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
             state.scan += elapsed;
             troop.rotation.y = state.patrolYaw + Math.sin(state.scan * 0.55) * 0.86;
           }
-          if (spotted && !controls.evading() && hitDelay <= 0 && distance(point, position) < 4) {
-            tagReport = monitorTagReport(troop);
-            run.takeTag(controls.armor());
-            sound?.hurt();
-            hitDelay = 2;
-            if (run.hp <= 0) { reset('Tagged out. A new loop begins.', 'monster-caught'); break; }
-            say(troop.name + ' tagged you and radioed your position. Press V to stun it.');
-          }
         }
       }
     }
     scenery.group.visible = !room;
     for (const [index, troop] of troops.entries()) {
       troop.visible = !room && Boolean(troop.userData.deployed);
+      troop.updateAttackPose?.();
       const state = troop.userData, point = troop.position, profile = monitorVision[troop.name];
       const visible = troop.visible && walking && !state.stun && distance(point, camera.position) < 37 &&
         outside.clearSight(point, camera.position);
@@ -926,7 +913,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     }
     for (const station of stations) {
       station.group.visible = station.area === (room?.entry.plan.name ?? '') &&
-        (!room || station.level === room.level) && visibleStation(station);
+        (!room || station.level === room.level) && (station.chest || availableStation(station));
       if (!station.group.visible) continue;
       const { x, z } = stationPosition(station, room);
       const y = room ? room.origin.y + room.at(x - room.origin.x, z - room.origin.z) : map.heightAt(x, z);
@@ -934,19 +921,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       const viewDistance = distance(controls.viewPosition, station.group.position);
       const labelWidth = Math.min(station.labelWidth, Math.max(0.1, viewDistance * 0.29));
       station.sign.scale.set(labelWidth, labelWidth * station.labelAspect, 1);
-      if (station.chest) {
-        const token = station.id.slice(4);
-        const opened = run.open.has(token);
-        station.chest.lid.rotation.x = opened ? -1.25 : 0;
-        station.chest.key.visible = opened;
-        station.chest.marker.visible = !opened && run.keys.has(token);
-        if (station.chest.marker.visible) {
-          const marker = station.chest.marker;
-          const beat = reducedMotion.matches ? 0 : Math.sin(run.timer * 2.2);
-          marker.position.y = (room ? 2.1 : 2.46) + beat * 0.065;
-          marker.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z) + beat * 0.42;
-        }
-      }
+      if (station.chest) updateCacheDisplay(station, run, camera.position, elapsed, reducedMotion.matches);
     }
     updateObjective(room);
   }
@@ -955,7 +930,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     run, start, combatTargets, strike, action, towerLink, tick, reset, swipe, hear, witnessPassage,
     closeActivity: tasks.close,
     blocked(x, z, radius) {
-      return active && sameFloor(controls.getRoom(), rivalRoom) && Math.hypot(x - rival.x, z - rival.z) < radius + 0.24;
+      return active && sameFloor(controls.getRoom(), rivalRoom) && rival.blocksPlayerStep(camera.position, x, z, radius);
     },
     get paceMultiplier() { return trap.slow > 0 ? 0.48 : 1; },
     drawTagScare(renderer, time, aspect) { return tagScare.render(renderer, time, aspect); },

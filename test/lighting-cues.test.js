@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { addLandmarks, makeLighting } from '../src/campus-scene.js';
 import { INTERIOR_PLANS } from '../src/interior-plans.js';
 import { createCampusLighting } from '../src/lighting/director.js';
+import { createFlashlight } from '../src/lighting/flashlight.js';
 import { crossing, createLampCue } from '../src/lighting/cues.js';
 
 test('the rift cools the skyline before the path and recovers its gate lights', () => {
@@ -43,6 +44,47 @@ test('reduced-motion dimming is gradual and keeps the same sound timing', () => 
   assert.equal(sharp.short, soft.short);
   assert.equal(sharp.power, 0);
   assert(soft.power > 0.7 && soft.power < 1);
+});
+
+test('the flashlight follows the rendered view, lights rooms and respects manual control across camera changes', () => {
+  const scene = new THREE.Scene(), renderer = { shadowMap: {} };
+  const eye = new THREE.Vector3(3, 1.72, -5);
+  const view = new THREE.PerspectiveCamera();
+  let click, pressed = 'false', canToggle = true;
+  const button = {
+    addEventListener(event, fn) { if (event === 'click') click = fn; },
+    setAttribute(key, value) { if (key === 'aria-pressed') pressed = value; },
+  };
+  const lamp = createFlashlight(scene, renderer, [button], () => canToggle, () => {});
+  const beam = scene.getObjectByName('Player flashlight');
+  view.position.copy(eye);
+  lamp.update(view, eye, true, false, null, 0.1);
+  assert.equal(beam.visible, false);
+  lamp.update(view, eye, true, true, null, 0.1);
+  assert.ok(beam.visible && beam.castShadow && beam.shadow.needsUpdate);
+  assert.equal(pressed, 'true');
+  assert.equal(beam.distance, 34);
+  const direction = view.getWorldDirection(new THREE.Vector3());
+  assert.ok(beam.target.position.clone().sub(view.position).normalize().distanceTo(direction) < 1e-6);
+  click();
+  lamp.update(view, eye, true, true, {}, 0.1);
+  assert.equal(beam.visible, false);
+  assert.equal(pressed, 'false');
+  canToggle = false;
+  lamp.toggle();
+  assert.equal(beam.visible, false);
+  canToggle = true;
+  lamp.toggle();
+  view.position.set(4, 3.1, 0);
+  view.lookAt(1, 1.2, -9);
+  lamp.update(view, eye, true, false, {}, 0.1);
+  assert.equal(beam.distance, 19);
+  assert.ok(beam.position.distanceTo(eye) < 0.25);
+  assert.ok(beam.target.position.clone().sub(view.position).normalize().distanceTo(view.getWorldDirection(direction)) < 1e-6);
+  lamp.update(view, eye, false, true, null, 0.1);
+  assert.equal(beam.visible, false);
+  lamp.update(view, eye, true, false, null, 0.1);
+  assert.equal(beam.visible, true);
 });
 
 test('the campaign lights the authored gate and restores Doe lighting when the player exits', async () => {

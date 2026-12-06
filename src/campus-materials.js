@@ -302,18 +302,18 @@ export async function loadCampusArt(renderer, data, sproul) {
     }
   }
 
-  async function surface(name, rough = true) {
+  async function surface(name, roughnessSource = 'separate') {
     const [diffuse, normal, roughness] = await Promise.all([
       texture(name + '-diff.webp', { srgb: true, repeat: true }),
-      texture(name + '-nor_gl.webp', { repeat: true }),
-      rough ? texture(name + '-rough.webp', { repeat: true }) : null,
+      texture(name + (roughnessSource === 'packed' ? '-normal-rough.webp' : '-nor_gl.webp'), { repeat: true }),
+      roughnessSource === 'separate' ? texture(name + '-rough.webp', { repeat: true }) : null,
     ]);
     return { diffuse, normal, roughness };
   }
 
   const [aerial, stone, asphalt, grass, soil, paving, leaves, bark, indoor] = await Promise.all([
     texture('berkeley-naip.jpg', { srgb: true }),
-    surface('stone'), surface('asphalt', false), surface('grass', false), surface('ground'), surface('paving'),
+    surface('stone'), surface('asphalt', 'none'), surface('grass', 'none'), surface('ground', 'packed'), surface('paving', 'packed'),
     texture('leaves.webp', { srgb: true }), texture('bark.webp', { srgb: true, repeat: true }), surface('indoor'),
   ]);
   const pixel = (rgba, srgb = false) => {
@@ -344,7 +344,6 @@ export async function loadCampusArt(renderer, data, sproul) {
     grassNormal: { value: grass.normal ?? flat },
     asphaltNormal: { value: asphalt.normal ?? flat },
     pavingNormal: { value: paving.normal ?? flat },
-    pavingRoughness: { value: paving.roughness ?? matte },
   };
 
   function material(type, maps, options, code, normalStrength) {
@@ -369,7 +368,7 @@ export async function loadCampusArt(renderer, data, sproul) {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + projection + detail + (building ? facade : '') +
           (terrain || type === 'sidewalk' ? sidewalkFinish : '') + (terrain ?
-          'uniform sampler2D groundMask, groundGrass, groundAsphalt, groundPaving, groundConcrete, grassNormal, asphaltNormal, pavingNormal, pavingRoughness;' : ''))
+          'uniform sampler2D groundMask, groundGrass, groundAsphalt, groundPaving, groundConcrete, grassNormal, asphaltNormal, pavingNormal;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\n' +
           'vec2 campusUv = ' + uv + ' / ' + tileMeters.toFixed(2) + ';\n' +
           'vec3 photoDetail = texture2D(campusDiffuse, campusUv).rgb;\n' + code)
@@ -443,13 +442,16 @@ export async function loadCampusArt(renderer, data, sproul) {
     vec3 nearGround = mix(land * mix(1.0, photoShadow, campusPhoto), farGround, campusPhoto * 0.17);
     nearGround = mix(nearGround, land * (0.97 + 0.03 * photoShadow), pavingCoverage * 0.95);
     diffuseColor.rgb = mix(farGround, nearGround, groundNear);
-    vec3 groundBump = mix(texture2D(campusNormal, campusUv).rgb, texture2D(grassNormal, turfUv).rgb, green);
+    // Alpha holds the original roughness so sun and flashlight shadows fit 16-unit GPUs.
+    vec4 soilDetail = texture2D(campusNormal, campusUv);
+    vec4 paverDetail = texture2D(pavingNormal, pavingUv);
+    vec3 groundBump = mix(soilDetail.rgb, texture2D(grassNormal, turfUv).rgb, green);
     groundBump = mix(groundBump, texture2D(asphaltNormal, streetUv).rgb, street);
-    groundBump = mix(groundBump, texture2D(pavingNormal, pavingUv).rgb, pavers);
+    groundBump = mix(groundBump, paverDetail.rgb, pavers);
     groundBump = mix(groundBump, vec3(0.5, 0.5, 1.0), min(1.0, sidewalk + curb));
-    float groundRough = mix(texture2D(campusRoughness, campusUv).g, 0.99, green);
+    float groundRough = mix(soilDetail.a, 0.99, green);
     groundRough = mix(groundRough, 0.94, street);
-    groundRough = mix(groundRough, max(0.78, texture2D(pavingRoughness, pavingUv).g), pavers);
+    groundRough = mix(groundRough, max(0.78, paverDetail.a), pavers);
     groundRough = mix(groundRough, 0.94, min(1.0, sidewalk + curb));
   `, 0.48);
 
