@@ -708,7 +708,10 @@ async function start() {
       orbit.update(dt);
     }
     if (mode === 'walk' && !story.cinematic && !story.selectingInMenu()) follow();
-    if (!ryan.activityOpen && !ryan.won) story.update(dt, sneaking);
+    if (!ryan.activityOpen && !ryan.won && !document.hidden) {
+      // The scripted camera and bell cues run on screen time, even when rendering is slow.
+      story.update(story.cinematic ? elapsed : dt, sneaking);
+    }
     const frozen = story.blocksMovement();
     atlas.dataset.modal = String(frozen || ryan.activityOpen || ryan.won);
     if (!frozen) ryan.tick(Math.min(elapsed, 0.27), dt, { running, sneaking, walking: mode === 'walk', clearance: grounded ? 0 : feetY - groundAt(camera.position.x, camera.position.z) });
