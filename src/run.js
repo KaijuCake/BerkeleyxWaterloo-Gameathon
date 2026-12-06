@@ -3,6 +3,17 @@ import { ENEMIES, WEAPONS } from './combat.js';
 const deadlineWarnings = [10, 30, 60];
 const validSlot = (index) => Number.isInteger(index) && index >= 0 && index < 3;
 
+export function collectBonus(run, station, sound, say) {
+  const isChest = station.kind === 'field-case';
+  const earned = run.pay(station.id, isChest ? 6 : 2);
+  if (earned) {
+    if (isChest) sound?.chest();
+    else sound?.cue('key-gain');
+    say?.(station.label + ' · +' + earned + ' tokens');
+  }
+  return earned;
+}
+
 export const equipment = {
   jacket: { label: 'Padded jacket', cost: 8, detail: 'Take half damage when tagged.' },
   paw: { label: 'Foam rally paw', cost: 12, detail: 'Reach farther with V and stun a pursuer for 4 seconds.' },
