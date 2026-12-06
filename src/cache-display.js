@@ -1,3 +1,15 @@
+export function updateBonusDisplay(station, paid, time, dt, reducedMotion) {
+  if (station.kind === 'token') {
+    station.bonus.position.y = 1 + (reducedMotion ? 0 : Math.sin(time * 2.5 + station.x) * 0.12);
+    station.bonus.rotation.y = reducedMotion ? 0.4 : time * 1.6;
+    return;
+  }
+  station.sign.visible = !paid;
+  const lid = station.bonus.userData.lid;
+  const angle = paid ? -1.35 : 0;
+  lid.rotation.x += (angle - lid.rotation.x) * (reducedMotion ? 1 : 1 - Math.exp(-9 * dt));
+}
+
 export function updateCacheDisplay(station, run, viewer, dt, reducedMotion) {
   const token = station.id.slice(4);
   const opened = run.open.has(token);

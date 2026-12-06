@@ -32,11 +32,18 @@ export function createOski(addPart, model) {
   const muzzle = 0xbf8d59;
   const nose = 0x30201b;
   addPart(model, ROUND, fur, 0.68, 0.55, 0.57, 0, 1.76, 0);
+  // Oski's blue-and-gold rally cap has a soft crown, a low visor and a top button.
+  addPart(model, ROUND, BEAR.trim, 0.51, 0.22, 0.45, 0, 1.971, -0.025);
+  addPart(model, ROUND, 0x2d537b, 0.40, 0.045, 0.33, 0, 1.952, -0.193);
+  addPart(model, ROUND, BEAR.main, 0.053, 0.034, 0.053, 0, 2.082, -0.025);
+  addPart(model, ROUND, BEAR.main, 0.076, 0.077, 0.02, 0, 2.005, -0.239);
   for (const side of [-1, 1]) {
     addPart(model, ROUND, fur, 0.21, 0.22, 0.18, side * 0.265, 2.005, 0.015);
     addPart(model, ROUND, muzzle, 0.115, 0.13, 0.06, side * 0.269, 2.012, -0.06);
+    addPart(model, ROUND, 0x59351e, 0.135, 0.041, 0.067, side * 0.133, 1.879, -0.239).rotation.z = -side * 0.16;
     addPart(model, ROUND, 0xffe9cb, 0.103, 0.115, 0.059, side * 0.135, 1.815, -0.255);
     addPart(model, BOX, nose, 0.039, 0.063, 0.025, side * 0.124, 1.81, -0.285);
+    addPart(model, ROUND, 0xfff4de, 0.017, 0.019, 0.012, side * 0.124 - 0.008, 1.826, -0.300);
     addPart(model, ROUND, muzzle, 0.24, 0.16, 0.17, side * 0.105, 1.685, -0.269);
   }
   addPart(model, ROUND, muzzle, 0.28, 0.15, 0.18, 0, 1.63, -0.273);
@@ -102,6 +109,13 @@ export function createPlayer(reducedMotion) {
     if (outfit === LION) {
       box(upper, outfit.trim, 0.69, 0.063, 0.48, 0, 1.032, 0);
       box(upper, 0xe7d9b7, 0.68, 0.04, 0.474, 0, 1.095, 0);
+    } else {
+      // The chest letter and knit bands stay on the torso throughout the swing animation.
+      box(upper, outfit.trim, 0.14, 0.036, 0.016, -0.15, 1.36, -0.24);
+      box(upper, outfit.trim, 0.036, 0.125, 0.018, -0.098, 1.30, -0.24);
+      box(upper, outfit.trim, 0.14, 0.036, 0.016, -0.15, 1.24, -0.24);
+      box(upper, outfit.trim, 0.685, 0.028, 0.475, 0, 0.986, 0);
+      box(upper, 0xffe1a5, 0.685, 0.031, 0.476, 0, 1.026, 0);
     }
     buildHead(addPart, upper);
 

@@ -2,12 +2,12 @@ import { directionTo, showEscapeResult, showPortalGuide, towerObjective, updateL
 import { makeWalkingDirections } from './walking-directions.js';
 import * as THREE from 'three';
 import { makeScenarioProps } from './scenario-props.js';
-import { updateCacheDisplay } from './cache-display.js';
+import { updateBonusDisplay, updateCacheDisplay } from './cache-display.js';
 import { Rival, audibleStep, canSee } from './rival.js';
 import { makePaperMonitors } from './paper-monitors.js';
 import { EnemyAttack, enemyAttacks } from './enemy-attack.js';
 import { makeRivalAvatar } from './rival-avatar.js';
-import { CampusRun } from './run.js';
+import { CampusRun, collectBonus } from './run.js';
 import { ENEMIES, MAX_HEALTH, STUN_RESISTANCE, SWING_CONTACT, WEAPONS } from './combat.js';
 import { makeHeldItems } from './held-items.js';
 import { errands } from './errands.js';
@@ -89,7 +89,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   const stationMap = { ...map, blocked: (x, z) => map.blocked(x, z) || Boolean(map.borderBlocked?.(x, z, 0.20)) };
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const scenery = await makeScenarioProps(scene, map, gate, towerDoor, assetUrl);
-  const stations = makeStations(scene, stationMap, sproul, glade, towerDoor, scenery.chestParts, scenery.plazaModels);
+  const stations = makeStations(scene, stationMap, sproul, glade, towerDoor, scenery.chestParts, scenery.plazaModels, startDoor);
   for (const station of stations) station.group.name = station.id;
   const stationAnchors = new WeakMap();
   let outdoorDirections;
@@ -374,6 +374,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   }
 
   function availableStation(station) {
+    if (station.bonus) return !run.paid.has(station.id);
     if (station.id === 'bud') return searching && !run.earbud;
     if (station.id === 'bell') return run.tower === 'summit';
     if (station.kind === 'key') {
@@ -391,7 +392,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     if (!room) return { x: station.x, z: station.z };
     let anchor = stationAnchors.get(station);
     if (!anchor || anchor.roomGroup !== room.group) {
-      anchor = { ...walkableStation(room, station.x, station.z, station.kind === 'chest'), roomGroup: room.group };
+      anchor = { ...walkableStation(room, station.x, station.z, station.kind === 'chest' || station.kind === 'field-case'), roomGroup: room.group };
       stationAnchors.set(station, anchor);
     }
     return { x: room.origin.x + anchor.x, z: room.origin.z + anchor.z };
@@ -399,6 +400,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
 
   function stationAction(station) {
     const { id, kind, label } = station;
+    if (station.bonus) return collectBonus(run, station, sound, say);
     if (run.trail.at(-1) !== label) run.trail.push(label);
     if (kind === 'key') {
       const key = id.slice(4);
@@ -884,11 +886,19 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     }
     for (const station of stations) {
       station.group.visible = station.area === (room?.entry.plan.name ?? '') &&
-        (!room || station.level === room.level) && (station.chest || availableStation(station));
+        (!room || station.level === room.level) && (station.chest || station.kind === 'field-case' || availableStation(station));
       if (!station.group.visible) continue;
       const { x, z } = stationPosition(station, room);
       const y = room ? room.origin.y + room.at(x - room.origin.x, z - room.origin.z) : map.heightAt(x, z);
       station.group.position.set(x, y, z);
+      if (station.bonus) {
+        updateBonusDisplay(station, run.paid.has(station.id), run.timer, elapsed, reducedMotion.matches);
+        if (station.kind === 'token' && !paused && walking && !tasks.open && !document.hidden &&
+            distance(camera.position, station.group.position) < 1.35) {
+          stationAction(station);
+          station.group.visible = false;
+        }
+      }
       if (station.chest) updateCacheDisplay(station, run, camera.position, elapsed, reducedMotion.matches);
     }
     updateObjective(room);
