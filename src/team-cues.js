@@ -1,4 +1,4 @@
-// Sound design by Kenneth Zheng for Berkeley After the Bell.
+// Sound design by Kenneth Zheng for Berkeley: Forsaken Hour.
 export function teamCues(mixer) {
   function tone(frequency, endFrequency, level, duration, type = 'sine') {
     const { context, output } = mixer;

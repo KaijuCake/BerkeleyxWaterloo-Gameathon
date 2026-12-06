@@ -1,10 +1,42 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const ROUND = new THREE.SphereGeometry(0.5, 10, 7);
 const MANE = new THREE.DodecahedronGeometry(0.5);
-const BEAR = { main: 0xf2b337, trim: 0x173a65, legs: 0x234a75, hands: 0xfff1d8, shoes: 0xd99031 };
+const SOFT_ROUND = new THREE.SphereGeometry(0.5, 24, 16);
+const SOFT_BOX = new RoundedBoxGeometry(1, 1, 1, 2, 0.29);
+const BEAR = { main: 0xeeb94b, trim: 0x153450, legs: 0x315574, hands: 0xfff1d8, shoes: 0x9a6439 };
 const LION = { main: 0x262731, trim: 0xffc630, legs: 0x563221, hands: 0xd7a162, shoes: 0xc8894a };
+
+const SWEATER = new THREE.LatheGeometry([
+  [0, -0.5], [0.38, -0.5], [0.44, -0.45], [0.48, -0.31], [0.495, -0.08],
+  [0.5, 0.20], [0.49, 0.33], [0.472, 0.41], [0.34, 0.48], [0.27, 0.5], [0, 0.5],
+].map(([radius, height]) => new THREE.Vector2(radius, height)), 24);
+
+const RIBBING = new THREE.LatheGeometry([
+  [0, -0.5], [0.45, -0.5], [0.48, -0.4], [0.5, -0.22],
+  [0.5, 0.25], [0.48, 0.4], [0.45, 0.5], [0, 0.5],
+].map(([radius, height]) => new THREE.Vector2(radius, height)), 24);
+
+const SMILE = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  [-0.126, 1.654, -0.346], [-0.094, 1.626, -0.355], [0, 1.611, -0.365],
+  [0.094, 1.626, -0.355], [0.126, 1.654, -0.346],
+].map(([x, y, z]) => new THREE.Vector3(x, y, z))), 20, 0.009, 7, false);
+
+const BLOCK_C = (() => {
+  const outline = new THREE.Shape([
+    [-0.22, -0.5], [-0.43, -0.29], [-0.43, 0.29], [-0.22, 0.5], [0.24, 0.5],
+    [0.43, 0.31], [0.43, 0.18], [0.21, 0.18], [0.21, 0.26], [0.13, 0.32],
+    [-0.13, 0.32], [-0.21, 0.24], [-0.21, -0.24], [-0.13, -0.32], [0.13, -0.32],
+    [0.21, -0.26], [0.21, -0.18], [0.43, -0.18], [0.43, -0.31], [0.24, -0.5],
+  ].map(([x, y]) => new THREE.Vector2(x, y)));
+  const geometry = new THREE.ShapeGeometry(outline);
+  const points = geometry.getAttribute('position');
+  for (let i = 0; i < points.count; i++) points.setZ(i, -(points.getX(i) ** 2));
+  geometry.computeVertexNormals();
+  return geometry;
+})();
 
 const UP = new THREE.Vector3(0, 1, 0);
 const DOWN = new THREE.Vector3(0, -1, 0);
@@ -28,20 +60,44 @@ const SWINGS = [
 const READY = [0, -1, 0, ...IDLE_GRIP, 0, 0];
 
 function createOski(addPart, model) {
-  const fur = 0x754629;
-  const muzzle = 0xbf8d59;
-  const nose = 0x30201b;
-  addPart(model, ROUND, fur, 0.68, 0.55, 0.57, 0, 1.76, 0);
+  const fur = 0x805131;
+  const ear = 0xbc8657;
+  const muzzle = 0xd5a272;
+  const nose = 0x35221c;
+  const round = (color, w, h, d, x, y, z) => addPart(model, SOFT_ROUND, color, w, h, d, x, y, z);
+
+  round(fur, 0.39, 0.24, 0.35, 0, 1.48, 0);
+  round(fur, 0.685, 0.58, 0.545, 0, 1.764, -0.008);
   for (const side of [-1, 1]) {
-    addPart(model, ROUND, fur, 0.21, 0.22, 0.18, side * 0.265, 2.005, 0.015);
-    addPart(model, ROUND, muzzle, 0.115, 0.13, 0.06, side * 0.269, 2.012, -0.06);
-    addPart(model, ROUND, 0xffe9cb, 0.103, 0.115, 0.059, side * 0.135, 1.815, -0.255);
-    addPart(model, BOX, nose, 0.039, 0.063, 0.025, side * 0.124, 1.81, -0.285);
-    addPart(model, ROUND, muzzle, 0.24, 0.16, 0.17, side * 0.105, 1.685, -0.269);
+    round(fur, 0.217, 0.225, 0.164, side * 0.265, 1.999, 0.026).rotation.z = side * -0.22;
+    round(ear, 0.129, 0.139, 0.053, side * 0.269, 2.013, -0.045).rotation.z = side * -0.22;
+    round(0xffedcf, 0.108, 0.105, 0.053, side * 0.122, 1.847, -0.25).rotation.z = side * -0.16;
+    round(nose, 0.043, 0.065, 0.022, side * 0.117, 1.846, -0.276);
+    round(0x563623, 0.137, 0.036, 0.052, side * 0.132, 1.921, -0.219).rotation.z = side * -0.18;
   }
-  addPart(model, ROUND, muzzle, 0.28, 0.15, 0.18, 0, 1.63, -0.273);
-  addPart(model, BOX, nose, 0.11, 0.024, 0.018, 0, 1.64, -0.36);
-  addPart(model, ROUND, nose, 0.124, 0.078, 0.076, 0, 1.73, -0.344);
+  round(muzzle, 0.373, 0.218, 0.199, 0, 1.665, -0.274);
+  round(nose, 0.132, 0.087, 0.074, 0, 1.735, -0.35);
+  addPart(model, SMILE, nose, 1, 1, 1, 0, 0, 0);
+}
+
+function createOskiSweater(addPart, upper) {
+  addPart(upper, SWEATER, BEAR.main, 0.68, 0.59, 0.475, 0, 1.17, 0);
+  addPart(upper, RIBBING, BEAR.trim, 0.646, 0.088, 0.45, 0, 0.914, 0);
+  addPart(upper, RIBBING, BEAR.trim, 0.409, 0.074, 0.341, 0, 1.463, 0);
+  addPart(upper, BLOCK_C, BEAR.trim, 0.25, 0.25, 0.049, 0, 1.224, -0.245).rotation.y = Math.PI;
+  addPart(upper, BLOCK_C, BEAR.trim, 0.32, 0.32, 0.057, 0, 1.21, 0.245);
+  for (const side of [-1, 1]) {
+    addPart(upper, SOFT_ROUND, BEAR.main, 0.219, 0.211, 0.248, side * 0.303, 1.347, 0);
+  }
+}
+
+function dressOskiLimbs(addPart, arm, leg) {
+  addPart(arm, SOFT_BOX, BEAR.main, 0.224, 0.447, 0.258, 0, -0.199, 0);
+  addPart(arm, SOFT_BOX, BEAR.trim, 0.224, 0.09, 0.265, 0, -0.386, 0);
+  addPart(arm, SOFT_BOX, BEAR.hands, 0.192, 0.147, 0.219, 0, -0.481, 0);
+  addPart(leg, SOFT_BOX, BEAR.legs, 0.28, 0.73, 0.31, 0, -0.339, 0);
+  addPart(leg, SOFT_BOX, BEAR.shoes, 0.31, 0.178, 0.45, 0, -0.766, -0.063);
+  addPart(leg, SOFT_BOX, BEAR.trim, 0.31, 0.052, 0.45, 0, -0.864, -0.063);
 }
 
 function createKingWarrior(addPart, model) {
@@ -96,10 +152,12 @@ export function createPlayer(reducedMotion) {
     upper.position.y = -0.89;
     torso.add(upper);
     model.add(torso);
-    box(upper, outfit.main, 0.68, 0.59, 0.47, 0, 1.17, 0);
-    box(upper, outfit.trim, 0.69, 0.076, 0.48, 0, 0.915, 0);
-    box(upper, outfit.trim, 0.45, 0.07, 0.42, 0, 1.47, 0);
-    if (outfit === LION) {
+    if (outfit === BEAR) {
+      createOskiSweater(addPart, upper);
+    } else {
+      box(upper, outfit.main, 0.68, 0.59, 0.47, 0, 1.17, 0);
+      box(upper, outfit.trim, 0.69, 0.076, 0.48, 0, 0.915, 0);
+      box(upper, outfit.trim, 0.45, 0.07, 0.42, 0, 1.47, 0);
       box(upper, outfit.trim, 0.69, 0.063, 0.48, 0, 1.032, 0);
       box(upper, 0xe7d9b7, 0.68, 0.04, 0.474, 0, 1.095, 0);
     }
@@ -109,14 +167,18 @@ export function createPlayer(reducedMotion) {
     for (const side of [-1, 1]) {
       const arm = new THREE.Group();
       arm.position.set(side * 0.403, 1.41, 0);
-      box(arm, outfit.main, 0.22, 0.44, 0.26, 0, -0.203, 0);
-      box(arm, outfit.trim, 0.224, 0.08, 0.265, 0, -0.377, 0);
-      box(arm, outfit.hands, 0.192, 0.147, 0.219, 0, -0.481, 0);
       const leg = new THREE.Group();
       leg.position.set(side * 0.178, 0.89, 0);
-      box(leg, outfit.legs, 0.28, 0.71, 0.31, 0, -0.34, 0);
-      box(leg, outfit.shoes, 0.31, 0.19, 0.45, 0, -0.765, -0.063);
-      box(leg, outfit.trim, 0.31, 0.035, 0.45, 0, -0.873, -0.063);
+      if (outfit === BEAR) {
+        dressOskiLimbs(addPart, arm, leg);
+      } else {
+        box(arm, outfit.main, 0.22, 0.44, 0.26, 0, -0.203, 0);
+        box(arm, outfit.trim, 0.224, 0.08, 0.265, 0, -0.377, 0);
+        box(arm, outfit.hands, 0.192, 0.147, 0.219, 0, -0.481, 0);
+        box(leg, outfit.legs, 0.28, 0.71, 0.31, 0, -0.34, 0);
+        box(leg, outfit.shoes, 0.31, 0.19, 0.45, 0, -0.765, -0.063);
+        box(leg, outfit.trim, 0.31, 0.035, 0.45, 0, -0.873, -0.063);
+      }
       const hand = new THREE.Group();
       hand.position.y = -0.481;
       hand.name = side > 0 ? 'Right weapon grip' : 'Left hand';

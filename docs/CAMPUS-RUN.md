@@ -1,6 +1,6 @@
 # Campus 3D Explorer and roguelike
 
-Campus 3D Explorer and the timed roguelike share Sritej’s detailed UC Berkeley terrain, landmarks, and building interiors. Explorer starts in third-person Walk mode. Choose a landmark to visit it or switch to Map for an overhead view.
+In Berkeley: Forsaken Hour, Campus 3D Explorer and the timed roguelike share Sritej’s detailed UC Berkeley terrain, landmarks, and building interiors. Explorer starts in third-person Walk mode. Choose a landmark to visit it or switch to Map for an overhead view.
 
 ```sh
 npm ci

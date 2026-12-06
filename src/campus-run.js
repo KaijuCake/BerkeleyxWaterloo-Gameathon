@@ -23,12 +23,12 @@ const status = get('status');
 const query = new URLSearchParams(window.location.search);
 const campaignMode = query.get('mode') === 'campaign';
 const initialMascot = query.get('mascot') === 'king-warrior' ? 'king-warrior' : 'oski';
-get('entry-title-main').textContent = campaignMode ? 'BERKELEY AFTER THE BELL' : 'BERKELEY CAMPUS';
-get('entry-title-mode').textContent = campaignMode ? 'Campaign' : '3D Explorer';
-document.title = campaignMode ? 'Berkeley After the Bell — Campaign' : 'Berkeley Campus 3D Explorer';
-document.querySelector('meta[name="description"]').content = campaignMode
-  ? 'A third-person campus campaign through Berkeley after the bell.'
-  : 'Explore UC Berkeley in third person, including detailed campus buildings and interiors.';
+if (campaignMode) {
+  get('entry-title-main').textContent = 'Berkeley: Forsaken Hour';
+  get('entry-title-mode').textContent = 'Campaign';
+  document.title = 'Berkeley: Forsaken Hour — Campaign';
+  document.querySelector('meta[name="description"]').content = 'Play the timed campus loadout challenge in Berkeley: Forsaken Hour.';
+}
 get('game-start').hidden = !campaignMode;
 get('game-hud').hidden = !campaignMode;
 const eyeHeight = 1.72;

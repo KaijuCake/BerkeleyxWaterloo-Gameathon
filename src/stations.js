@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createTokenMarker } from './token-wallet.js';
+import { makeGladeProp } from './glade-props.js';
 
 const plazaProps = {
   boba: { width: 1.8, color: 0x549e86, canopy: 2.08 },
@@ -129,9 +130,14 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
     const group = new THREE.Group();
     const chest = kind === 'chest' ? makeChest(group, chestParts, Boolean(area), token) : null;
     const model = Object.hasOwn(plazaProps, id) ? plazaModels.get(id) ?? fallbackPlazaProp(id) : null;
+    const gladeProp = makeGladeProp(id);
     if (model) {
       model.rotation.y = Math.atan2(sproul.x - x, sproul.z - z);
       group.add(model);
+    } else if (gladeProp) {
+      gladeProp.rotation.y = Math.atan2(glade.x - x, glade.z - z);
+      if (kind === 'key') addStationProp(gladeProp, kind, 0.63);
+      group.add(gladeProp);
     } else if (!chest) addStationProp(group, kind);
     const c = document.createElement('canvas');
     c.width = chest ? 512 : 640;
@@ -161,6 +167,7 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
     } else {
       sign.scale.set(area ? 2.6 : 5, area ? 0.35 : 0.7, 1);
       sign.position.y = kind === 'portal' ? 2.8 : 1.9;
+      if (gladeProp) sign.position.y = Math.max(sign.position.y, new THREE.Box3().setFromObject(gladeProp).max.y + 0.42);
     }
     group.add(sign);
     scene.add(group);
@@ -168,7 +175,7 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
     stations.push({ id, label, x, z, area, level, group, kind, chest, sign,
       labelWidth: sign.scale.x, labelAspect: sign.scale.y / sign.scale.x });
   }
-  function addStationProp(group, kind) {
+  function addStationProp(group, kind, lift = 0) {
     const colors = { key: 0xf9bd49, portal: 0x9a65ff, bell: 0xffcd5b, task: 0x37958b };
     const mat = new THREE.MeshStandardMaterial({
       color: colors[kind],
@@ -181,14 +188,14 @@ export function makeStations(scene, map, sproul, glade, towerDoor, chestParts = 
     else if (kind === 'bell') geom = new THREE.CylinderGeometry(0.22, 0.6, 0.63, 18);
     else geom = new THREE.BoxGeometry(0.7, 0.8, 0.45);
     const mesh = new THREE.Mesh(geom, mat);
-    mesh.position.y = kind === 'portal' ? 1.25 : 0.65;
+    mesh.position.y = (kind === 'portal' ? 1.25 : 0.65) + lift;
     group.add(mesh);
     if (kind === 'key') {
       const bar = new THREE.Mesh(
         new THREE.BoxGeometry(0.09, 0.55, 0.1),
         new THREE.MeshBasicMaterial({ color: 0xffcf69 }),
       );
-      bar.position.y = 0.28;
+      bar.position.y = 0.28 + lift;
       group.add(bar);
     }
   }

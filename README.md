@@ -1,8 +1,8 @@
-# Berkeley After the Bell
+# Berkeley: Forsaken Hour
 
 A third-person Three.js game for the Berkeley × Waterloo Gameathon.
 
-[Open Berkeley Campus 3D on ChatGPT Sites](https://berkeley-gameathon-campus.cakesoldierv2.chatgpt.site)
+[Play Berkeley: Forsaken Hour](https://kaijucake.github.io/BerkeleyxWaterloo-Gameathon/)
 
 ```sh
 npm ci
@@ -22,7 +22,7 @@ loads the selected model with Three.js. Each grip uses the same centered
 origin, so the meshes mount directly to either mascot's animated hand.
 The export checks watertight parts, grip alignment, and attachment to the grip.
 
-Choose **Oski** or **King Warrior** and select **Play campaign** for the cinematic opening at the Campanile. Cross Sather Gate, open the weapon chest, defeat the tutorial enemies and reach the checkpoint. **Enter the campus loop** carries the same mascot and inventory through to the three timed caches. **Start campus loop** on the menu starts that chapter directly with a weapon. **Campus Simulator** opens free exploration.
+Choose **Oski** or **King Warrior** and select **Play campaign** for the cinematic opening at the Campanile. Cross Sather Gate, open the weapon chest, defeat the tutorial enemies and reach the checkpoint. **Enter the campus loop** carries the same mascot and inventory through to the three timed caches. **Start campus loop** on the menu starts that chapter directly with a weapon. **Campus 3D Explorer** opens free exploration.
 
 The campaign begins in third person. WASD or the arrow keys move, X sprints, Shift sneaks, and Space jumps. Right-drag to look. Hold F or left-click to chain attacks, Q to dodge, V for the campus stun, E to interact, and I for inventory. C switches between first and third person. The chest weapons can break a rival or paper monitor’s guard. Escape opens the menu and pauses play.
 

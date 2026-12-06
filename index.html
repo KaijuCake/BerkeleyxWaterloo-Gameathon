@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A navigable 3D map of the UC Berkeley main campus.">
-    <title>Berkeley After the Bell</title>
+    <meta name="description" content="Berkeley: Forsaken Hour is a third-person time-loop game set on the UC Berkeley campus.">
+    <title>Berkeley: Forsaken Hour</title>
     <link rel="icon" href="data:,">
   </head>
   <body>
     <main class="atlas" data-session="menu">
       <header class="masthead">
-        <h1>Berkeley Campus <span id="entry-title-mode">3D Explorer</span></h1>
+        <h1>Campus <span id="entry-title-mode">3D Explorer</span></h1>
         <div class="mode-switch" role="group" aria-label="Game controls">
           <button id="explorer-menu" type="button">Menu</button>
           <button id="mute-sound" type="button" aria-label="Mute game audio" aria-pressed="false">Mute</button>
@@ -69,7 +69,7 @@
         <section id="game-menu" class="game-overlay game-menu" aria-labelledby="game-title">
           <div class="game-panel">
             <div id="menu-home">
-              <h1 id="game-title"><span class="game-title-place">Berkeley</span> After the <span class="game-title-last">Bell</span></h1>
+              <h1 id="game-title"><span class="game-title-place">Berkeley:</span> Forsaken <span class="game-title-last">Hour</span></h1>
               <div id="menu-character-label" class="game-character-label">Choose character</div>
               <div class="game-characters characters" role="group" aria-labelledby="menu-character-label">
                 <button type="button" data-mascot="oski" aria-pressed="true" disabled>Oski <small>Berkeley</small></button>
@@ -99,10 +99,28 @@
               <button class="menu-back" type="button">Back</button>
             </div>
             <div id="about-panel" hidden>
-              <h2>About</h2>
-              <p>The Campanile bells open a passage into a shadow Berkeley. Learn to fight at Sather Gate, then find three campus caches and ring the summit bell.</p>
-              <p>Built for the Berkeley × Waterloo Gameathon.</p>
-              <button class="menu-back" type="button">Back</button>
+              <div class="about-copy" role="region" aria-labelledby="about-title" tabindex="0">
+                <h2 id="about-title">Game Pitch</h2>
+                <p class="about-lead">What if the Berkeley campus you knew became a nightmare you couldn't escape?</p>
+                <p>Set on a twisted, supernatural recreation of UC Berkeley, this 3D survival horror game traps players in a mysterious time loop where familiar landmarks become hunting grounds. Depending on the character you choose, a rival university's corrupted mascot relentlessly stalks you across campus, unleashing monstrous enemies, setting traps, and growing increasingly aggressive as the night progresses.</p>
+                <p>Inspired by <em>Slender: The Eight Pages</em>, players must explore abandoned lecture halls, dark libraries, underground tunnels, and distorted campus landmarks to collect mysterious tokens scattered throughout the world. Every token brings you closer to freedom, but also intensifies the hunt.</p>
+                <p>Players must rely on exploration, stealth, quick thinking, and resource management to outsmart their pursuer. Randomized token locations, enemy encounters, and traps ensure that no two attempts are the same.</p>
+                <p>Once enough tokens have been collected, players must make a desperate final journey to Sather Tower and ring the Campanile's bell to break the time loop. If they are captured before reaching the bell, the nightmare begins again.</p>
+                <p><strong>Collect the tokens. Survive the rivalry. Break the loop.</strong></p>
+                <p><em>The bell is your only way home.</em></p>
+                <section class="about-credits" aria-labelledby="about-credits-title">
+                  <h3 id="about-credits-title">Contributors</h3>
+                  <ul>
+                    <li>Kenneth Zheng</li>
+                    <li>Sritej Bommaraju</li>
+                    <li>Jiaqi</li>
+                    <li>Ryan Farzaneh</li>
+                  </ul>
+                </section>
+              </div>
+              <div class="about-footer">
+                <button class="menu-back" type="button">Back</button>
+              </div>
             </div>
           </div>
         </section>

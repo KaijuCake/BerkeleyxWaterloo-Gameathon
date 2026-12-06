@@ -1,4 +1,4 @@
-# Master prompt — 2:14 at Berkeley
+# Berkeley: Forsaken Hour — Master prompt
 
 Build a playable, single-player time-loop action RPG for a student gameathon. Set it on a compact, dreamlike UC Berkeley campus. Give the player a mascot avatar, three minutes on the clock, and a rival student who remembers the route they took last time. The pleasure of playing should come from knowing campus a little better each loop and realizing that the rival learned something, too.
 

@@ -161,7 +161,29 @@
 .game-slider input { width: min(45vw, 170px); margin: 0; }
 .game-controls { display: grid; gap: 6px; margin: 12px 0 16px; padding-top: 12px; border-top: 1px solid var(--edge); }
 .game-controls p { margin: 0; font-size: .81rem; }
-#about-panel .menu-back { margin-top: 18px; }
+#about-panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-width: 566px;
+  max-height: min(700px, calc(100dvh - 108px));
+  padding: 0;
+}
+.about-copy {
+  overflow: auto;
+  padding: clamp(16px, 4vw, 28px);
+  overscroll-behavior: contain;
+  scrollbar-color: var(--rail) transparent;
+}
+.about-copy:focus-visible { outline-offset: -4px; }
+#about-panel .about-lead {
+  color: var(--ink);
+  font: 400 1.07rem/1.42 var(--document-font);
+}
+#about-panel p { font-size: .94rem; line-height: 1.55; }
+#about-panel strong { color: var(--ink); }
+#about-panel .about-credits { margin-top: 19px; padding-top: 2px; border-top: 1px solid var(--edge); }
+#about-panel ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .94rem; line-height: 1.5; }
+.about-footer { padding: 10px clamp(16px, 4vw, 28px); border-top: 1px solid var(--edge); }
 
 .story-hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .story-hud button, .campaign-continuation { pointer-events: auto; }
