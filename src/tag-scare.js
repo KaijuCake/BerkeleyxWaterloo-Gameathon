@@ -26,7 +26,10 @@ export function makeTagScare(head, reducedMotion) {
   scene.add(rim, fill);
   let started = -Infinity;
   return {
-    trigger(time) { started = time; },
+    trigger(time) {
+      head.children.forEach((variant, index) => { portrait.children[index].visible = variant.visible; });
+      started = time;
+    },
     render(renderer, time, aspect) {
       const t = (time - started) / 760;
       if (t < 0 || t >= 1) return false;

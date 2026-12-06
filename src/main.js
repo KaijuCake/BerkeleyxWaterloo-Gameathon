@@ -77,6 +77,7 @@ async function start() {
   scene.add(player.group, player.shadow);
   player.group.visible = player.shadow.visible = false;
   let mascot = 'oski';
+  const mascotName = () => mascot === 'oski' ? 'Oski' : 'King Warrior';
   let story;
 
   const orbit = new OrbitControls(camera, canvas);
@@ -175,7 +176,7 @@ async function start() {
       focusView: () => canvas.focus({ preventScroll: true }),
       evading: () => story?.invulnerable,
       resetCombat: () => story?.resetCombatState(),
-      mascotName: () => mascot === 'oski' ? 'Oski' : 'King Warrior',
+      mascotName,
       utilityHand: () => player.utilityHand(),
       playSwipe: (pose, duration, contact) => {
         player.group.rotation.y = yaw;
@@ -227,6 +228,7 @@ async function start() {
     button.addEventListener('click', () => {
       mascot = button.dataset.mascot;
       player.select(mascot);
+      ryan.selectOpponent(mascotName());
       for (const choice of mascotButtons) choice.setAttribute('aria-pressed', String(choice === button));
     });
   }

@@ -56,7 +56,7 @@ export function nightSky(scene) {
       void main(){
         vec3 dir=normalize(direction);
         float h=smoothstep(-.05,.80,dir.y);
-        vec3 sky=mix(vec3(.046,.065,.091),vec3(.007,.013,.023),h);
+        vec3 sky=mix(vec3(.040,.057,.082),vec3(.006,.011,.021),h);
         #ifdef HAS_SKY
           vec2 uv=vec2(atan(dir.z,dir.x)*.15915494+.5,asin(clamp(dir.y,-1.,1.))*.31830989+.5);
           float l=dot(texture2D(pano,uv).rgb,vec3(.2126,.7152,.0722));

@@ -108,6 +108,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   const impactPosition = new THREE.Vector3();
   let rivalRecoil = 0;
   const avatar = makeRivalAvatar(scene, fur);
+  hud.avatar.addEventListener('change', () => avatar.selectOpponent(hud.avatar.value));
   const rival = new Rival();
   let rivalRoom = null;
   let passage = null;
@@ -139,6 +140,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   }
   let world = rivalWorld(null);
   function seedRival(anchor) {
+    avatar.selectOpponent(hud.avatar.value);
     rivalRoom = passage = null;
     returnRoute.length = 0;
     rival.stunUntil = -Infinity;
