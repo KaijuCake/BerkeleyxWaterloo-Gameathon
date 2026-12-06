@@ -5,11 +5,29 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { rigPaperMonitor } from '../src/paper-monitors.js';
 import { makeRivalAvatar } from '../src/rival-avatar.js';
+import { makeTagScare } from '../src/tag-scare.js';
 import { createTutorialWorld, poseShadow, shadowAttack } from '../src/tutorial-world.js';
 
 const windup = { phase: 'windup', progress: 0.70 };
 const strike = { phase: 'strike', progress: 0 };
 const recovered = { phase: 'recovery', progress: 1 };
+
+test('the opposing mascot chases and appears in the tag scare after each school selection', t => {
+  globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };
+  t.after(() => { delete globalThis.document; });
+  const avatar = makeRivalAvatar(new THREE.Scene(), new THREE.MeshStandardMaterial());
+  const scare = makeTagScare(avatar.head, { matches: false });
+  const visibleMascots = head => head.children.filter(face => face.visible).map(face => face.name);
+  for (const [player, opponent] of [['Oski', 'King Warrior'], ['King Warrior', 'Oski'], ['Oski', 'King Warrior']]) {
+    avatar.selectOpponent(player);
+    assert.deepEqual(visibleMascots(avatar.head), [opponent]);
+    scare.trigger(100);
+    assert.equal(scare.render({
+      shadowMap: {}, clearDepth() {},
+      render(scene) { assert.deepEqual(visibleMascots(scene.children[0]), [opponent]); },
+    }, 180, 1.5), true);
+  }
+});
 
 test('Forma owl wings and folio covers attack on their own hinges while their world anchors stay fixed', async () => {
   for (const [id, owl] of [['quill-owl', true], ['folio-warden', false]]) {

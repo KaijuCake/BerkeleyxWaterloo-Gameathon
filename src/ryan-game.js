@@ -160,6 +160,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       .filter(p => p && world.open(p.x, p.z));
   }
   function seedRival(anchor) {
+    avatar.selectOpponent(controls.mascotName());
     for (const foe of fighters) {
       foe.hp = 24;
       foe.attack.interrupt();
@@ -945,6 +946,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
 
   return {
     run, start, combatTargets, strike, action, towerLink, tick, reset, swipe, hear, witnessPassage,
+    selectOpponent: avatar.selectOpponent,
     closeActivity: tasks.close,
     requestRestart() {
       if (active && !tasks.open) tasks.confirmRestart(reset);

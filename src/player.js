@@ -27,7 +27,7 @@ const SWINGS = [
 ];
 const READY = [0, -1, 0, ...IDLE_GRIP, 0, 0];
 
-function createOski(addPart, model) {
+export function createOski(addPart, model) {
   const fur = 0x754629;
   const muzzle = 0xbf8d59;
   const nose = 0x30201b;
@@ -44,7 +44,7 @@ function createOski(addPart, model) {
   addPart(model, ROUND, nose, 0.124, 0.078, 0.076, 0, 1.73, -0.344);
 }
 
-function createKingWarrior(addPart, model) {
+export function createKingWarrior(addPart, model) {
   const mane = 0x733c27;
   const fur = 0xddab70;
   const gold = LION.trim;
