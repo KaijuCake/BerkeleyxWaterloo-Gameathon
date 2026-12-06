@@ -196,6 +196,9 @@
 .game-hud-buttons { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; }
 .story-hud kbd, .game-controls kbd { color: var(--night-muted); font: inherit; font-size: .8em; }
 .game-hud-buttons kbd { margin-inline-start: 3px; }
+.atlas:not([data-session="explore"]) .explore-flashlight { display: none; }
+.explore-flashlight { grid-column: 1 / -1; }
+[data-flashlight][aria-pressed="true"] { background: var(--game-accent); color: var(--game-ink); }
 .objective-marker {
   position: absolute;
   max-width: 210px;

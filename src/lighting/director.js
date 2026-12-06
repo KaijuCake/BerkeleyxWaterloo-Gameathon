@@ -8,7 +8,6 @@ export function createCampusLighting({
   renderer,
   ambient,
   sun,
-  beam,
   setSunDirection,
   sound,
   art,
@@ -16,7 +15,7 @@ export function createCampusLighting({
   reducedMotion = false,
 }) {
   const fixtures = createFixtures(scene, map, detailed);
-  const rig = { scene, renderer, ambient, sun, beam };
+  const rig = { scene, renderer, ambient, sun };
   const fault = createLampCue();
   setSunDirection(afternoonSun);
   let cycle;

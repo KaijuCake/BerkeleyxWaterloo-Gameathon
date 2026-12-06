@@ -66,7 +66,8 @@ function solid(color, roughness = 0.9, map = null) {
 
 function block(parent, material, width, height, depth, x, y, z) {
   const mesh = new THREE.Mesh(box, material);
-  if (parent.userData.atrium && !material.transparent) { mesh.castShadow = true; mesh.receiveShadow = true; }
+  mesh.receiveShadow = !material.transparent;
+  mesh.castShadow = Boolean(parent.userData.atrium) && !material.transparent;
   mesh.scale.set(width, height, depth);
   mesh.position.set(x, y, z);
   parent.add(mesh);
@@ -242,7 +243,7 @@ function roomGroup(plan, level, templates, art) {
   const roof = new THREE.Mesh(surfaceGeometry(width, depth, stairs.filter((stair) => stair.rise > 0), () => ceiling),
     solid(spec.finish === 'theater' ? 0x5e534f : 0xddd6c6));
   roof.material.side = THREE.BackSide;
-  floor.receiveShadow = Boolean(atrium);
+  floor.receiveShadow = true;
   group.add(floor, roof);
   if (wheeler) {
     const entranceDepth = depth / 2 - 9;
@@ -305,7 +306,7 @@ function roomGroup(plan, level, templates, art) {
       colliders.push([x, z, wx / 2, wz / 2]);
       return;
     }
-    block(group, wall, wx, ceiling + 0.28, wz, x, (ceiling - 0.28) / 2, z);
+    block(group, wall, wx, ceiling + 0.28, wz, x, (ceiling - 0.28) / 2, z).castShadow = true;
     block(group, trim, wx + 0.031, 0.12, wz + 0.031, x, 0.065 + slope(z), z);
     if (wallLining && length > 0.7) {
       block(group, lining, wx + 0.038, wallLining - 0.14, wz + 0.038, x, (wallLining + 0.13) / 2, z);
@@ -641,7 +642,8 @@ function roomGroup(plan, level, templates, art) {
         material.color.set(0x38434e);
       }
       const instances = new THREE.InstancedMesh(part.geometry, material, placements.length);
-      instances.castShadow = instances.receiveShadow = Boolean(atrium);
+      instances.castShadow = Boolean(atrium);
+      instances.receiveShadow = true;
       for (const [i, [x, z, yaw, elevation]] of placements.entries()) {
         transform.position.set(x, slope(z) + elevation, z);
         transform.rotation.y = yaw;
