@@ -52,12 +52,32 @@ export function makeHeldItems(paw) {
   box(backpack, gold, 0, 0.09, 0.12, 0.21, 0.012, 0.008);
   part(backpack, new THREE.TorusGeometry(0.055, 0.014, 8, 14), ink, 0, 0.32, 0);
 
-  const models = { ruler, textbook, bottle, backpack };
+  const pawSign = new THREE.Group();
+  const foam = part(pawSign, new THREE.SphereGeometry(0.23, 12, 8), gold, 0, 0.41, 0);
+  foam.scale.z = 0.32;
+  for (const [x, y, radius] of [[-0.17, 0.62, 0.095], [0, 0.68, 0.12], [0.17, 0.62, 0.095]]) {
+    part(pawSign, new THREE.SphereGeometry(radius, 12, 8), gold, x, y, 0).scale.z = 0.32;
+  }
+  part(pawSign, new THREE.CylinderGeometry(0.062, 0.062, 0.43, 10), ink, 0, 0.14, 0);
+  const pennant = new THREE.Group();
+  part(pennant, new THREE.CylinderGeometry(0.028, 0.028, 1.04, 8), gold, 0, 0.44, 0);
+  const flag = new THREE.Shape();
+  flag.moveTo(0, 0.93);
+  flag.lineTo(0.55, 0.74);
+  flag.lineTo(0, 0.55);
+  flag.closePath();
+  part(pennant, new THREE.ShapeGeometry(flag), new THREE.MeshStandardMaterial({
+    color: 0x997dff, emissive: 0x322362, side: THREE.DoubleSide,
+  }), 0, 0, 0);
+
+  const models = { ruler, textbook, bottle, backpack, paw: pawSign, pennant };
+  const tip = new THREE.Vector3();
+  const heights = Object.fromEntries(Object.entries(models).map(([id, model]) => [
+    id, new THREE.Box3().setFromObject(model).max.y,
+  ]));
   const grip = new THREE.Group();
   paw.add(grip);
   for (const model of Object.values(models)) {
-    model.position.set(0.075, 0.105, -0.09);
-    model.rotation.set(-0.25, -0.35, 0.34);
     model.visible = false;
     grip.add(model);
   }
@@ -67,8 +87,12 @@ export function makeHeldItems(paw) {
       const parent = hand ?? paw;
       if (grip.parent === parent) return;
       parent.add(grip);
-      // The mascot's arm pivots at the shoulder. The overlay pivots at the paw.
-      grip.position.set(0, hand ? -0.481 : 0, 0);
+      // Third person shares the mascot's centered wrist pivot.
+      grip.position.set(hand ? 0 : 0.075, hand ? 0 : 0.105, hand ? 0 : -0.09);
+      grip.rotation.set(hand ? 0 : -0.25, hand ? 0 : -0.35, hand ? 0 : 0.34);
+    },
+    tip() {
+      return grip.localToWorld(tip.set(0, heights[equipped] ?? 0.1, 0));
     },
     show(id) {
       if (equipped === id) return;
@@ -80,7 +104,6 @@ export function makeHeldItems(paw) {
       if (!(progress > 0 && progress < 1) || reducedMotion?.matches) {
         paw.position.copy(restPosition);
         paw.rotation.copy(restRotation);
-        grip.rotation.set(0, 0, 0);
         return;
       }
 
@@ -94,9 +117,6 @@ export function makeHeldItems(paw) {
       const offset = axis => windup[axis] * windupWeight + finish[axis] * finishWeight;
       paw.position.set(restPosition.x + offset(0), restPosition.y + offset(1), restPosition.z + offset(2));
       paw.rotation.set(restRotation.x + offset(3), restRotation.y + offset(4), restRotation.z + offset(5));
-      // In chase view the mascot animates the arm, and the item turns at the wrist.
-      if (grip.parent !== paw) grip.rotation.set(offset(3), offset(4), offset(5));
-      else grip.rotation.set(0, 0, 0);
     },
   };
 }

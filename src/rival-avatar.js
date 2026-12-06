@@ -141,11 +141,13 @@ export function makeRivalAvatar(scene, fur) {
   group.visible = cone.visible = false;
   scene.add(group, cone);
   let phase = 0;
+  const furGlow = fur.emissive.clone();
+  const stunGlow = new THREE.Color(0x75cebc);
   return {
     group, cone,
     head,
     get identifiable() { return group.visible && plate.sprite.visible; },
-    update(rival, world, moved, elapsed, { present, viewer, stunned = false, sneaking = false }) {
+    update(rival, world, moved, elapsed, { present, viewer, stunned = false, recoil = 0, reducedMotion = false, sneaking = false }) {
       group.visible = present;
       if (!present) { cone.visible = plate.sprite.visible = false; return; }
       group.position.set(rival.x, world.height(rival.x, rival.z), rival.z);
@@ -172,9 +174,11 @@ export function makeRivalAvatar(scene, fur) {
         arm.rotation.z = stunned ? side * 0.38 : side * (0.08 + coil * (tagging ? 0.68 : 0.21));
         arm.rotation.y = tagging ? 0.36 * coil - 0.32 * reach : 0;
       }
+      const reaction = Math.min(1, recoil / 0.23);
+      fur.emissive.copy(furGlow).lerp(stunGlow, reaction * reaction);
       upper.position.y = 0.83 + (stunned ? -0.07 : Math.abs(stride) * 0.035 - coil * 0.08);
       upper.position.z = -0.08 * coil + 0.17 * reach;
-      upper.rotation.set(-0.14 * coil + 0.30 * reach, -0.47 * coil + 0.40 * reach, coil * 0.085);
+      upper.rotation.set(-0.14 * coil + 0.30 * reach - (reducedMotion ? 0 : reaction * 0.35), -0.47 * coil + 0.40 * reach, coil * 0.085);
       head.rotation.x = stunned ? 0.48 : (rival.spotted ? 0.09 : 0) - upper.rotation.x * 0.6;
       head.rotation.y = -upper.rotation.y * 0.68;
       head.rotation.z = stunned ? 0.21 : 0;

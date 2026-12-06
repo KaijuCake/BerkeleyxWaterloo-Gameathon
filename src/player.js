@@ -6,6 +6,27 @@ const MANE = new THREE.DodecahedronGeometry(0.5);
 const BEAR = { main: 0xf2b337, trim: 0x173a65, legs: 0x234a75, hands: 0xfff1d8, shoes: 0xd99031 };
 const LION = { main: 0x262731, trim: 0xffc630, legs: 0x563221, hands: 0xd7a162, shoes: 0xc8894a };
 
+const UP = new THREE.Vector3(0, 1, 0);
+const DOWN = new THREE.Vector3(0, -1, 0);
+const IDLE_GRIP = new THREE.Vector3(0.30, 0.91, -0.28).normalize();
+
+// Each pose specifies shoulder direction, blade direction, torso yaw, and torso pitch.
+const SWINGS = [
+  [[0.86, 0.12, 0.48, 0.57, 0.79, 0.23, -0.32, -0.06],
+    [0.27, -0.12, -0.94, -0.72, 0.48, -0.54, 0.24, -0.13],
+    [-0.70, -0.29, -0.65, -0.87, -0.35, -0.22, 0.48, -0.22]],
+  [[-0.65, -0.08, -0.76, -0.82, 0.39, -0.27, 0.31, -0.06],
+    [0.25, 0.10, -0.96, 0.88, 0.28, -0.49, -0.20, -0.11],
+    [0.87, -0.14, -0.44, 0.93, 0.17, -0.25, -0.44, -0.15]],
+  [[0.64, -0.75, 0.14, 0.71, -0.40, 0.56, -0.27, -0.24],
+    [0.34, 0.28, -0.90, -0.12, 0.88, -0.47, 0.15, 0.09],
+    [-0.38, 0.72, -0.53, -0.59, 0.73, -0.27, 0.38, 0.15]],
+  [[0.47, 0.85, 0.22, 0.25, 0.72, 0.67, -0.18, 0.19],
+    [0.17, 0.07, -0.98, 0.03, 0.18, -0.98, 0.04, -0.26],
+    [0.29, -0.67, -0.69, 0.24, -0.14, -0.96, 0.23, -0.33]],
+];
+const READY = [0, -1, 0, ...IDLE_GRIP, 0, 0];
+
 function createOski(addPart, model) {
   const fur = 0x754629;
   const muzzle = 0xbf8d59;
@@ -69,14 +90,20 @@ export function createPlayer(reducedMotion) {
     model.name = name;
     group.add(model);
     const box = (parent, color, w, h, d, x, y, z) => addPart(parent, BOX, color, w, h, d, x, y, z);
-    box(model, outfit.main, 0.68, 0.59, 0.47, 0, 1.17, 0);
-    box(model, outfit.trim, 0.69, 0.076, 0.48, 0, 0.915, 0);
-    box(model, outfit.trim, 0.45, 0.07, 0.42, 0, 1.47, 0);
+    const torso = new THREE.Group();
+    const upper = new THREE.Group();
+    torso.position.y = 0.89;
+    upper.position.y = -0.89;
+    torso.add(upper);
+    model.add(torso);
+    box(upper, outfit.main, 0.68, 0.59, 0.47, 0, 1.17, 0);
+    box(upper, outfit.trim, 0.69, 0.076, 0.48, 0, 0.915, 0);
+    box(upper, outfit.trim, 0.45, 0.07, 0.42, 0, 1.47, 0);
     if (outfit === LION) {
-      box(model, outfit.trim, 0.69, 0.063, 0.48, 0, 1.032, 0);
-      box(model, 0xe7d9b7, 0.68, 0.04, 0.474, 0, 1.095, 0);
+      box(upper, outfit.trim, 0.69, 0.063, 0.48, 0, 1.032, 0);
+      box(upper, 0xe7d9b7, 0.68, 0.04, 0.474, 0, 1.095, 0);
     }
-    buildHead(addPart, model);
+    buildHead(addPart, upper);
 
     const limbs = [];
     for (const side of [-1, 1]) {
@@ -90,10 +117,15 @@ export function createPlayer(reducedMotion) {
       box(leg, outfit.legs, 0.28, 0.71, 0.31, 0, -0.34, 0);
       box(leg, outfit.shoes, 0.31, 0.19, 0.45, 0, -0.765, -0.063);
       box(leg, outfit.trim, 0.31, 0.035, 0.45, 0, -0.873, -0.063);
-      model.add(arm, leg);
-      limbs.push({ arm, leg, side });
+      const hand = new THREE.Group();
+      hand.position.y = -0.481;
+      hand.name = side > 0 ? 'Right weapon grip' : 'Left hand';
+      arm.add(hand);
+      upper.add(arm);
+      model.add(leg);
+      limbs.push({ arm, leg, hand, side });
     }
-    return { model, limbs };
+    return { model, torso, limbs, right: limbs[1] };
   }
 
   const mascots = {
@@ -105,6 +137,10 @@ export function createPlayer(reducedMotion) {
   let phase = 0;
   let attackPose = null;
   let dodgePose = null;
+  const armDirection = new THREE.Vector3();
+  const bladeDirection = new THREE.Vector3();
+  const bladeRotation = new THREE.Quaternion();
+  const sample = new Float32Array(READY.length);
   return {
     group,
     shadow,
@@ -117,10 +153,16 @@ export function createPlayer(reducedMotion) {
     },
     utilityHand() { return active.limbs[0].arm; },
     weaponHand() {
-      return active.limbs.find(({ side }) => side > 0).arm;
+      return active.right.hand;
     },
-    playAttack(index, duration) {
-      attackPose = { index, elapsed: 0, duration: Math.max(0.2, duration) };
+    get attackIndex() { return attackPose?.index; },
+    get swinging() {
+      if (!attackPose) return false;
+      const { elapsed, impact } = attackPose;
+      return elapsed >= impact * 0.64 && elapsed <= impact + 0.14;
+    },
+    playAttack(index, duration, impact) {
+      attackPose = { index, elapsed: 0, duration, impact };
       dodgePose = null;
     },
     playDodge(side, duration) {
@@ -133,7 +175,7 @@ export function createPlayer(reducedMotion) {
     },
     update(dx, dz, dt) {
       const distance = Math.hypot(dx, dz);
-      if (distance > 0.0001 && !dodgePose) {
+      if (distance > 0.0001 && !dodgePose && !attackPose) {
         const target = Math.atan2(-dx, -dz);
         const turn = Math.atan2(Math.sin(target - group.rotation.y), Math.cos(target - group.rotation.y));
         group.rotation.y += turn * (reducedMotion ? 1 : Math.min(1, dt * 16));
@@ -152,19 +194,8 @@ export function createPlayer(reducedMotion) {
         let armSwing = stride * side * 0.8;
         let armSplay = 0;
         let legSwing = -stride * side;
-        if (attackPose) {
-          const progress = attackPose.elapsed / attackPose.duration;
-          const attackingSide = attackPose.index === 2 ? -1 : 1;
-          let punch = 0;
-          if (progress < 0.25) punch = -0.45 * progress / 0.25;
-          else if (progress < 0.45) punch = -0.45 + 1.88 * (progress - 0.25) / 0.2;
-          else punch = 1.43 * Math.max(0, (1 - progress) / 0.55);
-          if (side === attackingSide) armSwing += punch;
-          else if (attackPose.index === 4) armSwing -= 0.34 * Math.sin(progress * Math.PI);
-        }
         if (dodgePose) {
-          const progress = dodgePose.elapsed / dodgePose.duration;
-          const pulse = Math.sin(progress * Math.PI);
+          const pulse = Math.sin(dodgePose.elapsed / dodgePose.duration * Math.PI);
           armSwing -= 0.58 * pulse;
           armSplay = side * (0.42 + Math.abs(dodgePose.side) * 0.28) * pulse;
           legSwing -= (side === (dodgePose.side < 0 ? -1 : 1) ? 1 : -1) * 0.34 * pulse;
@@ -172,6 +203,30 @@ export function createPlayer(reducedMotion) {
         arm.rotation.set(armSwing, 0, armSplay);
         leg.rotation.x = legSwing;
       }
+      active.torso.rotation.set(0, 0, 0);
+      const { arm, hand } = active.right;
+      bladeRotation.setFromUnitVectors(UP, IDLE_GRIP);
+      if (attackPose) {
+        const { index, elapsed, duration, impact } = attackPose;
+        const [windup, contact, follow] = SWINGS[index - 1];
+        const windupEnd = impact * 0.62;
+        const followEnd = impact + (duration - impact) * 0.3;
+        const [from, to, start, end] = elapsed < windupEnd ? [READY, windup, 0, windupEnd]
+          : elapsed < impact ? [windup, contact, windupEnd, impact]
+          : elapsed < followEnd ? [contact, follow, impact, followEnd]
+          : [follow, READY, followEnd, duration];
+        const progress = (elapsed - start) / (end - start);
+        const eased = progress * progress * (3 - 2 * progress);
+        for (let i = 0; i < sample.length; i++) sample[i] = THREE.MathUtils.lerp(from[i], to[i], eased);
+        armDirection.set(sample[0], sample[1], sample[2]).normalize();
+        bladeDirection.set(sample[3], sample[4], sample[5]).normalize();
+        arm.quaternion.setFromUnitVectors(DOWN, armDirection);
+        bladeRotation.setFromUnitVectors(UP, bladeDirection);
+        const bodyMotion = reducedMotion ? 0.55 : 1;
+        active.torso.rotation.set(sample[7] * bodyMotion, sample[6] * bodyMotion, 0);
+        active.limbs[0].arm.rotation.z = sample[6] * 0.8;
+      }
+      hand.quaternion.copy(arm.quaternion).invert().multiply(bladeRotation);
     },
   };
 }

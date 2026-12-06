@@ -7,6 +7,7 @@ import { loadCampusTerrain, loadSproul } from './sproul.js';
 import { configureInteriors } from './interiors.js';
 import { createRyanGame } from './loadout-game.js';
 import { createPlayer } from './player.js';
+import { createCombatEffects } from './combat-effects.js';
 import { WEAPONS } from './combat.js';
 import { createMouseLook } from './mouse-look.js';
 import { initLookSensitivity } from './look-sensitivity.js';
@@ -267,10 +268,11 @@ async function start() {
     getRoom: () => room, getYaw: () => yaw,
     isFirstPerson: () => firstPerson && mode === 'walk',
     getWeaponHand: () => player.weaponHand(),
-    playAttack: duration => {
+    playAttack: (index, duration, contact) => {
       player.group.rotation.y = yaw;
-      player.playAttack(1, duration);
+      player.playAttack(index, duration, contact);
     },
+    get swinging() { return player.swinging; },
     cancelAttack: () => player.clearCombatPose(),
     setLook: setWalkerLook,
     placeWalker, enterRoom: enterInterior, leaveRoom: leaveInterior, beginWalk: () => setMode('walk'),
@@ -281,7 +283,8 @@ async function start() {
   };
   if (campaignMode) {
     ryan = await createRyanGame({
-      scene, map, data, camera: playerAnchor, interiors, assetUrl, sound,
+      scene, map, data, camera: playerAnchor, interiors, assetUrl, sound, reducedMotion,
+      combatEffects: createCombatEffects({ viewport, camera, reducedMotion }),
       hud: {
         timer: get('hud-timer'), bellPhase: get('bell-phase'), caches: get('hud-caches'),
         portalGuide: get('portal-guide'), location: get('hud-location'), objective: get('hud-objective'),
@@ -775,12 +778,11 @@ async function start() {
       player.update(0, 0, dt);
       syncPlayerAnchor();
     } else {
-      player.update(0, 0, dt);
       syncPlayerAnchor();
     }
+    if (mode === 'walk') updateWalkCamera(dt);
     ryan.tick(elapsed, dt, { running, sneaking, walking: mode === 'walk' });
     sound.update(time, mode === 'walk', ryan.active, ryan.pursuing, room, playerAnchor.position, map.landmarks);
-    if (mode === 'walk') updateWalkCamera(dt);
     const action = nearbyAction();
     prompt.hidden = !action;
     if (action) {

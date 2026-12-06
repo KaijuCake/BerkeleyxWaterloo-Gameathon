@@ -6,10 +6,10 @@ export const STUN_RESISTANCE = 0.8;
 
 // Reach is in campus meters. Cooldown and stun are in seconds of active play.
 export const WEAPONS = {
-  ruler:    { name: 'Ruler',        reach: 3.2, cooldown: 0.45, stun: 1.1 },
-  textbook: { name: 'Textbook',     reach: 2.4, cooldown: 0.85, stun: 2.2 },
-  bottle:   { name: 'Water bottle', reach: 7.0, cooldown: 0.62, stun: 1.4 },
-  backpack: { name: 'Backpack',     reach: 3.5, cooldown: 0.72, stun: 1.7 },
+  ruler:    { name: 'Ruler', pose: 1,        reach: 3.2, cooldown: 0.45, stun: 1.1 },
+  textbook: { name: 'Textbook', pose: 4,     reach: 2.4, cooldown: 0.85, stun: 2.2 },
+  bottle:   { name: 'Water bottle', pose: 3, reach: 7.0, cooldown: 0.62, stun: 1.4 },
+  backpack: { name: 'Backpack', pose: 2,     reach: 3.5, cooldown: 0.72, stun: 1.7 },
 };
 
 export const ENEMIES = {

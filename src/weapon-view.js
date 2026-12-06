@@ -1,3 +1,4 @@
+import { Box3, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export function createWeaponView(holder, player) {
@@ -6,6 +7,8 @@ export function createWeaponView(holder, player) {
   const models = new Map();
   let equipped;
   let activeModel;
+  const tips = new WeakMap();
+  const tip = new Vector3();
 
   function show(id, model) {
     if (equipped !== id) return;
@@ -20,8 +23,11 @@ export function createWeaponView(holder, player) {
       const hand = player.weaponHand();
       if (holder.parent !== hand) {
         hand.add(holder);
-        holder.position.set(0, -0.481, 0);
+        holder.position.set(0, 0, 0);
       }
+    },
+    tip() {
+      return holder.localToWorld(tip.set(0, activeModel ? tips.get(activeModel) : 1.13, 0));
     },
     select(id) {
       if (equipped === id) return;
@@ -39,6 +45,7 @@ export function createWeaponView(holder, player) {
               part.material.emissiveIntensity = 0.22;
             }
           });
+          tips.set(scene, new Box3().setFromObject(scene).max.y);
           return scene;
         }).catch((error) => {
           console.warn(`Could not load weapon model ${id}`, error);

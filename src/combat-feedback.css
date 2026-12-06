@@ -1,0 +1,72 @@
+.combat-feedback { position: absolute; inset: 0; z-index: 2; overflow: clip; pointer-events: none; }
+.combat-number {
+  position: absolute;
+  min-width: 40px;
+  color: #ff7068;
+  font: 850 clamp(1.18rem, 2.8vw, 1.85rem)/1 var(--title-font, system-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: .55px #281518;
+  text-shadow: 0 0 14px #ec625c99, 0 2px 5px #050607cc;
+  will-change: left, top, opacity, transform;
+}
+.combat-number.is-finisher {
+  color: #ffd38c;
+  font-size: clamp(1.5rem, 3.8vw, 2.45rem);
+  -webkit-text-stroke: .7px #3b2114;
+  text-shadow: 0 0 19px #ffb24cbb, 0 2px 7px #050607dd;
+}
+.combat-impact {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  color: #f4e2c2;
+}
+.combat-impact::before, .combat-impact::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, transparent, #fff9ed 24%, currentColor 66%, transparent);
+  box-shadow: 0 0 13px currentColor;
+  content: '';
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.combat-impact::after { height: 20px; transform: translate(-50%, -50%) rotate(-45deg); }
+.combat-impact.is-finisher { color: #ffc271; }
+.combat-impact.is-finisher::before { height: 38px; width: 4px; }
+.combat-impact.is-finisher::after { height: 28px; width: 3px; }
+.combat-dash {
+  position: absolute;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #a9dbe4cc 30%, #f8e5ca 76%, transparent);
+  box-shadow: 0 0 10px #a9dbe488;
+  transform-origin: center;
+  will-change: left, top, width, opacity, transform;
+}
+.combat-number.is-stun {
+  color: #a0fff2;
+  font-size: clamp(.85rem, 2.1vw, 1.3rem);
+  letter-spacing: .04em;
+  text-shadow: 0 0 11px #48c6b997, 0 2px 5px #050607cc;
+}
+.combat-impact.is-stun { color: #74e6da; }
+.combat-trail {
+  position: absolute;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #71d4e500, #b5ebf3ad 33%, #fff1ce);
+  box-shadow: 0 0 9px #aee3ed;
+  transform-origin: center;
+  will-change: left, top, width, opacity, transform;
+}
+.combat-trail.is-finisher {
+  height: 8px;
+  background: linear-gradient(90deg, #f9b96c00, #f9b96cca 33%, #fff3d1);
+  box-shadow: 0 0 12px #f9b96c;
+}

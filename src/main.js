@@ -177,6 +177,11 @@ async function start() {
       resetCombat: () => story?.resetCombatState(),
       mascotName: () => mascot === 'oski' ? 'Oski' : 'King Warrior',
       utilityHand: () => player.utilityHand(),
+      playSwipe: (pose, duration, contact) => {
+        player.group.rotation.y = yaw;
+        player.playAttack(pose, duration, contact);
+      },
+      showStun: (position, height) => story.showStun(position, height),
       enterNight: () => { lockExploration(true); art.night.value = 1; lighting.enterNight(); },
       enterDay: () => { lockExploration(false); art.night.value = 0; lighting.enterDay(); },
     },

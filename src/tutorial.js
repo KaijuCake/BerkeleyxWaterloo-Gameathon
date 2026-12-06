@@ -21,6 +21,7 @@ const COMBO_RECOVERY = [0.55, 0.55, 0.58, 1.2];
 const COMBO_WINDOW = 0.9;
 const CHAIN_COOLDOWN = 1.74;
 const ATTACK_BUFFER = 0.22;
+const SHADOW_FALL = 0.36;
 const DODGE_COOLDOWN = 1.05;
 const DODGE_DURATION = 0.22;
 const DODGE_INVULNERABILITY = 0.19;
@@ -65,6 +66,8 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
   const targetPosition = new THREE.Vector3();
   const projection = new THREE.Vector3();
   const dragStart = new THREE.Vector3();
+  const hitFlash = new THREE.Color(0xe162aa);
+  const finisherFlash = new THREE.Color(0xffc071);
   const menu = get('game-menu');
   const menuPlay = get('menu-play');
   const menuCheckpoint = get('menu-checkpoint');
@@ -123,8 +126,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
   let comboUntil = 0;
   let attackDelay = 0;
   let chainCooldown = 0;
-  let swingTime = 0;
-  let swingDuration = 0.46;
   let pendingStrike = null;
   let attackHeld = false;
   let attackBuffer = 0;
@@ -148,16 +149,16 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     comboUntil = 0;
     attackDelay = 0;
     chainCooldown = 0;
-    swingTime = 0;
-    swingDuration = 0.46;
     pendingStrike = null;
     attackHeld = false;
     attackBuffer = 0;
     if (!preserveDodgeCooldown) dodgeCooldown = 0;
     dodgeTime = 0;
     dodgeVector.set(0, 0, 0);
-    player.clearCombatPose();
-    if (!preserveFeedback) combatEffects.clear();
+    if (!preserveFeedback) {
+      player.clearCombatPose();
+      combatEffects.clear();
+    }
     dodgeButton.setAttribute('aria-pressed', 'false');
     dodgeButton.disabled = dodgeCooldown > 0;
     dodgeLabel.textContent = dodgeCooldown > 0.05 ? `Dodge ${dodgeCooldown.toFixed(1)}s` : 'Dodge';
@@ -197,19 +198,24 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     if (!enemy || enemy.hp <= 0 || !enemy.group.visible || distance(enemy.group.position, character) > strike.range) return;
     if (phase === 'campus') {
       const damage = campus.strike(enemy, strike);
-      if (damage) combatEffects.showHit(enemy.group.position, damage, strike.finisher);
+      if (damage) {
+        combatEffects.showHit(enemy.group.position, damage, strike.finisher);
+        audio.hit(strike.finisher);
+      }
       return;
     }
     const damageDealt = applyCombatDamage(enemy, strike.damage);
     enemy.hit = strike.finisher ? 0.44 : 0.22;
-    enemy.hitColor = strike.finisher ? 0xffb05c : 0xb0699e;
+    enemy.heavy = strike.finisher;
     enemy.windup = 0;
     enemy.clue = { x: character.x, z: character.z };
     enemy.cooldown = strike.finisher ? 0.9 : 0.72;
     combatEffects.showHit(enemy.group.position, damageDealt, strike.finisher);
+    audio.hit(strike.finisher);
 
     if (enemy.hp === 0) {
-      enemy.group.visible = false;
+      enemy.defeat = SHADOW_FALL;
+      enemy.signal.visible = false;
       enemy.field.mesh.visible = false;
       inventory.collect(rewards[world.enemies.indexOf(enemy)]);
     } else if (strike.finisher) {
@@ -244,18 +250,15 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
       : viewDirection();
     player.group.rotation.y = Math.atan2(-facing.x, -facing.z);
     attackDelay = recovery;
-    swingTime = recovery;
-    swingDuration = recovery;
     pendingStrike = {
       enemy,
       damage: COMBO_DAMAGE[index - 1],
       finisher,
-      index,
       range: finisher ? 4.7 : 4.1,
       time: COMBO_IMPACT[index - 1],
     };
-    player.playAttack(index, recovery);
-    audio.hit();
+    player.playAttack(index, recovery, COMBO_IMPACT[index - 1]);
+    audio.swing(finisher);
 
     if (finisher) {
       comboIndex = 0;
@@ -295,7 +298,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     dodgeTime = DODGE_DURATION;
     dodgeCooldown = DODGE_COOLDOWN;
     attackDelay = 0;
-    swingTime = 0;
     dodgeButton.setAttribute('aria-pressed', 'true');
   }
 
@@ -418,8 +420,11 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
       enemy.windup = 0;
       enemy.cooldown = 0.3;
       enemy.hit = 0;
+      enemy.defeat = 0;
+      enemy.heavy = false;
+      enemy.model.rotation.set(0, 0, 0);
+      enemy.model.scale.setScalar(1);
       poseShadow(enemy);
-      enemy.hitColor = 0xb0699e;
       enemy.group.visible = false;
       enemy.signal.visible = false;
     }
@@ -573,12 +578,13 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     enemy.field.update(near < 37 && !enemy.hit && sightWorld.clearSight(shadowEye, playerEye),
       dt, position, enemy.group.rotation.y, shadowEye.y, sneaking ? enemy.profile.sneakRange : enemy.profile.range,
       enemy.profile.halfAngle, enemy.profile.color, sightWorld);
-    enemy.body.emissive.set(enemy.hit ? enemy.hitColor : 0x0b0518);
+    const recoil = Math.min(1, enemy.hit / (enemy.heavy ? 0.34 : 0.14));
+    enemy.body.emissive.setHex(0x0b0518);
+    if (recoil > 0) enemy.body.emissive.lerp(enemy.heavy ? finisherFlash : hitFlash, recoil * recoil);
+    enemy.model.rotation.x = reducedMotion ? 0 : -recoil * (enemy.heavy ? 0.58 : 0.34);
     if (clue && gap > (seen ? 1.72 : 0.25)) {
-      let pace = 4.15;
-      if (seen) pace = enemy.windup > 0 ? 7.5 : 9.9;
-      if (enemy.hit) pace = 1;
-      const step = Math.min(pace * dt, gap - (seen ? 1.55 : 0)) / gap;
+      const chasePace = seen ? (enemy.windup > 0 ? 7.5 : 9.9) : 4.15;
+      const step = Math.min((enemy.hit ? 1 : chasePace) * dt, gap - (seen ? 1.55 : 0.25)) / gap;
       moveOnGround(position, (clue.x - position.x) * step, (clue.z - position.z) * step, map, 0.7);
     } else if (!seen) {
       enemy.clue = null;
@@ -719,7 +725,6 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     invulnerable = Math.max(0, invulnerable - dt);
     attackDelay = Math.max(0, attackDelay - dt);
     chainCooldown = Math.max(0, chainCooldown - dt);
-    swingTime = Math.max(0, swingTime - dt);
     dodgeCooldown = Math.max(0, dodgeCooldown - dt);
     if (pendingStrike) {
       pendingStrike.time -= dt;
@@ -743,7 +748,17 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
     weaponView.select(inventory.weapon());
     weaponView.attach();
     world.weapon.visible = (dark || phase === 'campus') && inventory.hasWeapon();
-    world.weapon.rotation.z = -0.25 - 1.85 * Math.sin(Math.min(swingTime / swingDuration, 1) * Math.PI);
+    combatEffects.traceSwing(world.weapon.visible && player.swinging ? weaponView.tip() : null, player.attackIndex === 4);
+    for (const enemy of world.enemies) {
+      if (!enemy.defeat) continue;
+      enemy.defeat = Math.max(0, enemy.defeat - dt);
+      const progress = 1 - enemy.defeat / SHADOW_FALL;
+      if (!reducedMotion) {
+        enemy.model.rotation.x = -0.24 - 1.18 * progress;
+        enemy.model.scale.setScalar(1 - progress * progress * 0.7);
+      }
+      enemy.group.visible = enemy.defeat > 0;
+    }
     if (phase === 'campus') {
       attackButton.hidden = !inventory.hasWeapon();
       return;
@@ -838,6 +853,7 @@ export function createTutorial({ atlas, viewport, camera, scene, map, paths, isO
   return {
     update, enterCampus, goExplore,
     resetCombatState() { invulnerable = 0; resetCombatState(); },
+    showStun: combatEffects.showStun,
     get cinematic() { return session === 'game' && (phase === 'intro' || phase === 'rift'); },
     get inTutorial() { return session === 'game' && phase !== 'campus'; },
     get invulnerable() { return invulnerable > 0; },

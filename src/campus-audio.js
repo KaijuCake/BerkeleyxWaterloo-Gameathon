@@ -162,6 +162,6 @@ export function createCampusAudio(assetUrl) {
     chest() { cue('chest-key', 0.86, synth.chest); },
     rift() { cue('flip-side-entry', 0.78, synth.rift); },
     checkpoint() { cue('key-gain', 0.80, synth.checkpoint); },
-    hit: synth.hit, hurt: synth.hurt,
+    swing: synth.swing, hit: synth.hit, hurt: synth.hurt,
   };
 }

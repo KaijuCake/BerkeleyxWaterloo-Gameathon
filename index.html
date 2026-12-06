@@ -10,7 +10,7 @@
   <body>
     <main class="atlas" data-session="menu">
       <header class="masthead">
-        <h1>FLIP SIDE <span>Berkeley</span></h1>
+        <h1>Berkeley Campus <span id="entry-title-mode">3D Explorer</span></h1>
         <div class="mode-switch" role="group" aria-label="Game controls">
           <button id="explorer-menu" type="button">Menu</button>
           <button id="mute-sound" type="button" aria-label="Mute game audio" aria-pressed="false">Mute</button>
@@ -21,14 +21,17 @@
       <section id="viewport" class="viewport" aria-label="Interactive campus map">
         <span class="crosshair" aria-hidden="true"></span>
         <div id="game-hud" class="game-hud">
-          <div class="hud-title">FLIP SIDE // BERKELEY</div>
-          <div class="hud-row"><span>Location</span><strong id="hud-location">SPROUL</strong></div>
-          <div class="hud-row"><span id="bell-phase">Bell cycle</span><strong id="hud-timer" role="timer">03:00</strong></div>
-          <div class="hud-row"><span>Caches opened</span><strong id="hud-caches" aria-live="polite">0 / 3</strong></div>
-          <div class="hud-row"><span>Objective</span><strong id="hud-objective">Find the three campus caches</strong></div>
-          <div class="token-wallet"><img src="/src/assets/campus-token.png" alt="" width="32" height="32"><strong id="wallet">0</strong><span>tokens</span><b id="token-gain" aria-hidden="true"></b></div>
-          <div class="hud-row"><span>Condition</span><strong id="hud-condition">3 ♥</strong></div>
-          <div id="hud-message" class="hud-message" role="status">The bell is your only safe anchor.</div>
+          <div class="game-hud-frame">
+            <div class="hud-context">
+              <div><span>Location</span><strong id="hud-location">SPROUL</strong></div>
+              <div class="hud-clock"><span id="bell-phase">Bell cycle</span><strong id="hud-timer" role="timer">03:00</strong></div>
+            </div>
+            <div class="hud-row"><span>Caches opened</span><strong id="hud-caches" aria-live="polite">0 / 3</strong></div>
+            <div class="hud-objective"><span>Objective</span><strong id="hud-objective">Find the three campus caches</strong></div>
+            <div class="token-wallet"><img src="/src/assets/campus-token.png" alt="" width="32" height="32"><strong id="wallet">0</strong><span>tokens</span><b id="token-gain" aria-hidden="true"></b></div>
+            <div class="hud-row"><span>Condition</span><strong id="hud-condition">3 ♥</strong></div>
+            <p id="hud-message" class="hud-message" role="status">The bell is your only safe anchor.</p>
+          </div>
         </div>
         <div id="game-start" class="game-start">
           <p class="eyebrow">2:14 A.M. / SPROUL PLAZA</p>
@@ -56,29 +59,30 @@
           <button type="button" data-key="KeyA" aria-label="Walk left">◀</button>
           <button type="button" data-key="KeyS" aria-label="Walk back">▼</button>
           <button type="button" data-key="KeyD" aria-label="Walk right">▶</button>
-          <button id="swipe" type="button">Swipe (V)</button>
-          <button id="restart-loop" type="button">Reset loop (R)</button>
+          <button id="swipe" type="button" aria-keyshortcuts="V">Swipe <kbd>V</kbd></button>
+          <button id="restart-loop" type="button" aria-label="Reset loop" aria-keyshortcuts="R">Reset <kbd>R</kbd></button>
           <button class="movement-touch" data-modifier="ShiftLeft" type="button">Sneak</button>
           <button class="movement-touch" data-modifier="KeyX" type="button">Sprint</button>
           <button id="jump" type="button" aria-label="Jump">Jump</button>
-          <button type="button" data-flashlight class="explore-flashlight" aria-keyshortcuts="T" aria-pressed="false">Flashlight (T)</button>
+          <button type="button" data-flashlight class="explore-flashlight" aria-keyshortcuts="T" aria-pressed="false">Flashlight <kbd>T</kbd></button>
         </div>
         <section id="game-menu" class="game-overlay game-menu" aria-labelledby="game-title">
           <div class="game-panel">
             <div id="menu-home">
-              <h1 id="game-title">Berkeley<br>After the Bell</h1>
-              <div class="game-characters characters" role="group" aria-label="Choose character">
+              <h1 id="game-title"><span class="game-title-place">Berkeley</span> After the <span class="game-title-last">Bell</span></h1>
+              <div id="menu-character-label" class="game-character-label">Choose character</div>
+              <div class="game-characters characters" role="group" aria-labelledby="menu-character-label">
                 <button type="button" data-mascot="oski" aria-pressed="true" disabled>Oski <small>Berkeley</small></button>
                 <button type="button" data-mascot="king-warrior" aria-pressed="false" disabled>King Warrior <small>Waterloo</small></button>
               </div>
               <div class="menu-actions">
                 <button id="menu-play" class="game-primary" type="button" disabled>Play campaign</button>
                 <button id="menu-campus" type="button" disabled>Start campus loop</button>
+                <button id="menu-explore" type="button" disabled>Campus 3D Explorer</button>
                 <button id="menu-checkpoint" type="button" hidden>Start campus with checkpoint gear</button>
-                <a class="game-text" href="./campus-run/?mode=campaign">Campus loadout challenge</a>
+                <a id="menu-loadout" class="action-link" href="./campus-run/?mode=campaign">Campus loadout challenge</a>
                 <button id="menu-settings" type="button">Settings</button>
                 <button id="menu-about" type="button">About</button>
-                <button id="menu-explore" class="game-text" type="button" disabled>Campus Simulator</button>
               </div>
               <p id="game-loading" role="status">Loading campus…</p>
             </div>

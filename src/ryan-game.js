@@ -117,6 +117,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   const fur = new THREE.MeshStandardMaterial({ color: 0xc69555 });
   const paw = makePaw(scene, camera, fur);
   const avatar = makeRivalAvatar(scene, fur);
+  const impactPosition = new THREE.Vector3();
+  let rivalRecoil = 0;
   const tagScare = makeTagScare(avatar.head, matchMedia('(prefers-reduced-motion: reduce)'));
   const rival = new Rival();
   let rivalRoom = null;
@@ -164,7 +166,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     }
     rivalRoom = passage = tagReport = null;
     returnRoute.length = 0;
-    stun = 0;
+    stun = rivalRecoil = 0;
     world = rivalWorld(null);
     const patrol = outsidePatrol();
     const start = [anchor, stations.find(station => station.id === 'box-club'), gate, ...patrol]
@@ -186,6 +188,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     const dt = Math.min(elapsed, 0.27);
     let moved = 0;
     stun = Math.max(0, stun - dt);
+    rivalRecoil = Math.max(0, rivalRecoil - dt);
     if (!stun) {
       if (fighters[0].hp === 0) fighters[0].hp = 24;
       if (tagReport) {
@@ -241,7 +244,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
       }
     }
     avatar.update(rival, world, moved, dt, {
-      present: sameFloor(room, rivalRoom), viewer: walking ? camera.position : null, stunned: stun > 0, sneaking,
+      present: sameFloor(room, rivalRoom), viewer: walking ? camera.position : null, stunned: stun > 0, recoil: rivalRecoil, reducedMotion: reducedMotion.matches, sneaking,
     });
   }
   const troops = makePaperMonitors(scene);
@@ -269,6 +272,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   let spill = 0;
   let nextPing = 0;
   let attackDelay = 0;
+  let pendingSwipe = null;
   let hitDelay = 0;
   let hearingTime = 0;
 
@@ -326,6 +330,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     examPending = false;
     nextPing = 0;
     attackDelay = 0;
+    pendingSwipe = null;
     hitDelay = 0;
     spill = 0;
     hearingTime = 0;
@@ -642,13 +647,22 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
   function swipe() {
     if (!active || attackDelay > 0 || tasks.open) return;
     const weapon = run.swipe;
+    const impact = weapon.cooldown * 0.26;
     attackDelay = weapon.cooldown;
-    sound?.hit();
-    const room = controls.getRoom();
+    pendingSwipe = { weapon, room: controls.getRoom(), time: impact };
+    controls.playSwipe(weapon.pose, weapon.cooldown, impact);
+    sound?.swing(weapon.sweep);
+  }
+
+  function resolveSwipe(weapon, room) {
     let hits = 0;
     if (sameFloor(room, rivalRoom) && distance(rival, camera.position) < weapon.rivalReach && world.clearSight(rival, camera.position)) {
       stun = weapon.rivalStun;
       fighters[0].attack.interrupt();
+      rivalRecoil = 0.32;
+      impactPosition.set(rival.x, world.height(rival.x, rival.z), rival.z);
+      controls.showStun(impactPosition, 1.38);
+      sound?.hit(weapon.sweep);
       rival.spotted = false;
       rival.exposure = 0;
       if (!weapon.sweep) return say('Rival stunned. Move!');
@@ -661,6 +675,8 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
             !outside.clearSight(troop.position, camera.position)) continue;
         troop.userData.stun = weapon.monitorStun;
         fighters[index + 1].attack.interrupt();
+        controls.showStun(troop.position, 0.28);
+        if (hits === 0) sound?.hit(weapon.sweep);
         if (!weapon.sweep) return say('Paper monitor stunned. Move!');
         hits++;
       }
@@ -694,6 +710,7 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
     let witnesses = 0;
     if (foe.group === avatar.group) {
       stun = Math.max(stun, delay);
+      rivalRecoil = 0.32;
       rival.exposure = 0;
       rival.spotted = false;
     } else {
@@ -797,6 +814,14 @@ export async function createRyanGame({ scene, map, data, camera, interiors, asse
         room = controls.getRoom();
       }
       attackDelay = Math.max(0, attackDelay - dt);
+      if (pendingSwipe && walking && !tasks.open) {
+        pendingSwipe.time -= dt;
+        if (pendingSwipe.time <= 0) {
+          const swing = pendingSwipe;
+          pendingSwipe = null;
+          if (sameFloor(swing.room, room)) resolveSwipe(swing.weapon, room);
+        }
+      }
       hitDelay = Math.max(0, hitDelay - dt);
       nextPing -= elapsed;
       hearingTime = Math.max(0, hearingTime - elapsed);

@@ -31,10 +31,22 @@ export function teamCues(mixer) {
       tone(121, 238, 0.07, 1.4);
     },
     chest() { tone(260, 520, 0.12, 0.32, 'triangle'); },
-    hit() { tone(220, 75, 0.12, 0.22, 'triangle'); },
+    ...combatCues(tone),
     hurt() { tone(98, 45, 0.21, 0.36, 'sawtooth'); },
     checkpoint() {
       for (const frequency of [220, 330, 440]) tone(frequency, frequency, 0.13, 1.55, 'triangle');
+    },
+  };
+}
+
+export function combatCues(tone) {
+  return {
+    swing(heavy = false) {
+      tone(heavy ? 185 : 290, 60, heavy ? 0.085 : 0.05, heavy ? 0.22 : 0.13, 'triangle');
+    },
+    hit(heavy = false) {
+      tone(heavy ? 155 : 215, 53, heavy ? 0.22 : 0.14, heavy ? 0.25 : 0.16, 'triangle');
+      tone(heavy ? 760 : 410, 120, 0.07, 0.095, 'square');
     },
   };
 }
